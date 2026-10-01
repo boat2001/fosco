@@ -51,12 +51,15 @@ export const CONTACT = {
 export const ADMISSIONS = {
   academicYear: '2026/2027',
   deadline: '30 September 2026',
+  // Machine-readable twin of `deadline`, for the countdown on the homepage.
+  deadlineISO: '2026-09-30',
   fee: 'GHS 350',
   portal: 'https://admission.coeportal.edu.gh/',
 };
 
 export const NAV = [
   { label: 'Home', href: '/' },
+  { label: 'Portal', href: '/portal' },
   {
     label: 'About',
     children: [
@@ -126,18 +129,21 @@ export const HERO_SLIDES = [
     image: '/media/2022/07/99A5086-scaled.jpg',
     eyebrow: `Established since ${SITE.established}`,
     title: 'A centre of excellence for training quality teachers',
+    accent: 'quality teachers',
     lead: 'Foso College of Education has been a place of learning, expression, innovation and discourse since its opening in 1965.',
   },
   {
     image: '/media/2022/07/99A5211-2.jpg',
     eyebrow: 'Fully residential',
     title: 'We are a fully residential teacher training college',
+    accent: 'fully residential',
     lead: 'Well equipped halls of residence, a modern library and an e-learning centre supporting every student on campus.',
   },
   {
     image: '/media/2022/07/99A5038-scaled-e1658783648572.jpg',
     eyebrow: 'Welcoming & diverse',
     title: 'Become a dedicated and functional basic school teacher',
+    accent: 'basic school teacher',
     lead: 'Affiliated to the University of Cape Coast, running a four-year Bachelor of Education programme.',
   },
 ];
@@ -307,4 +313,17 @@ export const MOTTO_PILLARS = [
     word: 'Knowledge',
     text: 'Deep subject grounding across seven departments, from languages and science to vocational skills.',
   },
+];
+
+/*
+ * Notice vocabulary, mirrored from the server (routes/admin.js). Kept short on
+ * purpose — a long category list makes posting slower, and posting speed is the
+ * whole reason the noticeboard stays current.
+ */
+export const NOTICE_CATEGORIES = [
+  'Academic', 'Examinations', 'Fees', 'Health', 'Hostel', 'SRC', 'Sports', 'General',
+];
+
+export const NOTICE_AUDIENCES = [
+  'Everyone', 'Students', 'Staff', 'Level 100', 'Level 200', 'Level 300', 'Level 400',
 ];

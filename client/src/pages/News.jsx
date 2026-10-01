@@ -21,7 +21,6 @@ export default function News() {
     <>
       <PageBanner
         title="News & Articles"
-        image="/media/2022/07/99A5086-scaled.jpg"
         crumbs={[{ label: 'News' }]}
       />
       <section className="section">

@@ -35,17 +35,20 @@ export default function Contact() {
     <>
       <PageBanner
         title="Contact Us"
-        image="/media/2022/07/99A5086-scaled.jpg"
         crumbs={[{ label: 'Contact Us' }]}
       />
 
-      <section className="section">
+      <section className="section section--mesh">
         <div className="container contact-grid">
           <div>
-            <SectionHead eyebrow="Get in touch" title="We would love to hear from you" />
+            <SectionHead
+              eyebrow="Get in touch"
+              title="Contact Information"
+              text="Contact us via any of the channels below."
+            />
             <ul className="contact-list">
               <li>
-                <Icon name="pin" size={22} />
+                <span className="contact-list__icon"><Icon name="pin" size={20} /></span>
                 <div>
                   <strong>Address</strong>
                   {CONTACT.address.map((l) => (
@@ -56,21 +59,21 @@ export default function Contact() {
                 </div>
               </li>
               <li>
-                <Icon name="phone" size={22} />
+                <span className="contact-list__icon"><Icon name="phone" size={20} /></span>
                 <div>
                   <strong>Telephone</strong>
                   <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
                 </div>
               </li>
               <li>
-                <Icon name="mail" size={22} />
+                <span className="contact-list__icon"><Icon name="mail" size={20} /></span>
                 <div>
                   <strong>Email</strong>
                   <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
                 </div>
               </li>
               <li>
-                <Icon name="clock" size={22} />
+                <span className="contact-list__icon"><Icon name="clock" size={20} /></span>
                 <div>
                   <strong>Office hours</strong>
                   <span>Monday – Friday, 8:00am – 5:00pm</span>
@@ -80,8 +83,8 @@ export default function Contact() {
           </div>
 
           <div>
-            <form className="panel" onSubmit={onSubmit} noValidate>
-              <h2 style={{ fontSize: 'var(--step-2)', marginBottom: 'var(--space-5)' }}>Send us a message</h2>
+            <form className="panel contact-form" onSubmit={onSubmit} noValidate>
+              <SectionHead eyebrow="Contact" title="Send us a message" />
 
               <div className="grid grid--2" style={{ gap: 'var(--space-4)' }}>
                 <div className="field">

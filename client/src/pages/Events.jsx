@@ -13,7 +13,6 @@ export default function Events() {
     <>
       <PageBanner
         title="Events & Programmes"
-        image="/media/2022/07/99A5038-scaled-e1658783648572.jpg"
         crumbs={[{ label: 'Events' }]}
       />
       <section className="section">

@@ -11,6 +11,8 @@ import './styles/components.css';
 import './styles/chrome.css';
 import './styles/pages.css';
 import './styles/decor.css';
+import './styles/notices.css';
+import './styles/portal.css';
 
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>

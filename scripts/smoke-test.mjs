@@ -88,5 +88,38 @@ check('deleted article is gone', (await call('GET', `/api/news/${created.data.sl
 const messages = await call('GET', '/api/admin/messages');
 check('contact message was stored', messages.data?.some((m) => m.email === 'smoke@example.com'));
 
+console.log('\nNoticeboard');
+const today = await call('GET', '/api/today');
+check('today returns the daily payload', today.status === 200 && Array.isArray(today.data?.notices));
+check('today reports its own clock', typeof today.data?.now === 'string');
+check('deadlines are in the future', (today.data?.deadlines || []).every((d) => d.due_at >= today.data.now.slice(0, 10)));
+
+const notice = await call('POST', '/api/admin/notices', {
+  title: 'Smoke Test Notice',
+  body: 'Temporary.',
+  category: 'Academic',
+  due_at: '2030-01-01T09:00',
+  pinned: true,
+});
+check('creates a notice', notice.status === 201 && notice.data?.id, JSON.stringify(notice.data));
+// datetime-local sends a "T"; SQLite compares these as strings, so it must be stored with a space.
+check('normalises the deadline for SQLite', notice.data?.due_at === '2030-01-01 09:00:00', notice.data?.due_at);
+
+const badCategory = await call('POST', '/api/admin/notices', { title: 'Smoke Category', category: 'Nonsense' });
+check('falls back to a known category', badCategory.data?.category === 'General', badCategory.data?.category);
+
+check('notice needs a title', (await call('POST', '/api/admin/notices', { body: 'no title' })).status === 400);
+
+const feed = await call('GET', '/api/notices');
+check('notice appears on the public feed', feed.data?.items?.some((n) => n.id === notice.data.id));
+check('feed exposes booleans, not 0/1', typeof feed.data?.items?.[0]?.pinned === 'boolean');
+
+const hidden = await call('PUT', `/api/admin/notices/${notice.data.id}`, { published: false });
+check('unpublishes a notice', hidden.status === 200);
+check('unpublished notice leaves the feed', !(await call('GET', '/api/notices')).data.items.some((n) => n.id === notice.data.id));
+
+check('deletes a notice', (await call('DELETE', `/api/admin/notices/${notice.data.id}`)).status === 200);
+check('deletes the category test notice', (await call('DELETE', `/api/admin/notices/${badCategory.data.id}`)).status === 200);
+
 console.log(`\n${pass} passed, ${fail} failed\n`);
 process.exit(fail ? 1 : 0);

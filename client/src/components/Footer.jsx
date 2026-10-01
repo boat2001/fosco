@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SITE, CONTACT, FOOTER_LINKS } from '../data/site.js';
 import { Icon } from './Icons.jsx';
@@ -5,6 +6,7 @@ import { Icon } from './Icons.jsx';
 export function Footer() {
   return (
     <footer className="footer">
+      <span className="kente-edge kente-edge--top" aria-hidden="true" />
       <div className="container">
         <div className="footer__grid">
           <div>
@@ -73,5 +75,61 @@ export function Footer() {
         </div>
       </div>
     </footer>
+  );
+}
+
+const RING = 2 * Math.PI * 22;
+
+/**
+ * Round "back to top" button whose ring fills as the page is read — the
+ * original theme's scroll indicator. Appears once the visitor is a screen down.
+ */
+export function BackToTop() {
+  const [shown, setShown] = useState(false);
+  const ringRef = useRef(null);
+
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const progress = max > 0 ? Math.min(window.scrollY / max, 1) : 0;
+      setShown(window.scrollY > window.innerHeight * 0.6);
+      if (ringRef.current) ringRef.current.style.strokeDashoffset = String(RING * (1 - progress));
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, []);
+
+  return (
+    <button
+      type="button"
+      className="to-top"
+      data-shown={shown}
+      aria-label="Back to top"
+      tabIndex={shown ? 0 : -1}
+      onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+    >
+      <svg viewBox="0 0 50 50" aria-hidden="true">
+        <circle cx="25" cy="25" r="22" className="to-top__track" />
+        <circle
+          cx="25"
+          cy="25"
+          r="22"
+          className="to-top__ring"
+          ref={ringRef}
+          strokeDasharray={RING}
+          strokeDashoffset={RING}
+        />
+      </svg>
+      <Icon name="arrowUp" size={18} />
+    </button>
   );
 }

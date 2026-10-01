@@ -2,17 +2,26 @@
 
 /* Scroll reveal ------------------------------------------------------------ */
 
+/* Content focuses in — from soft and slightly low to sharp — rather than sliding. */
 .reveal {
   opacity: 0;
-  transform: translateY(28px);
-  transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out);
+  transform: translateY(18px);
+  filter: blur(8px);
+  transition: opacity 0.8s var(--ease-out), transform 0.8s var(--ease-out), filter 0.8s var(--ease-out);
   transition-delay: var(--reveal-delay, 0ms);
-  will-change: opacity, transform;
+  will-change: opacity, transform, filter;
 }
 
 .reveal[data-visible='true'] {
   opacity: 1;
   transform: none;
+  filter: none;
+  /*
+   * Reveals animate once and never again, so the compositor hint has to be
+   * released — the homepage alone has 39 of these, and holding every one on
+   * its own layer for the life of the page costs memory for no benefit.
+   */
+  will-change: auto;
 }
 
 .reveal--left { transform: translateX(-32px); }
@@ -23,6 +32,7 @@
   .reveal {
     opacity: 1;
     transform: none;
+    filter: none;
     transition: none;
   }
 }
@@ -91,14 +101,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .blob { animation: none; }
-}
-
-/* Eyebrow, upgraded -------------------------------------------------------- */
-
-.eyebrow {
-  font-family: var(--font-accent);
-  font-size: 0.95rem;
-  letter-spacing: 0.16em;
 }
 
 /* Section heading with an oversized ghost numeral behind it. */
@@ -713,3 +715,275 @@
 @media (prefers-reduced-motion: reduce) {
   .btn--primary::after { display: none; }
 }
+
+/* FOSCO motif --------------------------------------------------------------- */
+
+/*
+ * The site's own decorative language, kept deliberately small:
+ *   - a kente-inspired stripe in the college greens and gold, used as a thin
+ *     edge or a short tick — never as a pattern fill;
+ *   - "aurora" glows that drift slowly across dark surfaces;
+ *   - motion that arrives by focusing in (blur to sharp) rather than sliding.
+ */
+
+.kente-edge {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  height: 5px;
+  background: var(--kente);
+  animation: weave 40s linear infinite;
+  pointer-events: none;
+}
+
+.kente-edge--top {
+  top: 0;
+  bottom: auto;
+}
+
+/* The stripe travels its own length slowly, like cloth drawn off a loom. */
+@keyframes weave {
+  to { background-position: var(--kente-repeat) 0; }
+}
+
+/* Glows are painted as gradients, not blurred boxes, so they cost almost nothing. */
+.aurora {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.aurora i {
+  position: absolute;
+  width: 55vmax;
+  height: 55vmax;
+  border-radius: 50%;
+  animation: auroraDrift 20s ease-in-out infinite alternate;
+}
+
+.aurora i:nth-child(1) {
+  top: -32vmax;
+  left: -18vmax;
+  background: radial-gradient(circle, rgba(57, 164, 96, 0.5) 0%, transparent 62%);
+}
+
+.aurora i:nth-child(2) {
+  bottom: -36vmax;
+  right: -16vmax;
+  background: radial-gradient(circle, rgba(255, 182, 6, 0.26) 0%, transparent 60%);
+  animation-duration: 26s;
+  animation-direction: alternate-reverse;
+}
+
+.aurora i:nth-child(3) {
+  top: 8%;
+  right: 18%;
+  width: 34vmax;
+  height: 34vmax;
+  background: radial-gradient(circle, rgba(102, 207, 169, 0.22) 0%, transparent 62%);
+  animation-duration: 30s;
+}
+
+@keyframes auroraDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(5vmax, 3vmax, 0) scale(1.12); }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora i,
+  .kente-edge { animation: none; }
+}
+
+/* Principal's signature, which writes itself in from left to right. */
+.signature {
+  display: block;
+  width: 180px;
+  height: auto;
+  margin-top: var(--space-4);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.8s var(--ease) 0.6s;
+}
+
+.reveal[data-visible='true'] .signature {
+  clip-path: inset(0 0 0 0);
+}
+
+/* Card and tile touches ---------------------------------------------------- */
+
+/* A light sweep crosses a news photo on hover. */
+.card__media::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: -75%;
+  width: 50%;
+  height: 100%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.35), transparent);
+  transform: skewX(-20deg);
+  pointer-events: none;
+}
+
+.card:hover .card__media::before {
+  animation: sweep 0.9s var(--ease-out);
+}
+
+@keyframes sweep {
+  to { left: 130%; }
+}
+
+/* Title underline that draws in beneath a hovered card heading. */
+.card__title a {
+  background: linear-gradient(var(--green-500), var(--green-500)) no-repeat 0 100% / 0 2px;
+  transition: background-size 0.4s var(--ease-out), color 0.2s var(--ease);
+}
+
+.card:hover .card__title a {
+  background-size: 100% 2px;
+}
+
+/* Tile icons give a small spring on hover. */
+.tile--lift:hover .tile__icon,
+.campus-highlight:hover .campus-highlight__icon {
+  animation: iconSpring 0.6s var(--ease-spring);
+}
+
+@keyframes iconSpring {
+  0% { transform: scale(1) rotate(0); }
+  40% { transform: scale(1.15) rotate(-10deg); }
+  100% { transform: scale(1) rotate(0); }
+}
+
+/* Gallery: dim, zoom and a round "+" badge on hover. */
+.gallery-item::after {
+  content: '+';
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green-500);
+  color: #fff;
+  font-size: 1.8rem;
+  font-weight: 300;
+  line-height: 1;
+  box-shadow: 0 0 0 10px rgba(57, 164, 96, 0.25);
+  transform: scale(0) rotate(-90deg);
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.gallery-item::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: linear-gradient(to top, rgba(20, 27, 43, 0.6), rgba(27, 81, 47, 0.25));
+  opacity: 0;
+  transition: opacity 0.35s var(--ease);
+}
+
+.gallery-item img { position: relative; z-index: -1; }
+.gallery-item { isolation: isolate; }
+.gallery-item:hover::before { opacity: 1; }
+.gallery-item:hover::after { transform: scale(1) rotate(0); }
+
+/* 404 ---------------------------------------------------------------------- */
+
+.not-found__code {
+  display: flex;
+  justify-content: center;
+  gap: 0.05em;
+  margin-bottom: var(--space-4);
+  font-family: var(--font-head);
+  font-size: clamp(5rem, 18vw, 9rem);
+  font-weight: 800;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 2px var(--green-500);
+}
+
+.not-found__code span {
+  animation: digitBob 3s ease-in-out infinite;
+}
+
+@keyframes digitBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+.not-found__code span:nth-child(2) {
+  color: var(--green-500);
+  animation-delay: -1s;
+}
+
+.not-found__code span:nth-child(3) { animation-delay: -2s; }
+
+/* Back to top -------------------------------------------------------------- */
+
+.to-top {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 90;
+  width: 50px;
+  height: 50px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--green-600);
+  box-shadow: var(--shadow-lg);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(16px) scale(0.8);
+  transition: opacity 0.3s var(--ease), transform 0.4s var(--ease-spring), visibility 0.3s;
+}
+
+.to-top[data-shown='true'] {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+}
+
+.to-top:hover {
+  background: var(--green-500);
+  color: #fff;
+}
+
+.to-top:hover > svg:last-child {
+  animation: nudgeUp 0.6s var(--ease-out);
+}
+
+@keyframes nudgeUp {
+  40% { transform: translateY(-4px); }
+}
+
+.to-top svg:first-child {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: rotate(-90deg);
+}
+
+.to-top__track,
+.to-top__ring {
+  fill: none;
+  stroke-width: 3;
+}
+
+.to-top__track { stroke: var(--green-100); }
+.to-top__ring { stroke: var(--green-500); stroke-linecap: round; }
+.to-top:hover .to-top__track { stroke: rgba(255, 255, 255, 0.25); }
+.to-top:hover .to-top__ring { stroke: #fff; }

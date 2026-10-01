@@ -1,0 +1,822 @@
+/*
+ * Portal: a standalone sign-in screen. The stage (back link, form and quick
+ * links) sits on the hero's night-navy surface; "What's happening" follows on
+ * a light section of its own.
+ */
+
+.portal-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background: var(--surface-alt);
+}
+
+.portal-page main {
+  flex: 1;
+}
+
+/* Stage -------------------------------------------------------------------- */
+
+.portal-stage {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  padding-block: var(--space-5) clamp(2.25rem, 5vw, 3.5rem);
+  background: #0d1522;
+  color: #fff;
+}
+
+.portal-stage::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+  mask-image: radial-gradient(80% 80% at 50% 30%, #000 20%, transparent 75%);
+}
+
+.portal-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.portal-back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0.35rem 1rem 0.35rem 0.35rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+  font-weight: 600;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease);
+}
+
+.portal-back:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
+}
+
+.portal-back__icon {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #fff;
+  color: var(--navy-800);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.portal-back__icon svg {
+  transform: rotate(180deg);
+}
+
+.portal-back:hover .portal-back__icon {
+  transform: translateX(-3px);
+}
+
+/* The coloured logo needs a light ground to stay legible on navy. */
+.portal-top__brand {
+  display: flex;
+  align-items: center;
+  padding: 0.15rem 1rem 0.15rem 0.6rem;
+  border-radius: var(--radius);
+  background: #fff;
+}
+
+/* The artwork carries generous internal padding, hence the scale. */
+.portal-top__brand img {
+  height: 50px;
+  width: auto;
+  transform: scale(1.3);
+  transform-origin: left center;
+  margin-right: 3.2rem;
+}
+
+.portal-intro {
+  margin-block: clamp(1.5rem, 4vw, 2.5rem) clamp(1.25rem, 3vw, 2rem);
+  animation: heroIn 0.8s var(--ease-out) both;
+}
+
+.portal-intro h1 {
+  color: #fff;
+  font-size: clamp(2rem, 1.4rem + 2.6vw, 3.2rem);
+  letter-spacing: -0.035em;
+}
+
+.portal-intro p {
+  margin-top: var(--space-2);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* Form and quick links side by side from tablet width up. */
+.portal-main {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 760px) {
+  .portal-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); }
+}
+
+@media (min-width: 1100px) {
+  .portal-main { grid-template-columns: minmax(0, 440px) minmax(0, 1fr); gap: 1.5rem; }
+}
+
+.portal-card {
+  position: relative;
+  padding: clamp(1.15rem, 2.4vw, 1.75rem);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--text);
+  box-shadow: 0 30px 60px -30px rgba(0, 0, 0, 0.6);
+  animation: heroIn 0.8s var(--ease-out) 0.08s both;
+}
+
+.portal-main > :nth-child(2) { animation-delay: 0.16s; }
+
+/* Sign in ------------------------------------------------------------------ */
+
+.portal-login {
+  container-type: inline-size;
+  overflow: hidden;
+}
+
+.portal-login::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 5px;
+  background: var(--kente);
+}
+
+/* Segmented switch; the green thumb slides under whichever role is chosen. */
+.role-switch {
+  position: relative;
+  display: flex;
+  padding: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+}
+
+.role-switch__thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / var(--n));
+  border-radius: var(--radius-pill);
+  background: var(--grad-green);
+  box-shadow: 0 6px 16px -4px rgba(57, 164, 96, 0.55);
+  transform: translateX(calc(var(--i) * 100%));
+  transition: transform 0.45s var(--ease-spring);
+}
+
+.role-switch button {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.6rem 0.4rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  transition: color 0.3s var(--ease);
+}
+
+.role-switch button span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.role-switch button:hover { color: var(--green-700); }
+.role-switch button[aria-selected='true'] { color: #fff; }
+
+/* Long labels give way to short ones ("Admin") on a narrow card. */
+.role-switch__short { display: none; }
+
+@container (max-width: 400px) {
+  .role-switch button svg { display: none; }
+  .role-switch button { font-size: 0.82rem; }
+  .role-switch button:has(.role-switch__short) .role-switch__label { display: none; }
+  .role-switch__short { display: inline; }
+}
+
+.portal-login__form {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-6);
+}
+
+/* Each switch replays a short cascade, so the change of audience is felt. */
+.portal-login__form > * {
+  animation: formIn 0.5s var(--ease-out) both;
+}
+
+.portal-login__form > :nth-child(2) { animation-delay: 0.04s; }
+.portal-login__form > :nth-child(3) { animation-delay: 0.08s; }
+.portal-login__form > :nth-child(4) { animation-delay: 0.12s; }
+.portal-login__form > :nth-child(5) { animation-delay: 0.16s; }
+.portal-login__form > :nth-child(n + 6) { animation-delay: 0.2s; }
+
+@keyframes formIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+.portal-login__badge {
+  position: relative;
+  width: 58px;
+  height: 58px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green-50);
+  color: var(--green-600);
+  margin-bottom: calc(var(--space-2) * -1);
+}
+
+.portal-login__badge::after {
+  content: '';
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  border: 2px dashed var(--green-300);
+  animation: spin 14s linear infinite;
+}
+
+.portal-login__form h2 {
+  font-size: var(--step-2);
+}
+
+.portal-login__intro {
+  margin-top: calc(var(--space-3) * -1);
+  color: var(--muted);
+  font-size: var(--step--1);
+}
+
+/* Inputs with a leading icon and, for the password, a reveal toggle. */
+.field__control {
+  position: relative;
+}
+
+.field__control > svg {
+  position: absolute;
+  left: 0.95rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--navy-200);
+  pointer-events: none;
+  transition: color 0.2s var(--ease);
+}
+
+.field--icon input {
+  padding-left: 2.8rem;
+}
+
+.field__control:focus-within > svg {
+  color: var(--green-500);
+}
+
+.field__reveal {
+  position: absolute;
+  right: 0.35rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+}
+
+.field__reveal:hover { color: var(--green-600); background: var(--green-50); }
+
+.field__control:has(.field__reveal) input { padding-right: 3rem; }
+
+.portal-login__help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+/* Quick links -------------------------------------------------------------- */
+
+.quick__title {
+  font-size: var(--step-1);
+  margin-bottom: var(--space-5);
+}
+
+/* Phone-only summary row; hidden where the links are always shown. */
+.quick__toggle {
+  display: none;
+}
+
+.quick__body {
+  display: grid;
+  grid-template-rows: 1fr;
+}
+
+.quick__inner {
+  min-height: 0;
+  display: grid;
+  gap: var(--space-5);
+}
+
+.quick__group h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-3);
+  font-family: var(--font-accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* A hairline runs from each category name to the card's edge. */
+.quick__group h3::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--border);
+}
+
+.quick__group ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  /* Every group has four links, so four equal columns keep the rows aligned. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.quick__group li {
+  animation: heroIn 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 30ms + 0.2s);
+}
+
+/* Icon over name — a launcher tile. */
+.quick__group a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 0.3rem;
+  border-radius: var(--radius);
+  color: var(--heading);
+  text-align: center;
+  transition: background 0.25s var(--ease);
+}
+
+.quick__group a:hover {
+  background: var(--green-50);
+  color: var(--green-700);
+}
+
+.quick__icon {
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  border-radius: 16px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--green-600);
+  transition: background 0.3s var(--ease), color 0.3s var(--ease), border-color 0.3s var(--ease), transform 0.35s var(--ease-out);
+}
+
+.quick__group a:hover .quick__icon {
+  background: var(--grad-green);
+  border-color: transparent;
+  color: #fff;
+  transform: translateY(-3px);
+}
+
+.quick__name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+/* Too narrow for four across: each group becomes a 2x2 of icon-and-name rows. */
+@media (max-width: 440px) {
+  .quick__group ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .quick__group a {
+    flex-direction: row;
+    gap: 0.6rem;
+    padding: 0.4rem;
+    text-align: left;
+  }
+
+  .quick__icon {
+    width: 42px;
+    height: 42px;
+    flex-shrink: 0;
+    border-radius: 13px;
+  }
+}
+
+.quick__help {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.8rem 1rem;
+  border-radius: var(--radius);
+  background: var(--surface-alt);
+  color: var(--text);
+  font-size: var(--step--1);
+}
+
+.quick__help svg { color: var(--green-600); }
+.quick__help strong { color: var(--heading); }
+.quick__help:hover { color: var(--text); background: var(--green-50); }
+
+/* On phones the links fold away beneath the form, behind a summary row. */
+@media (max-width: 759px) {
+  .quick__title { display: none; }
+
+  .quick { padding-block: var(--space-2); }
+
+  .quick__toggle {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    width: 100%;
+    padding: 0.55rem 0;
+    text-align: left;
+  }
+
+  .quick__peek {
+    display: flex;
+  }
+
+  .quick__peek span {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px;
+    background: var(--green-50);
+    border: 2px solid #fff;
+    color: var(--green-600);
+  }
+
+  .quick__peek span + span { margin-left: -8px; }
+
+  .quick__summary strong {
+    display: block;
+    color: var(--heading);
+    font-family: var(--font-head);
+  }
+
+  .quick__summary small {
+    display: block;
+    color: var(--muted);
+    font-size: 0.8rem;
+  }
+
+  .quick__caret {
+    margin-left: auto;
+    color: var(--muted);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .quick[data-open='true'] .quick__caret {
+    transform: rotate(180deg);
+    color: var(--green-600);
+  }
+
+  /* Height animates via the grid-row trick, so no measuring in script. */
+  .quick__body {
+    grid-template-rows: 0fr;
+    transition: grid-template-rows 0.4s var(--ease-out);
+  }
+
+  .quick[data-open='true'] .quick__body {
+    grid-template-rows: 1fr;
+  }
+
+  /* Hidden, not just clipped, while folded — so Tab cannot land on unseen links. */
+  .quick__inner {
+    overflow: hidden;
+    visibility: hidden;
+    transition: visibility 0s 0.4s;
+  }
+
+  .quick[data-open='true'] .quick__inner {
+    visibility: visible;
+    transition: none;
+  }
+
+  .quick[data-open='true'] .quick__inner {
+    padding-block: var(--space-4) var(--space-3);
+  }
+
+  .quick__group li { animation: none; }
+}
+
+/* What's happening --------------------------------------------------------- */
+
+.feed {
+  padding-block: clamp(1.75rem, 4vw, 2.75rem);
+}
+
+.feed__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-5);
+}
+
+.feed__head h2 {
+  font-size: var(--step-3);
+}
+
+.feed__new {
+  padding: 0.3rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--green-500);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.feed__grid {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (min-width: 1000px) {
+  .feed__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .feed__tabs { display: none; }
+}
+
+.feed__col {
+  display: flex;
+  flex-direction: column;
+  padding: 1.1rem;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--border);
+}
+
+.feed__col-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-bottom: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border);
+  font-size: var(--step-1);
+}
+
+.feed__col-title svg { color: var(--green-600); }
+
+/* Below the three-column width, tabs pick one column at a time. */
+@media (max-width: 999px) {
+  .feed__col[data-active='false'] { display: none; }
+  .feed__col-title { display: none; }
+}
+
+.feed__tabs {
+  display: flex;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.feed__tabs button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--text);
+  white-space: nowrap;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), border-color 0.2s var(--ease);
+}
+
+.feed__tabs button[aria-selected='true'] {
+  background: var(--navy-800);
+  border-color: var(--navy-800);
+  color: #fff;
+}
+
+.feed__tabs b {
+  min-width: 20px;
+  padding: 0 0.35rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  font-size: 0.72rem;
+  line-height: 20px;
+  text-align: center;
+  color: var(--muted);
+}
+
+.feed__tabs button[aria-selected='true'] b {
+  background: var(--gold-500);
+  color: var(--navy-900);
+}
+
+.feed__list {
+  display: grid;
+  gap: 2px;
+}
+
+.feed__item {
+  display: flex;
+  gap: var(--space-3);
+  align-items: flex-start;
+  padding: 0.7rem 0.6rem;
+  border-radius: var(--radius);
+  color: var(--text);
+  animation: heroIn 0.5s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 50ms);
+  transition: background 0.2s var(--ease);
+}
+
+.feed__item:hover {
+  background: var(--surface-alt);
+  color: var(--text);
+}
+
+.feed__item[data-urgent] {
+  background: linear-gradient(90deg, rgba(255, 182, 6, 0.12), transparent 75%);
+}
+
+.feed__marker {
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--green-50);
+  color: var(--green-600);
+}
+
+.feed__marker[data-cat='Examinations'],
+.feed__marker[data-cat='Fees'] { background: #fff4d6; color: #8a5b00; }
+.feed__marker[data-cat='Health'] { background: #fdeaea; color: #a32020; }
+.feed__marker[data-cat='SRC'],
+.feed__marker[data-cat='Sports'] { background: #e9eefb; color: #2f4a8a; }
+
+.feed__item[data-urgent] .feed__marker {
+  background: var(--gold-500);
+  color: #3a2a00;
+}
+
+.feed__body {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.feed__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.feed__body strong {
+  color: var(--heading);
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+
+.feed__body small {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.feed__date {
+  width: 48px;
+  flex-shrink: 0;
+  padding: 0.4rem 0;
+  border-radius: 12px;
+  background: var(--navy-800);
+  color: #fff;
+  text-align: center;
+  line-height: 1.05;
+}
+
+.feed__date b {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+
+.feed__date span {
+  font-family: var(--font-accent);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold-500);
+}
+
+.feed__kind {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--green-700);
+}
+
+.feed__count {
+  padding: 0.05rem 0.45rem;
+  border-radius: var(--radius-pill);
+  background: var(--surface-alt);
+  font-weight: 700;
+  color: var(--heading);
+}
+
+/* Three days out, a deadline stops being informational and starts mattering. */
+.feed__item[data-soon] .feed__count {
+  background: var(--gold-500);
+  color: #3a2a00;
+}
+
+.feed__thumb {
+  width: 60px;
+  height: 60px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  overflow: hidden;
+  background: var(--surface-alt);
+}
+
+.feed__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s var(--ease-out);
+}
+
+.feed__item:hover .feed__thumb img {
+  transform: scale(1.08);
+}
+
+.feed__empty {
+  padding: var(--space-6) var(--space-4);
+  text-align: center;
+  color: var(--muted);
+}
+
+.feed__more {
+  margin-top: auto;
+  padding-top: var(--space-3);
+  align-self: flex-start;
+}
+
+/* Footer ------------------------------------------------------------------- */
+
+.portal-foot {
+  padding-block: var(--space-5);
+  border-top: 1px solid var(--border);
+  font-size: var(--step--1);
+  color: var(--muted);
+}
+
+.portal-foot .container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3);
+}

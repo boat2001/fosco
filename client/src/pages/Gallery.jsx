@@ -17,7 +17,6 @@ export default function Gallery() {
     <>
       <PageBanner
         title="Gallery"
-        image="/media/2022/07/99A5211-2.jpg"
         crumbs={[{ label: 'Gallery' }]}
       />
       <section className="section">

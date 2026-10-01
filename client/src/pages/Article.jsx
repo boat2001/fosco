@@ -40,7 +40,6 @@ export default function Article() {
     <>
       <PageBanner
         title={data.title}
-        image={data.image}
         crumbs={[{ label: 'News', href: '/news' }, { label: data.title }]}
       />
 

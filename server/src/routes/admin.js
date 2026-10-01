@@ -142,6 +142,105 @@ router.delete('/events/:id', (req, res) => {
   res.json({ ok: true });
 });
 
+// ---- Notices management ----------------------------------------------------
+
+/*
+ * Notices are posted by several offices — the registry, each department and the
+ * SRC — so anyone with a session may post, but only the notice's own author (or
+ * an admin) may change it afterwards.
+ */
+export const NOTICE_CATEGORIES = [
+  'Academic', 'Examinations', 'Fees', 'Health', 'Hostel', 'SRC', 'Sports', 'General',
+];
+export const NOTICE_AUDIENCES = [
+  'Everyone', 'Students', 'Staff', 'Level 100', 'Level 200', 'Level 300', 'Level 400',
+];
+
+const oneOf = (list, value, fallback) => (list.includes(String(value)) ? String(value) : fallback);
+
+/*
+ * SQLite compares these as plain strings, so they have to be stored in the same
+ * shape `datetime('now')` produces. A datetime-local input gives
+ * "2026-09-14T17:00"; this normalises it to "2026-09-14 17:00:00".
+ */
+const toSqlTime = (value) => {
+  const s = String(value || '').trim();
+  if (!s) return '';
+  const m = s.match(/^(\d{4}-\d{2}-\d{2})(?:[T ](\d{2}:\d{2})(:\d{2})?)?/);
+  if (!m) return '';
+  return `${m[1]} ${m[2] || '00:00'}${m[3] || ':00'}`;
+};
+
+const canEdit = (user, notice) => user.role === 'admin' || notice.author === user.username;
+
+router.get('/notices', (req, res) => {
+  const rows = db
+    .prepare('SELECT * FROM notices ORDER BY pinned DESC, created_at DESC, id DESC')
+    .all()
+    .map((r) => ({ ...r, pinned: !!r.pinned, urgent: !!r.urgent, published: !!r.published }));
+  res.json(rows);
+});
+
+router.post('/notices', (req, res) => {
+  const b = req.body || {};
+  if (!b.title?.trim()) return res.status(400).json({ error: 'A notice needs a title.' });
+
+  const info = db.prepare(`
+    INSERT INTO notices (title, body, category, source, audience, pinned, urgent, due_at, expires_at, author, published)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    b.title.trim().slice(0, 200),
+    String(b.body || '').trim(),
+    oneOf(NOTICE_CATEGORIES, b.category, 'General'),
+    // Falls back to the poster's own name so the source is never blank.
+    String(b.source || req.user.username).trim().slice(0, 80),
+    oneOf(NOTICE_AUDIENCES, b.audience, 'Everyone'),
+    b.pinned ? 1 : 0,
+    b.urgent ? 1 : 0,
+    toSqlTime(b.due_at),
+    toSqlTime(b.expires_at),
+    req.user.username,
+    b.published === false ? 0 : 1
+  );
+
+  res.status(201).json(db.prepare('SELECT * FROM notices WHERE id = ?').get(info.lastInsertRowid));
+});
+
+router.put('/notices/:id', (req, res) => {
+  const n = db.prepare('SELECT * FROM notices WHERE id = ?').get(req.params.id);
+  if (!n) return res.status(404).json({ error: 'Notice not found' });
+  if (!canEdit(req.user, n)) return res.status(403).json({ error: 'This notice was posted by someone else.' });
+
+  const b = req.body || {};
+  db.prepare(`
+    UPDATE notices SET title=?, body=?, category=?, source=?, audience=?, pinned=?, urgent=?,
+      due_at=?, expires_at=?, published=?, updated_at=datetime('now')
+    WHERE id=?
+  `).run(
+    b.title?.trim() || n.title,
+    b.body === undefined ? n.body : String(b.body).trim(),
+    b.category === undefined ? n.category : oneOf(NOTICE_CATEGORIES, b.category, n.category),
+    b.source === undefined ? n.source : String(b.source).trim().slice(0, 80),
+    b.audience === undefined ? n.audience : oneOf(NOTICE_AUDIENCES, b.audience, n.audience),
+    b.pinned === undefined ? n.pinned : (b.pinned ? 1 : 0),
+    b.urgent === undefined ? n.urgent : (b.urgent ? 1 : 0),
+    b.due_at === undefined ? n.due_at : toSqlTime(b.due_at),
+    b.expires_at === undefined ? n.expires_at : toSqlTime(b.expires_at),
+    b.published === undefined ? n.published : (b.published ? 1 : 0),
+    req.params.id
+  );
+
+  res.json(db.prepare('SELECT * FROM notices WHERE id = ?').get(req.params.id));
+});
+
+router.delete('/notices/:id', (req, res) => {
+  const n = db.prepare('SELECT * FROM notices WHERE id = ?').get(req.params.id);
+  if (!n) return res.status(404).json({ error: 'Notice not found' });
+  if (!canEdit(req.user, n)) return res.status(403).json({ error: 'This notice was posted by someone else.' });
+  db.prepare('DELETE FROM notices WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+});
+
 // ---- Contact messages ------------------------------------------------------
 
 router.get('/messages', (req, res) => {

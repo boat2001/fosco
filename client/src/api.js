@@ -29,6 +29,9 @@ export const api = {
 
   events: () => request('/events'),
   gallery: () => request('/gallery'),
+  today: () => request('/today'),
+  notices: ({ limit = 40, offset = 0, category = '' } = {}) =>
+    request(`/notices?limit=${limit}&offset=${offset}${category ? `&category=${encodeURIComponent(category)}` : ''}`),
 
   contact: (data) => request('/contact', { method: 'POST', body: JSON.stringify(data) }),
 
@@ -47,6 +50,11 @@ export const api = {
     createEvent: (data) => request('/admin/events', { method: 'POST', body: JSON.stringify(data) }),
     updateEvent: (id, data) => request(`/admin/events/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
     deleteEvent: (id) => request(`/admin/events/${id}`, { method: 'DELETE' }),
+
+    notices: () => request('/admin/notices'),
+    createNotice: (data) => request('/admin/notices', { method: 'POST', body: JSON.stringify(data) }),
+    updateNotice: (id, data) => request(`/admin/notices/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
+    deleteNotice: (id) => request(`/admin/notices/${id}`, { method: 'DELETE' }),
 
     messages: () => request('/admin/messages'),
     markMessage: (id, handled) =>

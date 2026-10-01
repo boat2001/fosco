@@ -1,10 +1,12 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Route, Routes, useLocation, Outlet } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, Outlet } from 'react-router-dom';
 
 import { Header } from './components/Header.jsx';
-import { Footer } from './components/Footer.jsx';
+import { Footer, BackToTop } from './components/Footer.jsx';
 
 import Home from './pages/Home.jsx';
+import Portal from './pages/Portal.jsx';
+import Notices from './pages/Notices.jsx';
 import News from './pages/News.jsx';
 import Article from './pages/Article.jsx';
 import Events from './pages/Events.jsx';
@@ -36,6 +38,7 @@ function PublicLayout() {
         <Outlet />
       </main>
       <Footer />
+      <BackToTop />
     </div>
   );
 }
@@ -54,8 +57,14 @@ export default function App() {
           }
         />
 
+        {/* The portal is a standalone sign-in screen, outside the public chrome. */}
+        <Route path="/portal" element={<Portal />} />
+
         <Route element={<PublicLayout />}>
           <Route index element={<Home />} />
+          {/* The portal replaced the old Today page; keep its bookmarks working. */}
+          <Route path="today" element={<Navigate to="/portal" replace />} />
+          <Route path="notices" element={<Notices />} />
           <Route path="news" element={<News />} />
           <Route path="news/:slug" element={<Article />} />
           <Route path="events" element={<Events />} />

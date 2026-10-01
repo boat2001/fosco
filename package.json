@@ -20,7 +20,8 @@
     "scrape:news": "node scripts/scrape-news.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
     "extract": "node scripts/extract-content.mjs && node scripts/extract-gallery.mjs",
-    "check:media": "node scripts/check-media.mjs"
+    "check:media": "node scripts/check-media.mjs",
+    "lqip": "node scripts/extract-lqip.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

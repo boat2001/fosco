@@ -2,22 +2,31 @@ import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { Icon } from './Icons.jsx';
 
-export function PageBanner({ title, image, crumbs = [] }) {
+/**
+ * Interior page title band: a deep navy surface lit by two slow-moving glows
+ * over a faint grid, closed off by the kente stripe that runs through the site.
+ */
+export function PageBanner({ title, lead, crumbs = [] }) {
   return (
     <section className="page-banner">
-      {image && <img src={image} alt="" />}
+      <span className="aurora" aria-hidden="true">
+        <i />
+        <i />
+      </span>
       <div className="container">
-        <h1>{title}</h1>
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
           {crumbs.map((c) => (
             <span key={c.label} style={{ display: 'contents' }}>
-              <span aria-hidden="true">/</span>
-              {c.href ? <Link to={c.href}>{c.label}</Link> : <span>{c.label}</span>}
+              <Icon name="chevronRight" size={13} className="breadcrumbs__sep" />
+              {c.href ? <Link to={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
             </span>
           ))}
         </nav>
+        <h1>{title}</h1>
+        {lead && <p className="page-banner__lead">{lead}</p>}
       </div>
+      <span className="kente-edge" aria-hidden="true" />
     </section>
   );
 }

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useDocumentMeta } from '../hooks.js';
 import { formatDate } from '../components/common.jsx';
+import { NOTICE_CATEGORIES, NOTICE_AUDIENCES } from '../data/site.js';
 
 const BLANK_POST = { title: '', date: '', excerpt: '', image: '', categories: '', body: '', published: true };
 const BLANK_EVENT = { title: '', starts_at: '', ends_at: '', location: '', description: '', image: '', published: true };
@@ -357,6 +358,280 @@ function EventsPanel() {
   );
 }
 
+const BLANK_NOTICE = {
+  title: '', body: '', category: 'General', source: '', audience: 'Everyone',
+  pinned: false, urgent: false, due_at: '', expires_at: '',
+};
+
+/*
+ * The composer is the most important screen on the site. If posting a notice
+ * takes more than a few seconds on a phone, nobody posts, the noticeboard goes
+ * stale and the whole daily habit collapses. So it is one always-open form with
+ * tappable chips instead of a separate "new item" page with dropdowns — title
+ * and category are the only things anyone has to touch.
+ */
+function Composer({ value, onChange, onSubmit, busy, editing, onCancel }) {
+  const set = (patch) => onChange({ ...value, ...patch });
+  const [more, setMore] = useState(false);
+
+  return (
+    <form
+      className="composer"
+      onSubmit={(e) => {
+        e.preventDefault();
+        onSubmit();
+      }}
+    >
+      <input
+        className="composer__title"
+        placeholder="What do people need to know?"
+        value={value.title}
+        onChange={(e) => set({ title: e.target.value })}
+        maxLength={200}
+        required
+      />
+
+      <textarea
+        className="composer__body"
+        placeholder="Any detail worth adding — where, when, what to bring. Optional."
+        value={value.body}
+        onChange={(e) => set({ body: e.target.value })}
+        rows={3}
+      />
+
+      <div className="composer__chips" role="group" aria-label="Category">
+        {NOTICE_CATEGORIES.map((c) => (
+          <button
+            type="button"
+            key={c}
+            aria-pressed={value.category === c}
+            onClick={() => set({ category: c })}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+
+      <div className="composer__actions">
+        <label className="composer__toggle">
+          <input
+            type="checkbox"
+            checked={value.pinned}
+            onChange={(e) => set({ pinned: e.target.checked })}
+          />
+          Pin to top
+        </label>
+        <label className="composer__toggle">
+          <input
+            type="checkbox"
+            checked={value.urgent}
+            onChange={(e) => set({ urgent: e.target.checked })}
+          />
+          Urgent
+        </label>
+
+        <button type="button" className="btn btn--ghost btn--sm" onClick={() => setMore((v) => !v)}>
+          {more ? 'Fewer options' : 'More options'}
+        </button>
+
+        <div className="composer__submit">
+          {editing && (
+            <button type="button" className="btn btn--sm" onClick={onCancel}>
+              Cancel
+            </button>
+          )}
+          <button className="btn btn--primary" disabled={busy || !value.title.trim()}>
+            {busy ? 'Posting…' : editing ? 'Save changes' : 'Post notice'}
+          </button>
+        </div>
+      </div>
+
+      {more && (
+        <div className="composer__more">
+          <label>
+            Audience
+            <select value={value.audience} onChange={(e) => set({ audience: e.target.value })}>
+              {NOTICE_AUDIENCES.map((a) => (
+                <option key={a} value={a}>{a}</option>
+              ))}
+            </select>
+          </label>
+          <label>
+            Deadline <small>shows a countdown</small>
+            <input
+              type="datetime-local"
+              value={value.due_at}
+              onChange={(e) => set({ due_at: e.target.value })}
+            />
+          </label>
+          <label>
+            Remove after <small>drops off the portal</small>
+            <input
+              type="datetime-local"
+              value={value.expires_at}
+              onChange={(e) => set({ expires_at: e.target.value })}
+            />
+          </label>
+          <label>
+            Posted by <small>defaults to your username</small>
+            <input
+              type="text"
+              placeholder="e.g. Registry"
+              value={value.source}
+              onChange={(e) => set({ source: e.target.value })}
+              maxLength={80}
+            />
+          </label>
+        </div>
+      )}
+    </form>
+  );
+}
+
+function NoticesPanel({ user }) {
+  const [items, setItems] = useState([]);
+  const [draft, setDraft] = useState({ ...BLANK_NOTICE });
+  const [editing, setEditing] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  const load = useCallback(() => api.admin.notices().then(setItems).catch((e) => alert(e.message)), []);
+  useEffect(() => { load(); }, [load]);
+
+  async function submit() {
+    setBusy(true);
+    try {
+      if (editing) await api.admin.updateNotice(editing, draft);
+      else await api.admin.createNotice(draft);
+      setDraft({ ...BLANK_NOTICE });
+      setEditing(null);
+      await load();
+    } catch (e) {
+      alert(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function remove(item) {
+    if (!confirm(`Delete “${item.title}”?`)) return;
+    try {
+      await api.admin.deleteNotice(item.id);
+      await load();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  /** Pin and publish are single clicks from the list — the common corrections. */
+  async function patch(item, changes) {
+    try {
+      await api.admin.updateNotice(item.id, changes);
+      await load();
+    } catch (e) {
+      alert(e.message);
+    }
+  }
+
+  function edit(item) {
+    setEditing(item.id);
+    setDraft({
+      title: item.title,
+      body: item.body,
+      category: item.category,
+      source: item.source,
+      audience: item.audience,
+      pinned: !!item.pinned,
+      urgent: !!item.urgent,
+      // datetime-local wants "YYYY-MM-DDTHH:MM"; SQLite stores a space.
+      due_at: item.due_at ? item.due_at.replace(' ', 'T').slice(0, 16) : '',
+      expires_at: item.expires_at ? item.expires_at.replace(' ', 'T').slice(0, 16) : '',
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  const mine = (item) => user.role === 'admin' || item.author === user.username;
+
+  return (
+    <div className="panel">
+      <Composer
+        value={draft}
+        onChange={setDraft}
+        onSubmit={submit}
+        busy={busy}
+        editing={editing}
+        onCancel={() => {
+          setEditing(null);
+          setDraft({ ...BLANK_NOTICE });
+        }}
+      />
+
+      <div className="admin__bar" style={{ margin: 'var(--space-7) 0 var(--space-4)' }}>
+        <h2 style={{ fontSize: 'var(--step-1)' }}>Noticeboard ({items.length})</h2>
+      </div>
+
+      {items.length === 0 ? (
+        <p style={{ color: 'var(--muted)' }}>
+          Nothing posted yet. The box above is all it takes.
+        </p>
+      ) : (
+        <div className="table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>Notice</th>
+                <th>Category</th>
+                <th>Posted by</th>
+                <th>Status</th>
+                <th />
+              </tr>
+            </thead>
+            <tbody>
+              {items.map((it) => (
+                <tr key={it.id}>
+                  <td>
+                    <strong>{it.title}</strong>
+                    {it.due_at && (
+                      <small style={{ display: 'block', color: 'var(--muted)' }}>
+                        Due {formatDate(it.due_at.slice(0, 10))}
+                      </small>
+                    )}
+                  </td>
+                  <td>{it.category}</td>
+                  <td>{it.source || it.author}</td>
+                  <td>
+                    <div className="row-actions">
+                      {it.pinned && <span className="chip">Pinned</span>}
+                      {it.urgent && <span className="chip">Urgent</span>}
+                      {!it.published && <span className="chip chip--muted">Hidden</span>}
+                    </div>
+                  </td>
+                  <td>
+                    {mine(it) ? (
+                      <div className="row-actions">
+                        <button className="btn btn--sm" onClick={() => patch(it, { pinned: !it.pinned })}>
+                          {it.pinned ? 'Unpin' : 'Pin'}
+                        </button>
+                        <button className="btn btn--sm" onClick={() => edit(it)}>
+                          Edit
+                        </button>
+                        <button className="btn btn--sm btn--danger" onClick={() => remove(it)}>
+                          Delete
+                        </button>
+                      </div>
+                    ) : (
+                      <small style={{ color: 'var(--muted)' }}>{it.author}</small>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </div>
+  );
+}
+
 function MessagesPanel() {
   const [items, setItems] = useState([]);
   const load = useCallback(() => api.admin.messages().then(setItems).catch((e) => alert(e.message)), []);
@@ -419,7 +694,8 @@ export default function Admin() {
   useDocumentMeta('Admin');
   const [user, setUser] = useState(null);
   const [checking, setChecking] = useState(true);
-  const [tab, setTab] = useState('news');
+  // Notices first: it is the tab that gets opened several times a day.
+  const [tab, setTab] = useState('notices');
 
   const check = useCallback(() => {
     api.admin
@@ -469,6 +745,7 @@ export default function Admin() {
 
         <div className="admin__tabs" style={{ marginBottom: 'var(--space-5)' }}>
           {[
+            ['notices', 'Notices'],
             ['news', 'News'],
             ['events', 'Events'],
             ['messages', 'Enquiries'],
@@ -479,6 +756,7 @@ export default function Admin() {
           ))}
         </div>
 
+        {tab === 'notices' && <NoticesPanel user={user} />}
         {tab === 'news' && <NewsPanel />}
         {tab === 'events' && <EventsPanel />}
         {tab === 'messages' && <MessagesPanel />}

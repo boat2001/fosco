@@ -451,6 +451,12 @@
   border: 1px solid var(--green-200);
 }
 
+.form-status--info {
+  background: #eef4fb;
+  color: #274770;
+  border: 1px solid #cddcee;
+}
+
 .form-status--error {
   background: #fdf0f0;
   color: #a32020;
@@ -476,4 +482,25 @@
   text-align: center;
   padding: var(--space-7) var(--space-5);
   color: var(--muted);
+}
+
+/* Progressive images ------------------------------------------------------- */
+
+/*
+ * Photographs rendered through components/Img.jsx hold their own average colour
+ * while the file is in flight, then fade up out of it. Far gentler on a slow
+ * connection than a white box snapping to a photograph, and it costs a colour
+ * per image rather than a base64 thumbnail.
+ */
+img[data-loaded='true'] {
+  animation: img-in 0.55s var(--ease-out);
+}
+
+@keyframes img-in {
+  from { opacity: 0.3; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  img[data-loaded='true'] { animation: none; }
 }

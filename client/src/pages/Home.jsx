@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
@@ -10,74 +10,169 @@ import { Icon } from '../components/Icons.jsx';
 import { SectionHead, NewsCard, Loading } from '../components/common.jsx';
 import { Reveal, CountUp, Marquee } from '../components/motion.jsx';
 
-function Hero() {
-  const [active, setActive] = useState(0);
+const SLIDE_MS = 7000;
 
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setActive((i) => (i + 1) % HERO_SLIDES.length), 7000);
-    return () => clearInterval(t);
+/** Splits a headline into words, flagging the ones inside the slide's accent phrase. */
+function headlineWords(title, accent) {
+  const at = accent ? title.indexOf(accent) : -1;
+  const parts = at < 0
+    ? [[title, false]]
+    : [[title.slice(0, at), false], [accent, true], [title.slice(at + accent.length), false]];
+  return parts.flatMap(([text, hot]) => text.split(' ').filter(Boolean).map((word) => ({ word, hot })));
+}
+
+/** Whole days left to apply, counting the closing day itself. */
+function daysToApply() {
+  const close = new Date(`${ADMISSIONS.deadlineISO}T23:59:59`);
+  return Math.ceil((close - Date.now()) / 86400000);
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+
+function Hero() {
+  // `prev` stays painted under the incoming photo until its circular reveal has covered it.
+  const [{ active, prev }, setSlides] = useState({ active: 0, prev: null });
+  const ref = useRef(null);
+
+  const go = useCallback((next) => {
+    setSlides((s) => {
+      const n = ((typeof next === 'function' ? next(s.active) : next) + HERO_SLIDES.length) % HERO_SLIDES.length;
+      return n === s.active ? s : { active: n, prev: s.active };
+    });
   }, []);
 
+  // Restarted on every change, so a manual pick gets its full dwell time too.
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const t = setTimeout(() => go((i) => i + 1), SLIDE_MS);
+    return () => clearTimeout(t);
+  }, [active, go]);
+
+  // The photo window leans gently toward a mouse; touch devices keep it still.
+  const onPointerMove = (e) => {
+    if (e.pointerType !== 'mouse' || !ref.current) return;
+    const r = ref.current.getBoundingClientRect();
+    ref.current.style.setProperty('--px', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+    ref.current.style.setProperty('--py', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+  };
+  const onPointerLeave = () => {
+    ref.current?.style.setProperty('--px', 0);
+    ref.current?.style.setProperty('--py', 0);
+  };
+
   const slide = HERO_SLIDES[active];
-  const move = (direction) => setActive((i) => (i + direction + HERO_SLIDES.length) % HERO_SLIDES.length);
+  const words = headlineWords(slide.title, slide.accent);
+  const left = daysToApply();
 
   return (
-    <section className="hero">
-      {HERO_SLIDES.map((s, i) => (
-        <div className="hero__slide" key={s.image} data-active={i === active}>
-          <img
-            src={s.image}
-            alt=""
-            loading={i === 0 ? 'eager' : 'lazy'}
-            fetchPriority={i === 0 ? 'high' : 'low'}
-          />
-        </div>
-      ))}
+    <section className="hero" ref={ref} onPointerMove={onPointerMove} onPointerLeave={onPointerLeave}>
+      <span className="aurora" aria-hidden="true">
+        <i />
+        <i />
+        <i />
+      </span>
 
-      <div className="container">
-        {/* Keyed on the slide so the copy re-animates on each change. */}
-        <div className="hero__content" key={active}>
+      <div className="container hero__inner">
+        {/* Keyed on the slide so the headline re-assembles word by word on each change. */}
+        <div className="hero__copy" key={active}>
           <span className="hero__eyebrow">{slide.eyebrow}</span>
-          <h1>{slide.title}</h1>
+          <h1 aria-label={slide.title}>
+            {words.map(({ word, hot }, i) => (
+              <Fragment key={i}>
+                <span className={`hero__w${hot ? ' hero__w--hot' : ''}`} style={{ '--i': i }} aria-hidden="true">
+                  {word}
+                </span>{' '}
+              </Fragment>
+            ))}
+          </h1>
           <p className="hero__lead">{slide.lead}</p>
           <div className="hero__actions">
             <Link to="/admission-to-foso-college-of-education" className="btn btn--primary btn--lg">
               Apply for Admission
               <Icon name="arrowRight" size={16} />
             </Link>
-            <Link to="/about-us" className="btn btn--glass btn--lg">
-              About the College
+            <Link to="/portal" className="btn btn--glass btn--lg">
+              <Icon name="user" size={16} />
+              Portal
             </Link>
           </div>
         </div>
+
+        <div className="hero__visual">
+          <div className="hero__frame">
+            {HERO_SLIDES.map((s, i) => (
+              <img
+                key={s.image}
+                src={s.image}
+                alt=""
+                data-state={i === active ? 'active' : i === prev ? 'prev' : 'idle'}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                fetchpriority={i === 0 ? 'high' : 'low'}
+              />
+            ))}
+          </div>
+
+          <div className="hero__seal" aria-hidden="true">
+            <svg viewBox="0 0 120 120">
+              <defs>
+                <path id="hero-seal-path" d="M60 60m-45 0a45 45 0 1 1 90 0a45 45 0 1 1-90 0" />
+              </defs>
+              <text>
+                <textPath href="#hero-seal-path" textLength="282" lengthAdjust="spacing">
+                  CHARACTER · WISDOM · KNOWLEDGE · SINCE {SITE.established} ·
+                </textPath>
+              </text>
+            </svg>
+            <span>
+              <b>{new Date().getFullYear() - SITE.established}</b>
+              <small>years</small>
+            </span>
+          </div>
+
+          <Link to="/admission-to-foso-college-of-education" className="hero__card">
+            <span className="hero__card-icon">
+              <Icon name="calendar" size={20} />
+            </span>
+            <span>
+              <small>{ADMISSIONS.academicYear} admissions</small>
+              <strong>
+                {left > 1 ? `${left} days left to apply` : left === 1 ? 'Last day to apply' : 'Applications closed'}
+              </strong>
+            </span>
+            <Icon name="arrowRight" size={16} className="hero__card-go" />
+          </Link>
+        </div>
       </div>
 
-      <div className="hero__motto" aria-hidden="true">
-        <span>{SITE.motto}</span>
-      </div>
-
-      <div className="hero__arrows" aria-label="Featured stories">
-        <button type="button" onClick={() => move(-1)} aria-label="Previous story">
-          <Icon name="chevronRight" size={20} />
-        </button>
-        <button type="button" onClick={() => move(1)} aria-label="Next story">
-          <Icon name="chevronRight" size={20} />
-        </button>
-      </div>
-
-      <div className="hero__dots">
-        {HERO_SLIDES.map((s, i) => (
-          <button
-            key={s.image}
-            aria-current={i === active}
-            aria-label={`Show slide ${i + 1}`}
-            onClick={() => setActive(i)}
-          >
-            <i style={{ animationDuration: i === active ? '7s' : '0s' }} />
+      <div className="container hero__foot">
+        <span className="hero__count" aria-hidden="true">
+          <b>{pad(active + 1)}</b> / {pad(HERO_SLIDES.length)}
+        </span>
+        <div className="hero__progress">
+          {HERO_SLIDES.map((s, i) => (
+            <button
+              key={s.image}
+              type="button"
+              aria-label={`Show slide ${i + 1}`}
+              aria-current={i === active}
+              data-done={i < active || undefined}
+              onClick={() => go(i)}
+            >
+              <i style={{ animationDuration: `${SLIDE_MS}ms` }} />
+            </button>
+          ))}
+        </div>
+        <div className="hero__nav">
+          <button type="button" onClick={() => go((i) => i - 1)} aria-label="Previous slide">
+            <Icon name="arrowRight" size={17} style={{ transform: 'rotate(180deg)' }} />
           </button>
-        ))}
+          <button type="button" onClick={() => go((i) => i + 1)} aria-label="Next slide">
+            <Icon name="arrowRight" size={17} />
+          </button>
+        </div>
       </div>
+
+      <span className="kente-edge" aria-hidden="true" />
     </section>
   );
 }
@@ -322,6 +417,8 @@ function Principal() {
               <strong>{PRINCIPAL.name}</strong>
               {PRINCIPAL.role}
               <p style={{ marginTop: 'var(--space-2)', color: 'var(--muted)' }}>{PRINCIPAL.detail}</p>
+              {/* The Principal's own signature, from the original site; it writes itself in on reveal. */}
+              <img className="signature" src="/media/2021/12/sign.png" alt="" width="220" height="50" loading="lazy" />
             </figcaption>
           </figure>
           <Link to="/principal" className="btn btn--primary" style={{ marginTop: 'var(--space-6)' }}>

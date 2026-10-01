@@ -17,7 +17,8 @@ All content, photography and page copy is the College's own, recovered from the 
 | Assets | 175 original images served locally, immutable-cached |
 | Type | Public Sans, Red Hat Display, Rajdhani — the original theme's families, self-hosted |
 
-Production bundle: **~72 KB gzipped** (54 KB React, 13 KB app, 5 KB CSS).
+Production bundle: **~86 KB gzipped** (54 KB React, 21 KB app, 11 KB CSS). The admin
+console is a separate 4 KB chunk and is not in the public bundle.
 
 ## Quick start
 
@@ -51,7 +52,7 @@ client/          React app
     data/site.js     navigation, contact details, curated homepage content
     styles/          tokens → base → layout → components → chrome → pages
     components/      Header, Footer, Blocks, Icons, shared UI
-    pages/           Home, ContentPage, News, Article, Gallery, Events, Contact, Admin
+    pages/           Home, Portal, Notices, ContentPage, News, Article, Gallery, Events, Contact, Admin
 server/
   src/db.js        schema + JSON column hydration
   src/seed.js      loads .scrape/content into SQLite
@@ -69,16 +70,53 @@ Two kinds of content, deliberately separated:
   recovered pages renders without bespoke code.
 - **News, events and gallery** are first-class tables with a full admin UI, because
   they change regularly.
+- **Notices** are the daily layer, and the reason the site is worth opening more than
+  once. Each row carries its category, the office that posted it, who it is for, an
+  optional deadline (which drives a countdown) and an optional expiry (after which it
+  drops off the portal feed but stays in the archive at `/notices`).
+
+## The portal
+
+The college turns away more applicants than it can admit, so the site's job is not
+recruitment — it is being useful to the students, lecturers and administrators who are
+already here. `/portal` is that surface (the old `/today` URL redirects to it). It is a
+standalone screen — no site header or banner, just a back button:
+
+- **Sign in**, with a Students / Lecturers / Administrators switch. The last role chosen
+  is remembered in `localStorage` and becomes that browser's default. Administrators
+  sign in against the existing admin accounts and land in `/admin`; student and lecturer
+  accounts do not exist on the server yet, so the form says so rather than failing.
+- **Quick links** beside the form: icon tiles grouped into Academics, Student life and
+  Updates & staff. On phones they fold into one expandable row under the form.
+- **What's happening at FOSCO**, in its own section below: notices, deadlines and events,
+  and recent news, from a single API call (`GET /api/today`) because it is usually
+  opened on mobile data.
+
+The feed needs no account. "New since your last visit" is computed from a timestamp in
+`localStorage`, so a returning reader sees what changed.
+
+Notices come from several offices rather than one webmaster. `npm run seed` creates a
+poster account for each — `registry`, `academic`, `finance`, `src` and `sports`, each
+with the password `fosco-<username>` — and any signed-in user can post, but only the
+author (or an `admin`) can edit or delete afterwards. **Change these passwords before
+deploying.**
+
+The composer in `/admin` is deliberately one always-open form: if posting a notice
+takes more than a few seconds on a phone, nobody posts, and a stale noticeboard is
+worse than none.
 
 The homepage is hand-built (`pages/Home.jsx`) from curated copy in `data/site.js`
 rather than generic blocks, so its layout is deliberate rather than a stack of divs.
 
 ## Admin
 
-`/admin` — sign in to create, edit, unpublish and delete news and events, upload
-images, and read contact-form enquiries.
+`/admin` — sign in to post notices, create, edit, unpublish and delete news and events,
+upload images, and read contact-form enquiries. It opens on the Notices tab, which is
+the one people use daily.
 
 - Login is rate-limited to 10 attempts per 15 minutes.
+- A notice can only be edited or deleted by the account that posted it, or by an `admin`.
+- Categories and audiences are validated against a whitelist on the server.
 - Uploads are capped at 8 MB and restricted to JPEG/PNG/WebP/GIF.
 - Unpublished items return 404 from the public API.
 
@@ -96,7 +134,13 @@ npm run fonts           # self-hosts Public Sans / Red Hat Display / Rajdhani
 npm run extract         # parses Elementor HTML into blocks + the curated gallery
 npm run seed            # loads it all into SQLite
 npm run check:media     # asserts every /media reference resolves on disk (currently 0 missing)
+npm run lqip            # samples one average colour per photo → client/src/data/lqip.json
 ```
+
+`lqip` drives `components/Img.jsx`: each photograph holds its own average colour while
+the file is in flight, so images fade up out of their own tone rather than popping in
+over white. It costs 2.4 KB gzipped for all 172 photographs — a colour per image
+instead of a base64 thumbnail. Re-run it whenever images are added to `public/media`.
 
 Notes on the recovery:
 
@@ -114,7 +158,7 @@ Notes on the recovery:
 
 ```bash
 npm start                        # in one terminal
-node scripts/smoke-test.mjs      # 23 checks: public API, contact form, auth, admin CRUD
+node scripts/smoke-test.mjs      # 36 checks: public API, contact form, auth, admin CRUD, noticeboard
 ```
 
 Two browser tools drive headless Edge over the DevTools Protocol:

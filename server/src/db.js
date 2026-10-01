@@ -72,6 +72,33 @@ db.exec(`
     created_at    TEXT NOT NULL DEFAULT (datetime('now'))
   );
 
+
+  /*
+   * The daily noticeboard. This is the one table the college actually reads
+   * every morning, so it carries everything the portal feed needs in a single row:
+   * who posted it, who it is for, and when it stops being relevant.
+   */
+  CREATE TABLE IF NOT EXISTS notices (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    title      TEXT NOT NULL,
+    body       TEXT NOT NULL DEFAULT '',
+    category   TEXT NOT NULL DEFAULT 'General',
+    source     TEXT NOT NULL DEFAULT '',
+    audience   TEXT NOT NULL DEFAULT 'Everyone',
+    pinned     INTEGER NOT NULL DEFAULT 0,
+    urgent     INTEGER NOT NULL DEFAULT 0,
+    -- Set for deadlines and dated items; drives the countdown in the portal feed.
+    due_at     TEXT DEFAULT '',
+    -- Once passed, the notice drops off the portal but stays in the archive.
+    expires_at TEXT DEFAULT '',
+    author     TEXT NOT NULL DEFAULT '',
+    published  INTEGER NOT NULL DEFAULT 1,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS idx_notices_feed ON notices(published, pinned DESC, created_at DESC);
+  CREATE INDEX IF NOT EXISTS idx_notices_due ON notices(published, due_at);
+
   CREATE TABLE IF NOT EXISTS messages (
     id         INTEGER PRIMARY KEY AUTOINCREMENT,
     name       TEXT NOT NULL,

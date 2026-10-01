@@ -1,134 +1,129 @@
 /* Hero --------------------------------------------------------------------- */
 
+/*
+ * A night-navy stage: two slow glows over a faint grid, the headline on the
+ * left, and an arched photo window on the right that each new photograph
+ * opens into through an expanding circle.
+ */
 .hero {
+  --px: 0;
+  --py: 0;
   position: relative;
-  min-height: clamp(460px, 62vh, 540px);
-  display: grid;
-  align-items: center;
-  color: #fff;
   isolation: isolate;
   overflow: hidden;
+  background: #0d1522;
+  color: #fff;
+  /* Extra room below for the highlights strip that overlaps the hero's foot. */
+  padding-block: clamp(2rem, 4.5vw, 3.25rem) calc(var(--space-7) + 2.25rem);
 }
 
-.hero__slide {
-  position: absolute;
-  inset: 0;
-  z-index: -2;
-  opacity: 0;
-  transition: opacity 1.1s var(--ease);
-}
-
-.hero__slide[data-active='true'] {
-  opacity: 1;
-}
-
-.hero__slide img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  /* Slow drift keeps the static photography feeling alive. */
-  animation: heroDrift 18s ease-in-out infinite alternate;
-}
-
-@keyframes heroDrift {
-  from { transform: scale(1.03); }
-  to { transform: scale(1.12); }
-}
-
-.hero::after {
+/* Faint drafting grid, strongest behind the photo and fading towards the edges. */
+.hero::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background: linear-gradient(100deg, rgba(20, 27, 43, 0.9) 0%, rgba(20, 27, 43, 0.72) 45%, rgba(20, 27, 43, 0.35) 100%);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(75% 70% at 72% 42%, #000 15%, transparent 72%);
 }
 
-.hero__content {
-  max-width: 760px;
-  padding-block: var(--space-7);
+.hero__inner {
+  display: grid;
+  gap: 2.5rem;
+  align-items: center;
 }
 
-/* Staggered entrance, replayed whenever the slide key changes. */
-.hero__content > * {
-  animation: heroIn 0.85s var(--ease-out) both;
+@media (min-width: 960px) {
+  .hero__inner {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 3.5rem;
+  }
 }
 
-.hero__content > *:nth-child(1) { animation-delay: 0.05s; }
-.hero__content > *:nth-child(2) { animation-delay: 0.15s; }
-.hero__content > *:nth-child(3) { animation-delay: 0.25s; }
-.hero__content > *:nth-child(4) { animation-delay: 0.35s; }
+/* Copy --------------------------------------------------------------------- */
+
+.hero__copy > :not(h1) {
+  animation: heroIn 0.8s var(--ease-out) both;
+}
+
+.hero__copy > :nth-child(3) { animation-delay: 0.35s; }
+.hero__copy > :nth-child(4) { animation-delay: 0.45s; }
 
 @keyframes heroIn {
-  from { opacity: 0; transform: translateY(26px); }
-  to { opacity: 1; transform: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__content > * { animation: none; }
-}
-
-/* Vertical motto rule down the right edge of the hero. */
-.hero__motto {
-  position: absolute;
-  right: var(--space-5);
-  bottom: var(--space-8);
-  z-index: 2;
-  display: none;
-  writing-mode: vertical-rl;
-  font-family: var(--font-accent);
-  font-weight: 600;
-  font-size: 0.86rem;
-  letter-spacing: 0.42em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.55);
-}
-
-.hero__motto span {
-  display: flex;
-  align-items: center;
-  gap: var(--space-4);
-}
-
-.hero__motto::after {
-  content: '';
-  display: block;
-  width: 1px;
-  height: 72px;
-  margin-top: var(--space-4);
-  background: linear-gradient(to bottom, rgba(255, 255, 255, 0.5), transparent);
-}
-
-@media (min-width: 1100px) {
-  .hero__motto { display: flex; flex-direction: column; align-items: center; }
+  from { opacity: 0; transform: translateY(16px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
 }
 
 .hero__eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  padding: 0.35rem 0.9rem;
+  gap: 0.6rem;
+  padding: 0.38rem 0.9rem 0.38rem 0.5rem;
   border-radius: var(--radius-pill);
-  background: rgba(57, 164, 96, 0.2);
-  border: 1px solid rgba(57, 164, 96, 0.5);
-  color: #9fe0bb;
-  font-size: var(--step--1);
-  font-weight: 600;
-  letter-spacing: 0.08em;
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.86);
+  font-family: var(--font-accent);
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  margin-bottom: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.hero__eyebrow::before {
+  content: '';
+  width: 26px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--kente);
+  animation: weave 12s linear infinite;
 }
 
 .hero h1 {
   color: #fff;
-  font-size: var(--step-5);
-  margin-bottom: var(--space-3);
+  font-size: clamp(2.3rem, 1.5rem + 3.3vw, 4.4rem);
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  margin-bottom: var(--space-4);
+}
+
+/* Each word focuses in on its own beat. */
+.hero__w {
+  display: inline-block;
+  animation: wordIn 0.8s var(--ease-out) both;
+  animation-delay: calc(var(--i) * 55ms + 60ms);
+}
+
+@keyframes wordIn {
+  from { opacity: 0; transform: translateY(0.4em) rotate(2deg); filter: blur(10px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* The slide's key phrase, in a green-to-gold wash that drifts slowly. */
+.hero__w--hot {
+  color: transparent;
+  background: linear-gradient(100deg, var(--green-400) 0%, var(--gold-500) 45%, var(--green-400) 90%) 0 0 / 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  animation:
+    wordIn 0.8s var(--ease-out) both,
+    hotDrift 7s ease-in-out infinite alternate;
+  animation-delay: calc(var(--i) * 55ms + 60ms), 0s;
+}
+
+@keyframes hotDrift {
+  to { background-position: 100% 0; }
 }
 
 .hero__lead {
   font-size: var(--step-1);
-  color: rgba(255, 255, 255, 0.88);
-  margin-bottom: var(--space-4);
-  max-width: 60ch;
+  color: rgba(255, 255, 255, 0.76);
+  margin-bottom: var(--space-6);
+  max-width: 54ch;
 }
 
 .hero__actions {
@@ -137,35 +132,317 @@
   gap: var(--space-3);
 }
 
-.hero__arrows {
+/* Photo window ------------------------------------------------------------- */
+
+.hero__visual {
+  position: relative;
+  width: min(100%, 470px);
+  justify-self: center;
+  perspective: 1400px;
+  animation: heroIn 1s var(--ease-out) 0.2s both;
+}
+
+/* A thin kente rail standing beside the arch. */
+.hero__visual::before {
+  content: '';
   position: absolute;
-  inset-inline: var(--space-5);
-  top: 50%;
+  top: 14%;
+  bottom: 22%;
+  right: -16px;
+  width: 6px;
+  border-radius: 3px;
+  background: var(--kente-v);
+  opacity: 0.9;
+}
+
+.hero__frame {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  border-radius: 999px 999px 28px 28px / 48% 48% 28px 28px;
+  overflow: hidden;
+  background: #1b2336;
+  box-shadow:
+    0 50px 90px -40px rgba(0, 0, 0, 0.85),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 0 10px rgba(255, 255, 255, 0.03);
+  transform: rotateY(calc(var(--px) * 8deg)) rotateX(calc(var(--py) * -8deg));
+  transition: transform 0.7s var(--ease-out);
+}
+
+/* Soft light from above and shade at the foot, so the arch reads as a window. */
+.hero__frame::after {
+  content: '';
+  position: absolute;
+  inset: 0;
   z-index: 3;
-  display: none;
-  justify-content: space-between;
+  background:
+    radial-gradient(90% 50% at 50% 0%, rgba(255, 255, 255, 0.14), transparent 60%),
+    linear-gradient(to top, rgba(13, 21, 34, 0.55), transparent 40%);
   pointer-events: none;
 }
 
-.hero__arrows button {
-  width: 46px;
-  height: 46px;
-  display: grid;
-  place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(20, 27, 43, 0.38);
-  backdrop-filter: blur(8px);
-  pointer-events: auto;
-  transition: background 0.2s var(--ease), transform 0.2s var(--ease);
+.hero__frame img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  clip-path: circle(0% at 70% 30%);
 }
 
-.hero__arrows button:first-child svg { transform: rotate(180deg); }
-.hero__arrows button:hover { background: var(--green-600); transform: scale(1.05); }
+/* The outgoing photo holds still underneath while the new one opens over it. */
+.hero__frame img[data-state='prev'] {
+  z-index: 1;
+  clip-path: circle(150% at 70% 30%);
+}
 
-@media (min-width: 1050px) {
-  .hero__arrows { display: flex; }
+.hero__frame img[data-state='active'] {
+  z-index: 2;
+  clip-path: circle(150% at 70% 30%);
+  transition: clip-path 1.3s cubic-bezier(0.7, 0, 0.2, 1);
+  animation: slowZoom 9s ease-out both;
+}
+
+@keyframes slowZoom {
+  from { transform: scale(1.14); }
+  to { transform: scale(1); }
+}
+
+/* Rotating seal: the motto set around the College's age. */
+.hero__seal {
+  position: absolute;
+  z-index: 4;
+  left: -36px;
+  bottom: 24%;
+  width: 124px;
+  height: 124px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(13, 21, 34, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(10px);
+  box-shadow: 0 20px 40px -18px rgba(0, 0, 0, 0.8);
+  translate: calc(var(--px) * -16px) calc(var(--py) * -16px);
+  transition: translate 0.7s var(--ease-out);
+}
+
+.hero__seal svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  animation: spin 24s linear infinite;
+}
+
+.hero__seal text {
+  fill: rgba(255, 255, 255, 0.78);
+  font-family: var(--font-accent);
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.hero__seal > span {
+  display: grid;
+  text-align: center;
+  line-height: 1;
+}
+
+.hero__seal b {
+  font-family: var(--font-head);
+  font-size: 1.9rem;
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  color: var(--gold-500);
+}
+
+.hero__seal small {
+  font-family: var(--font-accent);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+/* Admissions countdown card, pinned to the foot of the arch. */
+.hero__card {
+  position: absolute;
+  z-index: 4;
+  right: -28px;
+  bottom: -20px;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border-radius: var(--radius-lg);
+  background: #fff;
+  color: var(--heading);
+  box-shadow: 0 24px 50px -20px rgba(0, 0, 0, 0.7);
+  translate: calc(var(--px) * 14px) calc(var(--py) * 14px);
+  transition: translate 0.7s var(--ease-out), box-shadow 0.3s var(--ease);
+  animation: cardBob 6s ease-in-out infinite;
+}
+
+.hero__card:hover {
+  color: var(--heading);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.8);
+}
+
+@keyframes cardBob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.hero__card-icon {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--grad-green);
+  color: #fff;
+}
+
+.hero__card small {
+  display: block;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.hero__card strong {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 1rem;
+  line-height: 1.2;
+}
+
+.hero__card-go {
+  color: var(--green-600);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.hero__card:hover .hero__card-go {
+  transform: translateX(3px);
+}
+
+@media (max-width: 959px) {
+  .hero__visual { width: min(100%, 560px); }
+  .hero__frame {
+    aspect-ratio: 5 / 4;
+    border-radius: 999px 999px 24px 24px / 60% 60% 24px 24px;
+  }
+  .hero__visual::before { display: none; }
+  .hero__seal { left: 10px; bottom: auto; top: 10px; width: 96px; height: 96px; }
+  .hero__seal b { font-size: 1.45rem; }
+  .hero__seal text { font-size: 10.5px; }
+  .hero__card { right: 10px; bottom: -22px; }
+}
+
+/* Slide controls ----------------------------------------------------------- */
+
+.hero__foot {
+  display: flex;
+  align-items: center;
+  gap: var(--space-5);
+  margin-top: 2.25rem;
+}
+
+.hero__count {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: rgba(255, 255, 255, 0.5);
+  font-variant-numeric: tabular-nums;
+}
+
+.hero__count b {
+  color: #fff;
+  font-size: 1.15rem;
+}
+
+.hero__progress {
+  display: flex;
+  gap: var(--space-2);
+  flex: 1;
+  max-width: 280px;
+}
+
+.hero__progress button {
+  flex: 1;
+  height: 20px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.hero__progress i {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 3px;
+  border-radius: 3px;
+  background: rgba(255, 255, 255, 0.18);
+  overflow: hidden;
+}
+
+.hero__progress i::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, var(--green-400), var(--gold-500));
+  transform: scaleX(0);
+  transform-origin: left;
+}
+
+.hero__progress button[data-done] i::after { transform: scaleX(1); }
+
+.hero__progress button[aria-current='true'] i::after {
+  animation: fillBar linear forwards;
+  animation-duration: inherit;
+}
+
+@keyframes fillBar {
+  to { transform: scaleX(1); }
+}
+
+.hero__nav {
+  display: flex;
+  gap: var(--space-2);
+  margin-left: auto;
+}
+
+.hero__nav button {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  transition: background 0.25s var(--ease), border-color 0.25s var(--ease), transform 0.25s var(--ease);
+}
+
+.hero__nav button:hover {
+  background: var(--green-500);
+  border-color: var(--green-500);
+  transform: scale(1.06);
+}
+
+@media (max-width: 959px) {
+  .hero__foot { margin-top: 3rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero__w,
+  .hero__copy > *,
+  .hero__visual,
+  .hero__card,
+  .hero__seal svg { animation: none; }
+  .hero__progress button[aria-current='true'] i::after { animation: none; transform: scaleX(1); }
 }
 
 .campus-highlights {
@@ -247,49 +524,6 @@
   .campus-highlight:last-child { border-right: 0; }
 }
 
-.hero__dots {
-  position: absolute;
-  bottom: var(--space-6);
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: var(--space-2);
-  z-index: 2;
-}
-
-.hero__dots button {
-  width: 46px;
-  height: 4px;
-  border-radius: var(--radius-pill);
-  background: rgba(255, 255, 255, 0.3);
-  overflow: hidden;
-  padding: 0;
-}
-
-/* Inner bar fills across the slide's dwell time. */
-.hero__dots button i {
-  display: block;
-  height: 100%;
-  width: 100%;
-  border-radius: inherit;
-  background: var(--green-400);
-  transform-origin: left;
-  transform: scaleX(0);
-}
-
-.hero__dots button[aria-current='true'] i {
-  animation: dotFill linear forwards;
-}
-
-@keyframes dotFill {
-  from { transform: scaleX(0); }
-  to { transform: scaleX(1); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero__dots button[aria-current='true'] i { animation: none; transform: scaleX(1); }
-}
-
 /* Stats strip -------------------------------------------------------------- */
 
 .stats-band {
@@ -335,87 +569,82 @@
 
 /* Page banner (interior pages) --------------------------------------------- */
 
+/* The hero's night-navy surface in miniature, closed off by the kente stripe. */
 .page-banner {
   position: relative;
-  padding-block: 2rem;
-  background: var(--navy-800);
-  color: #fff;
   isolation: isolate;
   overflow: hidden;
+  padding-block: clamp(2.25rem, 5.5vw, 3.75rem) clamp(2.5rem, 6vw, 4rem);
+  background: #0d1522;
+  color: #fff;
 }
 
-.page-banner img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  z-index: -2;
-  opacity: 0.42;
-  transform: scale(1.04);
-}
-
-.page-banner::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    radial-gradient(60% 100% at 8% 50%, rgba(57, 164, 96, 0.30) 0%, transparent 70%),
-    linear-gradient(90deg, rgba(16, 22, 36, 0.95) 0%, rgba(16, 22, 36, 0.72) 55%, rgba(16, 22, 36, 0.5) 100%);
-}
-
-/* Fine diagonal hatch, drawn in CSS so there is no image request. */
 .page-banner::before {
   content: '';
   position: absolute;
   inset: 0;
   z-index: -1;
-  background-image: repeating-linear-gradient(
-    -45deg,
-    rgba(255, 255, 255, 0.05) 0 1px,
-    transparent 1px 9px
-  );
-  mask-image: linear-gradient(90deg, transparent 45%, #000 100%);
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
+  mask-image: linear-gradient(90deg, transparent 10%, #000 70%);
 }
 
 .page-banner h1 {
+  max-width: 24ch;
   color: #fff;
-  margin-bottom: var(--space-2);
-  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-size: clamp(2rem, 5vw, 3.3rem);
   letter-spacing: -0.035em;
+  animation: heroIn 0.8s var(--ease-out) 0.08s both;
 }
 
-/* Accent rule above the title. */
-.page-banner h1::before {
-  content: '';
-  display: block;
-  width: 56px;
-  height: 4px;
-  border-radius: 2px;
-  background: var(--grad-green);
-  margin-bottom: var(--space-3);
+.page-banner__lead {
+  max-width: 60ch;
+  margin-top: var(--space-3);
+  color: rgba(255, 255, 255, 0.72);
+  animation: heroIn 0.8s var(--ease-out) 0.16s both;
 }
 
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: var(--space-2);
-  font-size: var(--step--1);
-  color: rgba(255, 255, 255, 0.72);
-  overflow-wrap: anywhere;
+  margin-bottom: var(--space-4);
+  font-family: var(--font-accent);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  animation: heroIn 0.8s var(--ease-out) both;
 }
 
 .breadcrumbs a {
-  color: rgba(255, 255, 255, 0.72);
+  color: rgba(255, 255, 255, 0.55);
 }
 
 .breadcrumbs a:hover {
   color: #fff;
 }
 
-.breadcrumbs span[aria-hidden] {
-  opacity: 0.5;
+.breadcrumbs__sep {
+  flex-shrink: 0;
+  opacity: 0.6;
+}
+
+/* Long article titles would otherwise turn the crumb trail into a paragraph. */
+.breadcrumbs [aria-current='page'] {
+  max-width: 40ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--green-300);
+}
+
+@media (max-width: 700px) {
+  .breadcrumbs [aria-current='page'] { max-width: 22ch; }
 }
 
 /* Prose (rendered page content) -------------------------------------------- */
@@ -717,18 +946,55 @@
   list-style: none;
   padding: 0;
   display: grid;
-  gap: 1.25rem;
-}
-
-.contact-list li {
-  display: flex;
   gap: var(--space-4);
 }
 
-.contact-list svg {
+/* Tinted cards with a round icon, as on the original contact page. */
+.contact-list li {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: 1rem 1.15rem;
+  border-radius: var(--radius-lg);
+  background: linear-gradient(100deg, var(--green-50), rgba(238, 247, 241, 0.4));
+  border: 1px solid var(--green-100);
+  transition: transform 0.35s var(--ease-out), box-shadow 0.35s var(--ease-out), background 0.35s var(--ease);
+}
+
+.contact-list li:hover {
+  transform: translateX(6px);
+  box-shadow: var(--shadow);
+  background: #fff;
+}
+
+.contact-list__icon {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
   flex-shrink: 0;
-  color: var(--green-500);
-  margin-top: 3px;
+  border-radius: 14px;
+  background: var(--grad-green);
+  color: #fff;
+  box-shadow: 0 8px 18px -6px rgba(57, 164, 96, 0.6);
+  transition: transform 0.5s var(--ease-spring);
+}
+
+.contact-list li:hover .contact-list__icon {
+  transform: rotate(-12deg) scale(1.08);
+}
+
+.contact-list strong {
+  font-family: var(--font-accent);
+  font-size: 0.95rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.contact-form {
+  box-shadow: var(--shadow-lg);
+  border: 0;
+  padding: clamp(1.25rem, 3vw, 2rem);
 }
 
 .contact-list strong {

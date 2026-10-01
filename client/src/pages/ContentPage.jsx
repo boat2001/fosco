@@ -6,8 +6,6 @@ import { PageBanner, ErrorState } from '../components/common.jsx';
 import { ADMISSIONS } from '../data/site.js';
 import NotFound from './NotFound.jsx';
 
-const FALLBACK_BANNER = '/media/2022/07/99A5086-scaled.jpg';
-
 /** Renders any archived WordPress page from its extracted blocks. */
 export default function ContentPage() {
   const { slug } = useParams();
@@ -41,7 +39,6 @@ export default function ContentPage() {
     <>
       <PageBanner
         title={data.hero_title || data.title}
-        image={data.hero_image || FALLBACK_BANNER}
         crumbs={[{ label: data.title }]}
       />
       <section className="section">

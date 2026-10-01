@@ -1,0 +1,299 @@
+/*
+ * Noticeboard cards (shared by the Notices archive and the Portal feed) and the
+ * admin notice composer.
+ */
+
+.today-feed {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Notice ------------------------------------------------------------------- */
+
+.noticeboard {
+  position: relative;
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--border);
+  transition: border-color 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+
+.noticeboard:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+
+/* Pinned notices carry a green rail; urgent ones an amber one. */
+.noticeboard[data-pinned]::before,
+.noticeboard[data-urgent]::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: var(--space-5);
+  bottom: var(--space-5);
+  width: 4px;
+  border-radius: 0 3px 3px 0;
+  background: var(--grad-green);
+}
+
+.noticeboard[data-urgent] {
+  border-color: rgba(255, 182, 6, 0.5);
+  background: linear-gradient(180deg, rgba(255, 182, 6, 0.07), transparent 60%), #fff;
+}
+
+.noticeboard[data-urgent]::before {
+  background: var(--gold-500);
+}
+
+.noticeboard__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  margin-bottom: var(--space-3);
+  font-size: var(--step--1);
+}
+
+.noticeboard__cat {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  font-size: 0.78rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.2rem 0.6rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-tint);
+  color: var(--green-700);
+}
+
+/* A handful of categories read faster with their own colour. */
+.noticeboard__cat[data-cat='Examinations'],
+.noticeboard__cat[data-cat='Fees'] {
+  background: #fff4d6;
+  color: #8a5b00;
+}
+
+.noticeboard__cat[data-cat='Health'] {
+  background: #fdeaea;
+  color: #a32020;
+}
+
+.noticeboard__cat[data-cat='SRC'],
+.noticeboard__cat[data-cat='Sports'] {
+  background: #e9eefb;
+  color: #2f4a8a;
+}
+
+.noticeboard__source {
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.noticeboard__audience {
+  padding: 0.15rem 0.55rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.noticeboard__new {
+  font-family: var(--font-accent);
+  font-weight: 700;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  padding: 0.16rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--green-500);
+  color: #fff;
+}
+
+
+.noticeboard__title {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  font-size: var(--step-1);
+  line-height: 1.3;
+  margin-bottom: var(--space-2);
+}
+
+.noticeboard__title svg {
+  flex: none;
+  margin-top: 0.2em;
+  color: var(--gold-500);
+}
+
+.noticeboard__body {
+  font-size: var(--step-0);
+  color: var(--text);
+  white-space: pre-line;
+}
+
+/* Notices archive ---------------------------------------------------------- */
+
+.notice-day + .notice-day {
+  margin-top: var(--space-8);
+}
+
+.notice-day__label {
+  font-family: var(--font-accent);
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding-bottom: var(--space-3);
+  margin-bottom: var(--space-5);
+  border-bottom: 1px solid var(--border);
+}
+
+/* Composer (admin) --------------------------------------------------------- */
+
+/*
+ * Deliberately one open form rather than a modal or a separate page. Everything
+ * except the title is optional, and the two fields anyone touches — title and
+ * category — are the two largest targets on the screen.
+ */
+.composer {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-6);
+  border-radius: var(--radius-lg);
+  background: #fff;
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+
+.composer__title,
+.composer__body {
+  width: 100%;
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  color: var(--heading);
+  background: var(--surface-alt);
+  transition: border-color 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.composer__title {
+  font-family: var(--font-head);
+  font-size: var(--step-2);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.composer__body {
+  font-size: var(--step-0);
+  line-height: 1.55;
+  resize: vertical;
+  min-height: 5.5rem;
+}
+
+.composer__title:focus,
+.composer__body:focus {
+  outline: none;
+  background: #fff;
+  border-color: var(--green-500);
+  box-shadow: 0 0 0 3px rgba(57, 164, 96, 0.16);
+}
+
+.composer__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.composer__chips button {
+  padding: 0.4rem 0.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  font-family: var(--font-accent);
+  font-weight: 600;
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  transition: all 0.18s var(--ease);
+}
+
+.composer__chips button:hover {
+  border-color: var(--green-500);
+  color: var(--green-600);
+}
+
+.composer__chips button[aria-pressed='true'] {
+  background: var(--green-500);
+  border-color: var(--green-500);
+  color: #fff;
+}
+
+.composer__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--border);
+}
+
+.composer__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--heading);
+  cursor: pointer;
+}
+
+.composer__toggle input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--green-500);
+}
+
+.composer__submit {
+  margin-left: auto;
+  display: flex;
+  gap: var(--space-2);
+}
+
+.composer__more {
+  display: grid;
+  gap: var(--space-4);
+  padding-top: var(--space-4);
+  border-top: 1px dashed var(--border);
+}
+
+@media (min-width: 640px) {
+  .composer__more { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.composer__more label {
+  display: grid;
+  gap: var(--space-2);
+  font-size: var(--step--1);
+  font-weight: 600;
+  color: var(--heading);
+}
+
+.composer__more small {
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.composer__more input,
+.composer__more select {
+  padding: 0.55rem var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  font-family: inherit;
+  font-size: var(--step-0);
+  font-weight: 400;
+  color: var(--heading);
+  background: #fff;
+}

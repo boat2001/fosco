@@ -15,10 +15,19 @@
   padding-block: 1.75rem;
   /*
    * Contains decorative overhang — offset frames, blobs, and the horizontal
-   * translate that scroll-reveals start from — so none of it widens the page.
-   * `clip` does not create a scroll container, so sticky/absolute still behave.
+   * translate that scroll-reveals start from — so none of it widens the page
+   * or spills into the next section. `clip` does not create a scroll
+   * container, so sticky/absolute still behave.
    */
-  overflow-x: clip;
+  overflow: clip;
+  /* Decorative shapes (components/Decor.jsx) sit between the background and the content. */
+  position: relative;
+  isolation: isolate;
+}
+
+.section > .container {
+  position: relative;
+  z-index: 1;
 }
 
 .section--tight {
@@ -63,27 +72,33 @@
   text-align: center;
 }
 
+/* Small caps label led by a short kente tick that slowly weaves. */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
-  font-size: var(--step--1);
+  gap: 0.65rem;
+  font-family: var(--font-accent);
+  font-size: 0.95rem;
   font-weight: 700;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--green-600);
+  color: var(--green-700);
   margin-bottom: var(--space-3);
 }
 
 .eyebrow::before {
   content: '';
-  width: 28px;
-  height: 2px;
-  background: var(--green-500);
+  flex-shrink: 0;
+  width: 30px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--kente);
+  animation: weave 12s linear infinite;
 }
 
-.section-head--center .eyebrow::before {
-  display: none;
+.section--dark .eyebrow,
+.cta .eyebrow {
+  color: var(--green-300);
 }
 
 .section-head p {
