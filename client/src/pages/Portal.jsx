@@ -192,11 +192,15 @@ function LoginCard({ role, onRoleChange }) {
         key={role}
         noValidate
       >
-        <span className="portal-login__badge" aria-hidden="true">
-          <Icon name={config.icon} size={26} />
-        </span>
-        <h2>{config.title}</h2>
-        <p className="portal-login__intro">{config.intro}</p>
+        <div className="portal-login__header">
+          <span className="portal-login__badge" aria-hidden="true">
+            <Icon name={config.icon} size={26} />
+          </span>
+          <div className="portal-login__heading">
+            <h2>{config.title}</h2>
+            <p className="portal-login__intro">{config.intro}</p>
+          </div>
+        </div>
 
         <div className="field field--icon">
           <label htmlFor="portal-id">{config.idLabel}</label>

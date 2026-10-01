@@ -240,6 +240,17 @@
   to { opacity: 1; transform: none; }
 }
 
+.portal-login__header {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.portal-login__heading {
+  flex: 1;
+  min-width: 0;
+}
+
 .portal-login__badge {
   position: relative;
   width: 58px;
@@ -249,7 +260,7 @@
   border-radius: 50%;
   background: var(--green-50);
   color: var(--green-600);
-  margin-bottom: calc(var(--space-2) * -1);
+  flex-shrink: 0;
 }
 
 .portal-login__badge::after {
@@ -266,7 +277,7 @@
 }
 
 .portal-login__intro {
-  margin-top: calc(var(--space-3) * -1);
+  margin-top: var(--space-2);
   color: var(--muted);
   font-size: var(--step--1);
 }
