@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { db } from './db.js';
+import { syncPages } from './page-content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
@@ -49,46 +50,15 @@ function resolveMedia(src = '', index) {
   return index.get(original.toLowerCase()) || '';
 }
 
-async function seedPages(mediaIndex) {
-  const pages = await readJson(path.join(CONTENT, 'pages.json'), []);
-  const stmt = db.prepare(`
-    INSERT INTO pages (slug, path, title, description, hero_title, hero_image, blocks, updated_at)
-    VALUES (@slug, @path, @title, @description, @hero_title, @hero_image, @blocks, datetime('now'))
-    ON CONFLICT(slug) DO UPDATE SET
-      path=excluded.path, title=excluded.title, description=excluded.description,
-      hero_title=excluded.hero_title, hero_image=excluded.hero_image,
-      blocks=excluded.blocks, updated_at=datetime('now')
-  `);
-
-  const run = db.transaction((rows) => {
-    for (const p of rows) {
-      // Strip the theme's decorative blobs; they carry no meaning without the old CSS.
-      const blocks = (p.blocks || [])
-        .map((b) => {
-          const next = { ...b };
-          if (next.src) next.src = resolveMedia(next.src, mediaIndex);
-          if (next.image) next.image = resolveMedia(next.image, mediaIndex);
-          return next;
-        })
-        // Drop image blocks that are decorative or whose file could not be resolved.
-        .filter((b) => !(b.type === 'image' && (!b.src || isDecorative(b.src))));
-      stmt.run({
-        slug: p.slug,
-        path: p.path,
-        title: p.title || p.slug,
-        description: p.description || '',
-        hero_title: p.hero?.title || p.title || '',
-        hero_image: p.hero?.image && !isDecorative(p.hero.image) ? resolveMedia(p.hero.image, mediaIndex) : '',
-        blocks: JSON.stringify(blocks),
-      });
-    }
-  });
-  run(pages);
-  return pages.length;
+async function seedPages() {
+  const pages = await readJson(path.join(ROOT, 'client/src/data/pages.json'), []);
+  if (!pages.length) throw new Error('Portable page content is missing. Run npm run recover:pages first.');
+  return syncPages(pages);
 }
 
 async function seedNews(mediaIndex) {
-  const posts = await readJson(path.join(CONTENT, 'news.json'), []);
+  const snapshot = await readJson(path.join(ROOT, 'client/src/data/public-content.json'), { news: [] });
+  const posts = await readJson(path.join(CONTENT, 'news.json'), snapshot.news);
   const stmt = db.prepare(`
     INSERT INTO news (slug, title, date, categories, image, excerpt, body, gallery, published, updated_at)
     VALUES (@slug, @title, @date, @categories, @image, @excerpt, @body, @gallery, 1, datetime('now'))
@@ -126,7 +96,8 @@ async function seedNews(mediaIndex) {
  * library, which also holds theme stock art and one-off page graphics.
  */
 async function seedGallery() {
-  const curated = (await readJson(path.join(CONTENT, 'gallery.json'), [])).filter((g) =>
+  const snapshot = await readJson(path.join(ROOT, 'client/src/data/public-content.json'), { gallery: [] });
+  const curated = (await readJson(path.join(CONTENT, 'gallery.json'), snapshot.gallery)).filter((g) =>
     existsSync(path.join(MEDIA_ROOT, g.src.replace('/media/', '')))
   );
 
@@ -273,7 +244,7 @@ function seedNotices() {
 }
 
 const mediaIndex = await buildMediaIndex();
-const pages = await seedPages(mediaIndex);
+const pages = await seedPages();
 const news = await seedNews(mediaIndex);
 const gallery = await seedGallery();
 const admin = await seedAdmin();

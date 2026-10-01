@@ -21,6 +21,9 @@ export const PAGES = [
   '/academic-calendar/', '/academic-programmes/', '/primary-education/', '/jhs-education/',
   '/alumni/', '/campus-life/', '/fees-schedule/',
   '/gallery/', '/policies/', '/counselling/', '/student_handbook/',
+  '/assessment-policy/', '/code-of-conduct-policy/', '/finance-policy/',
+  '/gender-and-inclusion-policy/', '/health-safety-policy/', '/i-c-t-policy/', '/library-policy/',
+  '/arts-social-sciences-department/',
   '/news/', '/events/', '/contact-us/',
 ];
 

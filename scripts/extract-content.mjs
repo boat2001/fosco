@@ -23,6 +23,8 @@ function rewriteMedia(url = '') {
 /** Turns an absolute FOSCO link into an app-relative route. */
 function rewriteLink(href = '') {
   if (!href) return '';
+  // Downloads stay on the source site unless a local copy has been recovered.
+  if (/\/degniboo\/.*\.pdf(?:$|[?#])/i.test(href)) return href;
   const u = href.replace(/^https?:\/\/(www\.)?fosco\.edu\.gh/i, '');
   if (/^https?:/i.test(u)) return u; // genuinely external
   return u || '/';
@@ -77,7 +79,7 @@ function widgetToBlock(el) {
     }
 
     case 'wgl-double-headings': {
-      const sub = decode(clean(box.querySelector('.subtitle, .wgl-subtitle, .double-headings-subtitle')?.text || ''));
+      const sub = decode(clean(box.querySelector('.dbl__subtitle, .subtitle, .wgl-subtitle, .double-headings-subtitle')?.text || ''));
       const title = decode(clean(box.querySelector('h1,h2,h3,h4,.title, .wgl-title')?.text || ''));
       if (!title && !sub) return null;
       return { type: 'sectionHeading', eyebrow: sub, text: title };
@@ -100,7 +102,7 @@ function widgetToBlock(el) {
 
     case 'wgl-info-box': {
       const title = decode(clean(box.querySelector('.info-box_title, h1,h2,h3,h4,h5,h6')?.text || ''));
-      const desc = decode(clean(box.querySelector('.info-box_description, p')?.text || ''));
+      const desc = decode(clean(box.querySelector('.wgl-infobox_content, .info-box_description, p')?.text || ''));
       const img = box.querySelector('img');
       const a = box.querySelector('a');
       if (!title && !desc) return null;
@@ -111,6 +113,32 @@ function widgetToBlock(el) {
         image: img ? rewriteMedia(img.getAttribute('data-src') || img.getAttribute('src')) : '',
         href: a ? rewriteLink(a.getAttribute('href')) : '',
       };
+    }
+
+    case 'wgl-flipbox': {
+      return {
+        type: 'infoBox',
+        title: decode(clean(box.querySelector('.wgl-flipbox_title')?.text || '')),
+        description: decode(clean(box.querySelector('.wgl-flipbox_content')?.text || '')),
+        href: rewriteLink(box.querySelector('a')?.getAttribute('href') || ''),
+      };
+    }
+
+    case 'wgl-toggle-accordion': {
+      const items = box.querySelectorAll('.wgl-accordion_panel').map((panel) => ({
+        title: decode(clean(panel.querySelector('.wgl-accordion_title')?.text || '')),
+        html: sanitizeHtml(panel.querySelector('.wgl-accordion_content')),
+      })).filter((item) => item.title && item.html);
+      return items.length ? { type: 'accordion', items } : null;
+    }
+
+    case 'wgl-team': {
+      const members = box.querySelectorAll('.team-item').map((item) => ({
+        name: decode(clean(item.querySelector('.team-title')?.text || '')),
+        role: decode(clean(item.querySelector('.team-department')?.text || '')),
+        image: rewriteMedia(item.querySelector('img')?.getAttribute('src') || ''),
+      })).filter((member) => member.name);
+      return members.length ? { type: 'people', members } : null;
     }
 
     case 'wgl-button':
@@ -148,10 +176,21 @@ async function extractPage(file) {
   const metaDesc = root.querySelector('meta[name="description"]')?.getAttribute('content') || '';
 
   const main = root.querySelector('main#main') || root.querySelector('#main') || root;
+  const canonical = root.querySelector('link[rel="canonical"]')?.getAttribute('href');
+  // Some retired staff URLs redirect to the homepage in the archive.
+  if (canonical && new URL(canonical).pathname.replace(/\/$/, '') !==
+      (slug === 'home' ? '' : '/' + slug.replace(/__/g, '/'))) return null;
   const blocks = [];
   for (const el of main.querySelectorAll('[data-widget_type]')) {
     const b = widgetToBlock(el);
     if (b) blocks.push(b);
+    // Headings on the calendar also contain the only download link.
+    if (widgetType(el) === 'wgl-double-headings') {
+      for (const a of el.querySelectorAll('a[href]')) {
+        const href = rewriteLink(a.getAttribute('href'));
+        if (href && href !== '#') blocks.push({ type: 'button', text: decode(clean(a.text)) || 'Download document', href });
+      }
+    }
   }
 
   // Collapse runs of identical text, an artefact of Elementor's duplicated mobile/desktop widgets.
@@ -180,6 +219,7 @@ async function main() {
   for (const f of files) {
     try {
       const p = await extractPage(f);
+      if (!p) continue;
       pages.push(p);
       console.log(`${p.slug.padEnd(42)} ${String(p.blocks.length).padStart(3)} blocks`);
     } catch (e) {

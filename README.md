@@ -65,9 +65,13 @@ scripts/         content recovery pipeline (see below)
 Two kinds of content, deliberately separated:
 
 - **Pages** (`/about-us`, `/science-department`, …) are stored as extracted *blocks* —
-  `heading`, `sectionHeading`, `richText`, `image`, `infoBox`, `button`, `divider` —
-  and rendered generically by `ContentPage` via `components/Blocks.jsx`. Any of the 33
-  recovered pages renders without bespoke code.
+  `heading`, `sectionHeading`, `richText`, `image`, `infoBox`, `button`, `divider`,
+  `accordion`, and `people` — and rendered by `ContentPage` via `components/Blocks.jsx`.
+  The 37 content pages are committed in `client/src/data/pages.json` and loaded as a
+  separate bundle, so static hosting can render them without a running API. This
+  includes all eight linked policies and the restored staff directories. Counselling
+  and the handbook page provide contact routes and student resources where the old
+  site did not publish substantive content or a handbook download.
 - **News, events and gallery** are first-class tables with a full admin UI, because
   they change regularly.
 - **Notices** are the daily layer, and the reason the site is worth opening more than
@@ -132,10 +136,19 @@ npm run scrape:images   # 175 images, falling back to the largest archived varia
 npm run scrape:news     # 8 news posts, bodies and galleries
 npm run fonts           # self-hosts Public Sans / Red Hat Display / Rajdhani
 npm run extract         # parses Elementor HTML into blocks + the curated gallery
+npm run recover:pages   # extracts all page widgets and updates committed page/news/gallery snapshots
+npm run sync:pages      # updates only pages in SQLite; preserves other records
+npm run check:pages     # verifies page bodies, navigation, policies and local media
 npm run seed            # loads it all into SQLite
 npm run check:media     # asserts every /media reference resolves on disk (currently 0 missing)
 npm run lqip            # samples one average colour per photo → client/src/data/lqip.json
 ```
+
+News and gallery views use the committed `public-content.json` snapshot if the API
+is unavailable on static hosting. A real API 404 for an unpublished article is
+respected. Live notices, scheduled events, contact submissions and administration
+still require Express. Older calendars, admission notices and fee schedules retain
+their academic-year labels; source PDFs remain external when downloads are blocked.
 
 `lqip` drives `components/Img.jsx`: each photograph holds its own average colour while
 the file is in flight, so images fade up out of their own tone rather than popping in

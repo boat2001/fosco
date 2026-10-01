@@ -20,6 +20,9 @@
     "scrape:news": "node scripts/scrape-news.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
     "extract": "node scripts/extract-content.mjs && node scripts/extract-gallery.mjs",
+    "recover:pages": "node scripts/extract-content.mjs && node scripts/publish-pages.mjs",
+    "sync:pages": "node scripts/sync-pages.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
     "check:media": "node scripts/check-media.mjs",
     "lqip": "node scripts/extract-lqip.mjs"
   },
