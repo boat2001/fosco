@@ -16,10 +16,10 @@ export function PageBanner({ title, lead, crumbs = [] }) {
       <div className="container">
         <nav className="breadcrumbs" aria-label="Breadcrumb">
           <Link to="/">Home</Link>
-          {crumbs.map((c) => (
+          {crumbs.map((c, i) => (
             <span key={c.label} style={{ display: 'contents' }}>
               <Icon name="chevronRight" size={13} className="breadcrumbs__sep" />
-              {c.href ? <Link to={c.href}>{c.label}</Link> : <span aria-current="page">{c.label}</span>}
+              {c.href ? <Link to={c.href}>{c.label}</Link> : <span aria-current={i === crumbs.length - 1 ? 'page' : undefined}>{c.label}</span>}
             </span>
           ))}
         </nav>

@@ -16,7 +16,7 @@ export const CAMPUS_HIGHLIGHTS = [
     title: 'Fully residential',
     text: 'A welcoming campus with halls of residence and student support close at hand.',
     icon: 'building',
-    href: '/campus-life',
+    href: '/halls',
   },
   {
     title: 'Quality programmes',
@@ -57,9 +57,30 @@ export const ADMISSIONS = {
   portal: 'https://admission.coeportal.edu.gh/',
 };
 
+/** Whether applications are still open: through the end of the closing day (Ghana is on UTC). */
+export const admissionsOpen = (now = Date.now()) => now <= Date.parse(`${ADMISSIONS.deadlineISO}T23:59:59Z`);
+
+/*
+ * Colport powers the signed-in portals: Howfar for students, Adboard for staff.
+ * The portal page signs people in against the Colport API and hands them over
+ * with a one-time code. Set the VITE_ variables per deployment; the defaults
+ * suit local development alongside this site's own API on port 4000.
+ */
+const env = import.meta.env || {};
+export const COLPORT = {
+  api: env.VITE_COLPORT_API_URL || 'http://localhost:4100/api',
+  college: env.VITE_COLPORT_COLLEGE || 'foso',
+  apps: {
+    howfar: { name: 'Howfar', tagline: 'Student portal', url: env.VITE_HOWFAR_URL || 'http://localhost:5175', signIn: '/login' },
+    adboard: { name: 'Adboard', tagline: 'Staff portal', url: env.VITE_ADBOARD_URL || 'http://localhost:5176', signIn: '/' },
+  },
+};
+
+// Library lives on its own subdomain, so it is marked external and opens in a new tab.
+export const LIBRARY_URL = 'https://library.fosco.edu.gh';
+
 export const NAV = [
   { label: 'Home', href: '/' },
-  { label: 'Portal', href: '/portal' },
   {
     label: 'About',
     children: [
@@ -74,31 +95,66 @@ export const NAV = [
   {
     label: 'Academics',
     children: [
-      { label: 'Departments', href: '/departments' },
-      { label: 'Academic Programmes', href: '/academic-programmes' },
+      { label: 'Library', href: LIBRARY_URL, external: true },
+      { label: 'Admission', href: '/admission-to-foso-college-of-education' },
+      {
+        label: 'Departments',
+        href: '/departments',
+        children: [
+          { label: 'Education Studies Department', href: '/education-department' },
+          { label: 'Languages Department', href: '/languages-department' },
+          { label: 'Creative Arts Department', href: '/creative-arts-department' },
+          { label: 'Social Sciences Department', href: '/social-sciences-department' },
+          { label: 'Mathematics & ICT Department', href: '/mathematics-ict' },
+          { label: 'Science Department', href: '/science-department' },
+          { label: 'Vocational Skills Department', href: '/vocational-skills-department' },
+        ],
+      },
       { label: 'Academic Calendar', href: '/academic-calendar' },
-      { label: 'Primary Education', href: '/primary-education' },
-      { label: 'JHS Education', href: '/jhs-education' },
-      { label: 'Library', href: '/library' },
+      {
+        label: 'Academic Programmes',
+        href: '/academic-programmes',
+        children: [
+          { label: 'Primary Education', href: '/primary-education' },
+          { label: 'JHS Education', href: '/jhs-education' },
+        ],
+      },
     ],
   },
   {
-    label: 'Admissions',
+    label: 'Staff',
     children: [
-      { label: 'Admission to FOSCO', href: '/admission-to-foso-college-of-education' },
-      { label: 'Admission List', href: '/admission-list' },
-      { label: 'Admission Policy', href: '/admission-policy' },
-      { label: 'Fees Schedule', href: '/fees-schedule' },
+      { label: 'Teaching Staff', href: '/teaching-staff' },
+      { label: 'Non-Teaching Staff', href: '/non-teaching-staff' },
     ],
   },
   {
     label: 'Students',
     children: [
-      { label: 'Campus Life', href: '/campus-life' },
-      { label: 'Counselling', href: '/counselling' },
-      { label: 'Student Handbook', href: '/student_handbook' },
-      { label: 'Policies', href: '/policies' },
+      { label: 'Halls', href: '/halls' },
+      { label: 'SRC', href: '/src' },
+      { label: 'Fees & Tuition', href: '/fees-and-tuition' },
+      { label: 'Clubs & Societies', href: '/clubs-and-societies' },
+      {
+        label: 'Support',
+        children: [
+          { label: 'Counselling', href: '/counselling' },
+          { label: 'Report a Concern', href: '/report-a-concern' },
+          { label: 'Gender & Inclusion', href: '/gender-and-inclusion-policy' },
+          { label: 'FAQs', href: '/faqs' },
+        ],
+      },
       { label: 'Alumni', href: '/alumni' },
+    ],
+  },
+  {
+    label: 'Resources',
+    children: [
+      { label: 'Gallery', href: '/gallery' },
+      { label: 'Noticeboard', href: '/notices' },
+      { label: 'Downloads & Links', href: '/downloads' },
+      { label: 'Policies', href: '/policies' },
+      { label: 'Student Handbook', href: '/student_handbook' },
     ],
   },
   {
@@ -106,21 +162,39 @@ export const NAV = [
     children: [
       { label: 'News', href: '/news' },
       { label: 'Events', href: '/events' },
+    ],
+  },
+];
+
+/** Footer link columns: the pages people look for most, by who is looking. */
+export const FOOTER_GROUPS = [
+  {
+    title: 'Explore',
+    links: [
+      { label: 'About Us', href: '/about-us' },
+      { label: 'Departments', href: '/departments' },
+      { label: 'Programmes', href: '/academic-programmes' },
+      { label: 'Admission', href: '/admission-to-foso-college-of-education' },
+    ],
+  },
+  {
+    title: 'Students',
+    links: [
+      { label: 'Academic Calendar', href: '/academic-calendar' },
+      { label: 'Fees & Tuition', href: '/fees-and-tuition' },
+      { label: 'Halls', href: '/halls' },
+      { label: 'Counselling', href: '/counselling' },
+    ],
+  },
+  {
+    title: 'Stay updated',
+    links: [
+      { label: 'News', href: '/news' },
+      { label: 'Events', href: '/events' },
+      { label: 'Noticeboard', href: '/notices' },
       { label: 'Gallery', href: '/gallery' },
     ],
   },
-  { label: 'Contact', href: '/contact-us' },
-];
-
-export const FOOTER_LINKS = [
-  { label: 'About Us', href: '/about-us' },
-  { label: 'Departments', href: '/departments' },
-  { label: 'Admissions', href: '/admission-to-foso-college-of-education' },
-  { label: 'Fees Schedule', href: '/fees-schedule' },
-  { label: 'Academic Calendar', href: '/academic-calendar' },
-  { label: 'Campus Life', href: '/campus-life' },
-  { label: 'Gallery', href: '/gallery' },
-  { label: 'News', href: '/news' },
 ];
 
 /** Homepage hero rotation — headlines from the original slider, over campus photography. */
@@ -135,15 +209,15 @@ export const HERO_SLIDES = [
   {
     image: '/media/2022/07/99A5211-2.jpg',
     eyebrow: 'Fully residential',
-    title: 'We are a fully residential teacher training college',
-    accent: 'fully residential',
+    title: 'A residential college for preparing quality teachers',
+    accent: 'residential college',
     lead: 'Well equipped halls of residence, a modern library and an e-learning centre supporting every student on campus.',
   },
   {
     image: '/media/2022/07/99A5038-scaled-e1658783648572.jpg',
     eyebrow: 'Welcoming & diverse',
-    title: 'Become a dedicated and functional basic school teacher',
-    accent: 'basic school teacher',
+    title: 'Become a skilled teacher who inspires young learners',
+    accent: 'skilled teacher',
     lead: 'Affiliated to the University of Cape Coast, running a four-year Bachelor of Education programme.',
   },
 ];
@@ -204,7 +278,7 @@ export const DEPARTMENTS = [
 export const STUDENT_GUIDE = [
   {
     title: 'Campus Facilities',
-    href: '/campus-life',
+    href: '/halls',
     text: 'The College has well equipped halls of residence for all students.',
     icon: 'building',
   },

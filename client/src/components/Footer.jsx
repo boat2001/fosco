@@ -1,76 +1,77 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { SITE, CONTACT, FOOTER_LINKS } from '../data/site.js';
+import { SITE, CONTACT, ADMISSIONS, FOOTER_GROUPS, admissionsOpen } from '../data/site.js';
 import { Icon } from './Icons.jsx';
 
+/**
+ * Three compact bands: a call-to-action ribbon that knows whether admissions
+ * are open, a single row of brand, links and contact, and a slim legal line.
+ */
 export function Footer() {
+  const open = admissionsOpen();
+
   return (
     <footer className="footer">
       <span className="kente-edge kente-edge--top" aria-hidden="true" />
       <div className="container">
-        <div className="footer__grid">
-          <div>
-            <img className="footer__logo" src={SITE.logoLight} alt={SITE.name} width="205" height="72" />
-            <p>
-              Foso College of Education is a public college of education in Assin Fosu, Central Region,
-              Ghana. Affiliated to the University of Cape Coast, the College runs a four-year Bachelor of
-              Education programme and has trained teachers for Ghana&apos;s basic schools since {SITE.established}.
-            </p>
-            <div className="footer__social" style={{ marginTop: 'var(--space-5)' }}>
+        <div className="footer__cta">
+          <div className="footer__cta-text">
+            <span className={`footer__status${open ? ' footer__status--open' : ''}`}>
+              {open ? `${ADMISSIONS.academicYear} admissions open` : `${ADMISSIONS.academicYear} admissions closed`}
+            </span>
+            <strong>{open ? `Apply by ${ADMISSIONS.deadline}.` : 'Training Ghana’s teachers since 1965.'}</strong>
+          </div>
+          <div className="footer__cta-actions">
+            <Link to="/admission-to-foso-college-of-education" className="btn btn--light">
+              {open ? 'Apply now' : 'How to apply'} <Icon name="arrowRight" size={16} />
+            </Link>
+            <Link to="/portal" className="btn footer__btn-ghost">
+              <Icon name="user" size={16} /> Portal
+            </Link>
+          </div>
+        </div>
+
+        <div className="footer__main">
+          <div className="footer__brand">
+            <Link to="/" className="footer__logo" aria-label={`${SITE.name} home`}>
+              <img src={SITE.logo} alt="" width="190" height="72" />
+            </Link>
+            <p className="footer__motto">{SITE.motto.split(', ').join(' · ')}</p>
+            <div className="footer__social">
               {CONTACT.social.map((s) => (
                 <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-                  <Icon name={s.icon} size={17} />
+                  <Icon name={s.icon} size={16} />
                 </a>
               ))}
+              <span className="footer__est">Est. {SITE.established}</span>
             </div>
           </div>
 
-          <nav aria-label="Footer">
-            <h3>Quick Links</h3>
-            <ul className="footer__links">
-              {FOOTER_LINKS.map((l) => (
-                <li key={l.href}>
-                  <Link to={l.href}>{l.label}</Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
+          {FOOTER_GROUPS.map((group) => (
+            <nav key={group.title} className="footer__group" aria-label={group.title}>
+              <h3>{group.title}</h3>
+              <ul>
+                {group.links.map((l) => (
+                  <li key={l.href}><Link to={l.href}>{l.label}</Link></li>
+                ))}
+              </ul>
+            </nav>
+          ))}
 
-          <div>
-            <h3>Contact</h3>
-            <ul className="footer__contact">
-              <li>
-                <Icon name="pin" size={18} />
-                <span>
-                  {CONTACT.address.map((line) => (
-                    <span key={line} style={{ display: 'block' }}>
-                      {line}
-                    </span>
-                  ))}
-                </span>
-              </li>
-              <li>
-                <Icon name="phone" size={18} />
-                <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>
-              </li>
-              <li>
-                <Icon name="mail" size={18} />
-                <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
-              </li>
-              <li>
-                <Icon name="clock" size={18} />
-                <span>Monday – Friday, 8:00am – 5:00pm</span>
-              </li>
-            </ul>
+          <div className="footer__group footer__reach">
+            <h3>Reach us</h3>
+            <a href={CONTACT.phoneHref} className="footer__chip"><Icon name="phone" size={15} />{CONTACT.phone}</a>
+            <a href={`mailto:${CONTACT.email}`} className="footer__chip"><Icon name="mail" size={15} />{CONTACT.email}</a>
+            <Link to="/contact-us" className="footer__chip"><Icon name="pin" size={15} />{CONTACT.address[1]}</Link>
           </div>
         </div>
 
         <div className="footer__bottom">
-          <span>
-            © {new Date().getFullYear()} {SITE.name}. All rights reserved.
-          </span>
-          <span>
-            <Link to="/policies">Policies</Link> · <Link to="/contact-us">Contact</Link>
+          <span>© {new Date().getFullYear()} {SITE.name}</span>
+          <span className="footer__legal">
+            <Link to="/policies">Policies</Link>
+            <Link to="/downloads">Downloads</Link>
+            <Link to="/contact-us">Contact</Link>
           </span>
         </div>
       </div>

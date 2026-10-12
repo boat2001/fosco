@@ -83,7 +83,7 @@ export default function Contact() {
           </div>
 
           <div>
-            <form className="panel contact-form" onSubmit={onSubmit} noValidate>
+            <form className="panel contact-form" onSubmit={onSubmit}>
               <SectionHead eyebrow="Contact" title="Send us a message" />
 
               <div className="grid grid--2" style={{ gap: 'var(--space-4)' }}>
@@ -97,7 +97,7 @@ export default function Contact() {
                 </div>
                 <div className="field">
                   <label htmlFor="phone">Phone</label>
-                  <input id="phone" value={form.phone} onChange={update('phone')} autoComplete="tel" />
+                  <input id="phone" type="tel" value={form.phone} onChange={update('phone')} autoComplete="tel" />
                 </div>
                 <div className="field">
                   <label htmlFor="subject">Subject</label>

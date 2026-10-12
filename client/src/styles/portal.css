@@ -211,7 +211,7 @@
 /* Long labels give way to short ones ("Admin") on a narrow card. */
 .role-switch__short { display: none; }
 
-@container (max-width: 400px) {
+@container (max-width: 520px) {
   .role-switch button svg { display: none; }
   .role-switch button { font-size: 0.82rem; }
   .role-switch button:has(.role-switch__short) .role-switch__label { display: none; }
@@ -831,3 +831,12 @@
   justify-content: space-between;
   gap: var(--space-3);
 }
+
+/* Colport hand-off: a status with a way forward, and which app the form opens. */
+.portal-login__status { display: grid; gap: 0.5rem; }
+.portal-login__status p { margin: 0; }
+.portal-login__status-action { display: inline-flex; align-items: center; gap: 0.35rem; font-weight: 700; color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.portal-login__help--app { display: grid; gap: 0.35rem; }
+.portal-login__help--app a { color: var(--green-700); font-weight: 600; }
+.portal-login__app { display: inline-flex; align-items: center; gap: 0.4rem; color: var(--heading); }
+.portal-login__app svg { color: var(--green-700); }

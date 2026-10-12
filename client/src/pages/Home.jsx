@@ -1,14 +1,15 @@
-import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
 import {
-  HERO_SLIDES, DEPARTMENTS, STUDENT_GUIDE, STATS, SITE, CAMPUS_HIGHLIGHTS,
-  MARQUEE, TIMELINE, MOSAIC, PRINCIPAL, MOTTO_PILLARS, ADMISSIONS,
+  admissionsOpen, HERO_SLIDES, DEPARTMENTS, STUDENT_GUIDE, STATS, SITE, CAMPUS_HIGHLIGHTS,
+  MOSAIC, PRINCIPAL, ADMISSIONS,
 } from '../data/site.js';
 import { Icon } from '../components/Icons.jsx';
+import { Stamp } from '../components/Stamp.jsx';
 import { SectionHead, NewsCard, Loading } from '../components/common.jsx';
-import { Reveal, CountUp, Marquee } from '../components/motion.jsx';
+import { Reveal, CountUp } from '../components/motion.jsx';
 
 const SLIDE_MS = 7000;
 
@@ -23,16 +24,77 @@ function headlineWords(title, accent) {
 
 /** Whole days left to apply, counting the closing day itself. */
 function daysToApply() {
-  const close = new Date(`${ADMISSIONS.deadlineISO}T23:59:59`);
+  const close = new Date(`${ADMISSIONS.deadlineISO}T23:59:59Z`); // Ghana is on UTC, as admissionsOpen()
   return Math.ceil((close - Date.now()) / 86400000);
 }
 
 const pad = (n) => String(n).padStart(2, '0');
 
+/** Each headline word is its own inline-block, so its lines are its distinct word rows. */
+const countLines = (h1) => new Set([...h1.querySelectorAll('.hero__w')].map((w) => w.offsetTop)).size;
+
+/**
+ * One headline size for every slide: the largest font at which *each* slide's
+ * wording fits two lines on phones and three on tablets and desktops. Every
+ * title is measured in a hidden copy of the headline, so the size never jumps
+ * as the slides change. Re-run when the width or the fonts change.
+ */
+function useFittedHeadline(ref, slides, active) {
+  useLayoutEffect(() => {
+    const h1 = ref.current;
+    if (!h1) return undefined;
+    let lastWidth = 0;
+
+    const fit = () => {
+      const width = h1.clientWidth;
+      if (!width) return;
+      lastWidth = width;
+      const phone = window.innerWidth < 700;
+      const target = phone ? 2 : 3;
+      const min = phone ? 22 : 30;
+      const max = phone ? 46 : 68;
+
+      const probe = h1.cloneNode(false);
+      probe.removeAttribute('aria-label');
+      probe.setAttribute('aria-hidden', 'true');
+      Object.assign(probe.style, { position: 'absolute', visibility: 'hidden', width: `${width}px`, left: '0', top: '0' });
+      h1.parentElement.appendChild(probe);
+
+      let size = max;
+      for (const { title, accent } of slides) {
+        probe.innerHTML = headlineWords(title, accent)
+          .map(({ word, hot }) => `<span class="hero__w${hot ? ' hero__w--hot' : ''}">${word}</span>`)
+          .join(' ');
+        let lo = min;
+        let hi = size;
+        let best = min;
+        while (lo <= hi) {
+          const mid = (lo + hi) >> 1;
+          probe.style.fontSize = `${mid}px`;
+          if (countLines(probe) <= target) { best = mid; lo = mid + 1; } else { hi = mid - 1; }
+        }
+        size = Math.min(size, best);
+      }
+      probe.remove();
+      h1.style.fontSize = `${size}px`;
+    };
+
+    fit();
+    // Refit on width changes only: fitting changes the height, which would otherwise loop.
+    const observer = new ResizeObserver(() => { if (h1.clientWidth !== lastWidth) fit(); });
+    observer.observe(h1);
+    document.fonts?.ready.then(fit);
+    return () => observer.disconnect();
+  // The headline element is remounted per slide (it is keyed), so the new one is sized too.
+  }, [ref, slides, active]);
+}
+
 function Hero() {
   // `prev` stays painted under the incoming photo until its circular reveal has covered it.
   const [{ active, prev }, setSlides] = useState({ active: 0, prev: null });
   const ref = useRef(null);
+  const headlineRef = useRef(null);
+  useFittedHeadline(headlineRef, HERO_SLIDES, active);
 
   const go = useCallback((next) => {
     setSlides((s) => {
@@ -76,7 +138,7 @@ function Hero() {
         {/* Keyed on the slide so the headline re-assembles word by word on each change. */}
         <div className="hero__copy" key={active}>
           <span className="hero__eyebrow">{slide.eyebrow}</span>
-          <h1 aria-label={slide.title}>
+          <h1 aria-label={slide.title} ref={headlineRef}>
             {words.map(({ word, hot }, i) => (
               <Fragment key={i}>
                 <span className={`hero__w${hot ? ' hero__w--hot' : ''}`} style={{ '--i': i }} aria-hidden="true">
@@ -219,31 +281,6 @@ function Stats() {
   );
 }
 
-function Motto() {
-  return (
-    <section className="section section--mesh section--dots">
-      <div className="container">
-        <Reveal>
-          <SectionHead
-            center
-            eyebrow="Our motto"
-            title={SITE.motto}
-            text="Three words that have shaped teacher training at Foso since 1965."
-          />
-        </Reveal>
-        <div className="grid grid--3">
-          {MOTTO_PILLARS.map((p, i) => (
-            <Reveal className="motto-card" key={p.word} delay={i * 110}>
-              <span className="motto-card__word">{p.word}</span>
-              <p>{p.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function About() {
   return (
     <section className="section">
@@ -325,40 +362,13 @@ function Departments() {
   );
 }
 
-function Story() {
-  return (
-    <section className="section section--mesh">
-      <div className="container">
-        <Reveal>
-          <SectionHead
-            center
-            eyebrow="Our story"
-            title="Sixty years of training teachers"
-            text="From a Ghana Education Trust complex of 240 students to a University of Cape Coast affiliate."
-          />
-        </Reveal>
-        <div className="timeline">
-          {TIMELINE.map((t, i) => (
-            <Reveal className="timeline__item" key={t.year} delay={i * 80}>
-              <span className="timeline__dot" aria-hidden="true" />
-              <div className="timeline__year">{t.year}</div>
-              <h3>{t.title}</h3>
-              <p>{t.text}</p>
-            </Reveal>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 function CampusLife() {
   return (
     <section className="section section--dark section--mesh">
       <div className="container">
         <div className="split" style={{ alignItems: 'center', marginBottom: 'var(--space-7)' }}>
           <Reveal variant="left">
-            <SectionHead eyebrow="Campus life" title="Fully residential, genuinely close-knit" />
+            <SectionHead eyebrow="Campus life" title="A welcoming residential campus" />
             <p style={{ color: 'rgba(255,255,255,0.76)' }}>
               We are a fully residential teacher training college made up of students, scholars and staff.
               Well equipped halls of residence, a modern library and an e-learning centre support every
@@ -408,6 +418,7 @@ function Principal() {
         <Reveal variant="left" className="framed">
           {/* Source is landscape (1000x866); forcing a portrait ratio crops the cap. */}
           <img src={PRINCIPAL.image} alt={PRINCIPAL.name} loading="lazy" />
+          <Stamp label="THE PRINCIPAL" ring="FOSO COLLEGE OF EDUCATION ★ EST. 1965 ★" className="stamp--corner" />
         </Reveal>
         <Reveal variant="right" delay={120}>
           <SectionHead eyebrow="Welcome" title="Message from the Principal" />
@@ -471,7 +482,7 @@ function StudentGuide() {
     <section className="section section--tint">
       <div className="container">
         <Reveal>
-          <SectionHead center eyebrow="For students" title="Students Guide Information" />
+          <SectionHead center eyebrow="For students" title="Student information" />
         </Reveal>
         <div className="grid grid--3">
           {STUDENT_GUIDE.map((g, i) => (
@@ -495,15 +506,16 @@ function StudentGuide() {
 }
 
 function CallToAction() {
+  const closed = !admissionsOpen();
   return (
     <section className="cta">
       <img src="/media/2022/07/99A5038-scaled-e1658783648572.jpg" alt="" loading="lazy" />
       <div className="container container--narrow" style={{ textAlign: 'center', position: 'relative' }}>
         <Reveal>
-          <span className="hero__eyebrow">{ADMISSIONS.academicYear} admissions are open</span>
+          <span className="hero__eyebrow">{ADMISSIONS.academicYear} admissions{closed ? " information" : " are open"}</span>
           <h2 style={{ color: '#fff', marginBottom: 'var(--space-4)' }}>Ready to train as a teacher?</h2>
           <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: 'var(--space-6)' }}>
-            Apply for the four-year Bachelor of Education programme by {ADMISSIONS.deadline}.
+            {closed ? "Explore the four-year Bachelor of Education programme. Contact the College for the next application window." : <>Apply for the four-year Bachelor of Education programme by {ADMISSIONS.deadline}.</>}
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/admission-to-foso-college-of-education" className="btn btn--primary btn--lg">
@@ -529,12 +541,9 @@ export default function Home() {
     <>
       <Hero />
       <CampusHighlights />
-      <Marquee items={MARQUEE} />
       <About />
       <Stats />
-      <Motto />
       <Departments />
-      <Story />
       <CampusLife />
       <Principal />
       <LatestNews />

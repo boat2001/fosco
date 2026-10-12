@@ -21,3 +21,7 @@ createRoot(document.getElementById('root')).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+import './styles/refinements.css';
+import './styles/about.css';
+import './styles/sections.css';

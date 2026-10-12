@@ -3,9 +3,17 @@ import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
 import { Blocks } from '../components/Blocks.jsx';
 import { PageBanner, ErrorState } from '../components/common.jsx';
-import { ADMISSIONS, CONTACT } from '../data/site.js';
+import { CONTACT, NAV } from '../data/site.js';
 import NotFound from './NotFound.jsx';
 import { Link } from 'react-router-dom';
+
+function findMenuGroup(items, href) {
+  for (const item of items) {
+    if (item.children?.some((child) => child.href === href)) return item;
+    const nested = item.children && findMenuGroup(item.children, href);
+    if (nested) return nested;
+  }
+}
 
 /** Renders any archived WordPress page from its extracted blocks. */
 export default function ContentPage() {
@@ -34,43 +42,37 @@ export default function ContentPage() {
     );
   }
 
-  const hasBlocks = data?.blocks?.length > 0;
-  const admissionsClosed = Date.now() > Date.parse(`${ADMISSIONS.deadlineISO}T23:59:59Z`);
-  const datedPage = ['academic-calendar', 'fees-schedule', 'admission-list'].includes(slug);
+  const blocks = data.blocks.filter((block, index) => {
+    // This original theme image is entirely white, rather than page content.
+    if (block.type === 'image' && block.src === '/media/2021/12/arts-n-scince.png') return false;
+    if (['heading', 'sectionHeading'].includes(block.type)) {
+      if (!block.text?.trim()) return false;
+      if (index === 0 && block.text.toLowerCase() === data.title?.toLowerCase()) return false;
+    }
+    return true;
+  });
+  const group = findMenuGroup(NAV, '/' + slug);
+  const related = group?.children.filter((item) => item.href && item.href !== '/' + slug) || [];
+  const hasBlocks = blocks.length > 0;
+  const datedPage = ['admission-list'].includes(slug);
   const widePage = data.blocks?.some((block) => ['people', 'infoBox'].includes(block.type));
 
   return (
     <>
       <PageBanner
         title={data.hero_title || data.title}
-        crumbs={[{ label: data.title }]}
+        crumbs={[...(group ? [{ label: group.label, href: group.href }] : []), { label: data.title }]}
       />
       <section className="section">
-        <div className={`container${widePage ? '' : ' container--narrow'} content-page`}>
+        <div className={`container${widePage ? '' : ' container--narrow'} content-page`} data-slug={slug}>
           {datedPage && (
             <aside className="content-page__notice">
               <strong>Check the academic year</strong>
               <p>These documents and notices were recovered from the College’s previous website. For the latest dates, fees or admission status, <Link to="/contact-us">contact the College</Link>.</p>
             </aside>
           )}
-          {slug === 'admission-to-foso-college-of-education' && (
-            <aside className="admissions-callout" aria-labelledby="current-admissions-title">
-              <span className="chip">{admissionsClosed ? 'Published application deadline has passed' : 'Admissions open'}</span>
-              <h2 id="current-admissions-title">{ADMISSIONS.academicYear} admissions</h2>
-              <p>
-                The published closing date for the four-year Bachelor of Education programme {admissionsClosed ? 'was' : 'is'}{' '}
-                <strong>{ADMISSIONS.deadline}</strong>. The application voucher costs {ADMISSIONS.fee}.
-              </p>
-              <div className="admissions-callout__actions">
-                <a className="btn btn--primary" href={ADMISSIONS.portal} target="_blank" rel="noreferrer">
-                  Open application portal
-                </a>
-                <a className="btn btn--outline" href="tel:+233303981273">Call admissions</a>
-              </div>
-            </aside>
-          )}
           {hasBlocks ? (
-            <Blocks blocks={data.blocks} />
+            <Blocks blocks={blocks} />
           ) : (
             <div className="empty-state">
               <p>
@@ -79,6 +81,7 @@ export default function ContentPage() {
               </p>
             </div>
           )}
+          {related.length > 0 && <nav className="related-pages" aria-label="Related pages"><h2>More in {group.label}</h2><div className="related-pages__links">{related.map((item) => <Link key={item.href} to={item.href}>{item.label}</Link>)}</div></nav>}
           <aside className="content-page__contact">
             <div><span className="eyebrow">Need a hand?</span><h2>Speak to the College</h2><p>Ask about programmes, student services or the latest published information.</p></div>
             <div className="content-page__actions"><Link className="btn btn--primary" to="/contact-us">Contact us</Link><a className="btn btn--outline" href={CONTACT.phoneHref}>{CONTACT.phone}</a></div>

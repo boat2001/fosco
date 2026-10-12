@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parse } from 'node-html-parser';
-import { NAV, FOOTER_LINKS, DEPARTMENTS, CAMPUS_HIGHLIGHTS, STUDENT_GUIDE } from '../client/src/data/site.js';
+import { NAV, FOOTER_GROUPS, DEPARTMENTS, CAMPUS_HIGHLIGHTS, STUDENT_GUIDE } from '../client/src/data/site.js';
+import { PEOPLE, MANAGEMENT, OFFICERS, TEACHING_STAFF, NON_TEACHING_STAFF } from '../client/src/data/people.js';
+import { DEPARTMENT_INFO, PROGRAMMES } from '../client/src/data/academics.js';
+import { HALLS } from '../client/src/data/students.js';
 
 const pages = JSON.parse(fs.readFileSync('client/src/data/pages.json', 'utf8'));
 const publicContent = JSON.parse(fs.readFileSync('client/src/data/public-content.json', 'utf8'));
-const routes = new Set(['/', '/portal', '/notices', '/news', '/events', '/gallery', '/contact-us', ...pages.map((page) => '/' + page.slug)]);
+const routes = new Set(['/', '/portal', '/notices', '/news', '/events', '/gallery', '/contact-us', '/teaching-staff', '/non-teaching-staff',
+  '/halls', '/src', '/fees-and-tuition', '/clubs-and-societies', '/report-a-concern', '/downloads', ...pages.map((page) => '/' + page.slug)]);
 assert.equal(pages.length, new Set(pages.map((page) => page.slug)).size, 'Duplicate page slug');
 function checkLink(href, where) {
   if (!href || !href.startsWith('/') || href.startsWith('//')) return;
@@ -29,13 +33,21 @@ for (const page of pages) {
     }
   }
 }
-for (const item of [...NAV.flatMap((item) => item.children || [item]), ...FOOTER_LINKS, ...DEPARTMENTS, ...CAMPUS_HIGHLIGHTS, ...STUDENT_GUIDE]) checkLink(item.href, 'navigation');
+const flattenNav = (items) => items.flatMap((item) => [item, ...flattenNav(item.children || [])]);
+for (const item of [...flattenNav(NAV), ...FOOTER_GROUPS.flatMap((group) => group.links), ...DEPARTMENTS, ...CAMPUS_HIGHLIGHTS, ...STUDENT_GUIDE]) checkLink(item.href, 'navigation');
 for (const article of publicContent.news) {
   assert.ok(article.body.length, `Empty article: ${article.slug}`);
   checkImage(article.image, article.slug);
   article.gallery.forEach((src) => checkImage(src, article.slug));
 }
 publicContent.gallery.forEach((photo) => checkImage(photo.src, 'gallery'));
+for (const [id, person] of Object.entries(PEOPLE)) checkImage(person.image, 'people:' + id);
+const listed = [...MANAGEMENT, ...OFFICERS, ...[...TEACHING_STAFF, ...NON_TEACHING_STAFF].flatMap((group) => group.members)];
+for (const entry of listed) assert.ok(PEOPLE[entry.id], `Unknown person in staff lists: ${entry.id}`);
+for (const group of TEACHING_STAFF) checkLink(group.href, 'teaching staff');
+for (const [path, info] of Object.entries(DEPARTMENT_INFO)) { checkLink(path, 'departments'); checkImage(info.image, path); }
+for (const programme of PROGRAMMES) { checkLink(programme.href, 'programmes'); checkImage(programme.image, programme.slug); }
+checkImage(HALLS.image, 'halls');
 assert.equal(pages.find((page) => page.slug === 'departments').blocks.filter((block) => block.type === 'infoBox').length, 7);
 assert.equal(pages.find((page) => page.slug === 'academic-programmes').blocks.filter((block) => block.type === 'infoBox').length, 2);
 for (const slug of ['admission-policy', 'assessment-policy', 'code-of-conduct-policy', 'finance-policy', 'gender-and-inclusion-policy', 'health-safety-policy', 'i-c-t-policy', 'library-policy']) {

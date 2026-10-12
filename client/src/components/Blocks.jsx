@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Icon } from './Icons.jsx';
-import { Img } from './Img.jsx';
+import { PeopleGrid } from './People.jsx';
 
 const isInternal = (href = '') => href.startsWith('/') && !href.startsWith('//') && !href.startsWith('/documents/');
 
@@ -93,20 +93,8 @@ function Block({ block, lead = false }) {
         </div>
       );
     case 'people':
-      return (
-        <div className="content-people">
-          {block.members.map((member, index) => (
-            <article className="content-person" key={index}>
-              {member.image ? <Img src={member.image} alt={member.name} loading="lazy" /> :
-                <div className="content-person__placeholder" aria-hidden="true"><Icon name="user" size={40} /></div>}
-              <div className="content-person__body">
-                <h3>{member.name}</h3>
-                {member.role && <p>{member.role}</p>}
-              </div>
-            </article>
-          ))}
-        </div>
-      );
+      // Department staff open the same profile modal as the staff directory.
+      return <PeopleGrid entries={block.members} />;
     default:
       return null;
   }
@@ -127,12 +115,17 @@ export function Blocks({ blocks = [] }) {
       while (i < blocks.length && blocks[i].type === 'infoBox') group.push(blocks[i++]);
       i--;
       out.push(
-        <div className={`grid grid--${group.length === 2 ? 2 : 3}`} key={`grp-${i}`}>
+        <div className={`grid grid--${group.length === 2 ? 2 : 3}${group.length === 1 ? ' content-grid--single' : ''}`} key={`grp-${i}`}>
           {group.map((b, j) => (
             <Block block={b} key={j} />
           ))}
         </div>
       );
+    } else if (blocks[i].type === 'image' && blocks[i + 1]?.type === 'image') {
+      const images = [];
+      while (i < blocks.length && blocks[i].type === 'image') images.push(blocks[i++]);
+      i--;
+      out.push(<div className="content-images" key={'images-' + i}>{images.map((block, index) => <Block block={block} key={index} />)}</div>);
     } else {
       out.push(<Block block={blocks[i]} lead={i === leadIndex} key={i} />);
     }

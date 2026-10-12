@@ -1,5 +1,7 @@
 // Thin fetch wrapper around the Express API.
 
+import { COLPORT } from './data/site.js';
+
 const BASE = '/api';
 let pageCatalogue;
 const loadPages = () => pageCatalogue ||= import('./data/pages.json').then((module) => module.default);
@@ -44,7 +46,36 @@ async function request(path, options = {}) {
   return payload;
 }
 
+/**
+ * Signs a student or member of staff in against Colport. Success returns a
+ * one-time handoff code for Howfar or Adboard — never tokens. Failures carry
+ * Colport's flags (first sign-in, OTP recovery) so the form can point the way.
+ */
+async function colportPortalLogin({ audience, identifier, password }) {
+  let res;
+  try {
+    res = await fetch(`${COLPORT.api}/auth/portal/login`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Client-Source': 'college-website', 'X-College-Id': COLPORT.college },
+      body: JSON.stringify({ audience, identifier, password, collegeId: COLPORT.college }),
+    });
+  } catch {
+    const err = new Error('The portal is not reachable right now. Please try again shortly.');
+    err.offline = true;
+    throw err;
+  }
+  const payload = await res.json().catch(() => ({}));
+  if (!res.ok) {
+    const err = new Error(payload.message || `Sign-in failed (${res.status})`);
+    Object.assign(err, { status: res.status, requiresPasswordSetup: payload.requiresPasswordSetup, otpRecoveryAllowed: payload.otpRecoveryAllowed });
+    throw err;
+  }
+  return payload;
+}
+
 export const api = {
+  colport: { portalLogin: colportPortalLogin },
+
   page: contentPage,
   pages: loadPages,
 

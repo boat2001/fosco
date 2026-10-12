@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
 import { parseSqlTime, relativeTime, daysUntil, countdownLabel, greeting } from '../time.js';
-import { CONTACT, SITE } from '../data/site.js';
+import { COLPORT, CONTACT, LIBRARY_URL, SITE } from '../data/site.js';
 import { Icon } from '../components/Icons.jsx';
 import { Img } from '../components/Img.jsx';
 
@@ -20,24 +20,39 @@ const ROLES = {
     label: 'Students',
     icon: 'cap',
     title: 'Student sign in',
-    intro: 'Registration, results, fees and hall notices in one place.',
-    idLabel: 'Index number',
-    idPlaceholder: 'Your index number',
+    intro: 'Fees, courses, announcements and your classmates — in Howfar.',
+    idLabel: 'Index number, email or phone',
+    idPlaceholder: 'e.g. FSCE/PRI/21/0048',
+    app: 'howfar',
+    audience: 'student',
   },
   lecturer: {
     label: 'Lecturers',
     icon: 'book',
     title: 'Lecturer sign in',
-    intro: 'Course records, timetables and staff notices.',
-    idLabel: 'Staff ID',
-    idPlaceholder: 'Your staff ID',
+    intro: 'Your classes, announcements and office chat — in Adboard.',
+    idLabel: 'Staff email or phone',
+    idPlaceholder: 'you@fosco.edu.gh',
+    app: 'adboard',
+    audience: 'staff',
   },
   admin: {
     label: 'Administrators',
     short: 'Admin',
     icon: 'shield',
     title: 'Administrator sign in',
-    intro: 'Post notices, publish news and manage events.',
+    intro: 'Accounts, registry and College offices — in Adboard.',
+    idLabel: 'Staff email or phone',
+    idPlaceholder: 'you@fosco.edu.gh',
+    app: 'adboard',
+    audience: 'staff',
+  },
+  website: {
+    label: 'Website',
+    short: 'Web',
+    icon: 'megaphone',
+    title: 'Website editors',
+    intro: 'Post notices, publish news and manage events on this website.',
     idLabel: 'Username',
     idPlaceholder: 'Your username',
   },
@@ -135,6 +150,13 @@ function RoleSwitch({ role, onChange }) {
   );
 }
 
+/** The app's own sign-in page, with the account filled in when we know it. */
+function appSignIn(app, identifier) {
+  const target = COLPORT.apps[app];
+  const query = identifier ? `?identifier=${encodeURIComponent(identifier)}` : '';
+  return `${target.url}${target.signIn}${query}`;
+}
+
 function LoginCard({ role, onRoleChange }) {
   const navigate = useNavigate();
   const [identifier, setIdentifier] = useState('');
@@ -143,13 +165,15 @@ function LoginCard({ role, onRoleChange }) {
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState(null);
   const config = ROLES[role];
+  const app = config.app && COLPORT.apps[config.app];
 
   // A message about one role means nothing once the visitor has switched to another.
-  useEffect(() => setStatus(null), [role]);
+  useEffect(() => { setStatus(null); setIdentifier(''); setPassword(''); setReveal(false); }, [role]);
 
   async function submit(e) {
     e.preventDefault();
-    if (!identifier.trim() || !password) {
+    const id = identifier.trim();
+    if (!id || !password) {
       setStatus({ tone: 'error', text: `Enter your ${config.idLabel.toLowerCase()} and password.` });
       return;
     }
@@ -157,25 +181,34 @@ function LoginCard({ role, onRoleChange }) {
     setBusy(true);
     setStatus(null);
     try {
-      if (role === 'admin') {
-        // Administrators already have accounts: this is the admin console's own sign-in.
-        await api.admin.login(identifier.trim(), password);
+      if (!app) {
+        // Website editors sign in to this site's own console.
+        await api.admin.login(id, password);
         navigate('/admin');
         return;
       }
-      /*
-       * Student and lecturer accounts do not exist on the server yet. Say so
-       * plainly rather than pretending the credentials were wrong.
-       */
-      setStatus({
-        tone: 'info',
-        text: `${config.label.slice(0, -1)} accounts are not open on the new portal yet. The College will announce on the noticeboard when sign-in opens.`,
-      });
+      const { handoffCode } = await api.colport.portalLogin({ audience: config.audience, identifier: id, password });
+      // The code rides in the fragment, which browsers never send to a server.
+      window.location.assign(`${app.url}/handoff#code=${encodeURIComponent(handoffCode)}`);
+      return;
     } catch (err) {
-      setStatus({ tone: 'error', text: err.message });
-    } finally {
-      setBusy(false);
+      if (err.requiresPasswordSetup) {
+        setStatus({
+          tone: 'info',
+          text: `This is your first sign-in. Activate your account on ${app.name} with a one-time code sent to your phone or email.`,
+          action: { href: appSignIn(config.app, id), label: `Activate on ${app.name}` },
+        });
+      } else if (err.otpRecoveryAllowed) {
+        setStatus({
+          tone: 'error',
+          text: 'That password didn’t work again. You can now sign in with a one-time code instead.',
+          action: { href: appSignIn(config.app, id), label: 'Use a one-time code' },
+        });
+      } else {
+        setStatus({ tone: 'error', text: err.message });
+      }
     }
+    setBusy(false);
   }
 
   return (
@@ -243,20 +276,38 @@ function LoginCard({ role, onRoleChange }) {
         </div>
 
         {status && (
-          <p className={`form-status form-status--${status.tone === 'error' ? 'error' : 'info'}`} role="status">
-            {status.text}
-          </p>
+          <div className={`form-status form-status--${status.tone === 'error' ? 'error' : 'info'} portal-login__status`} role="status">
+            <p>{status.text}</p>
+            {status.action && (
+              <a href={status.action.href} className="portal-login__status-action">
+                {status.action.label} <Icon name="arrowRight" size={14} />
+              </a>
+            )}
+          </div>
         )}
 
         <button className="btn btn--primary btn--block btn--lg" type="submit" disabled={busy}>
-          {busy ? 'Signing in…' : 'Sign in'}
+          {busy ? 'Signing in…' : app ? `Sign in to ${app.name}` : 'Sign in'}
           {!busy && <Icon name="login" size={17} />}
         </button>
 
-        <p className="portal-login__help">
-          <Icon name="help" size={15} />
-          Forgotten your password? <Link to="/contact-us">Contact the College</Link>
-        </p>
+        {app ? (
+          <div className="portal-login__help portal-login__help--app">
+            <span className="portal-login__app">
+              <Icon name="shield" size={14} />
+              Opens <strong>{app.name}</strong> · {app.tagline}
+            </span>
+            <span>
+              First time, or forgotten your password?{' '}
+              <a href={appSignIn(config.app, identifier.trim())}>Use a one-time code</a>
+            </span>
+          </div>
+        ) : (
+          <p className="portal-login__help">
+            <Icon name="help" size={15} />
+            Forgotten your password? <Link to="/contact-us">Contact the College</Link>
+          </p>
+        )}
       </form>
     </div>
   );
@@ -270,16 +321,16 @@ const QUICK_LINKS = [
       { label: 'Calendar', href: '/academic-calendar', icon: 'calendar' },
       { label: 'Programmes', href: '/academic-programmes', icon: 'cap' },
       { label: 'Departments', href: '/departments', icon: 'grid' },
-      { label: 'Library', href: '/library', icon: 'book' },
+      { label: 'Library', href: LIBRARY_URL, icon: 'book', external: true },
     ],
   },
   {
     category: 'Student life',
     links: [
       { label: 'Handbook', href: '/student_handbook', icon: 'file' },
-      { label: 'Fees', href: '/fees-schedule', icon: 'wallet' },
+      { label: 'Fees', href: '/fees-and-tuition', icon: 'wallet' },
       { label: 'Counselling', href: '/counselling', icon: 'heart' },
-      { label: 'Campus life', href: '/campus-life', icon: 'building' },
+      { label: 'Halls', href: '/halls', icon: 'building' },
     ],
   },
   {
@@ -337,7 +388,8 @@ function QuickLinks() {
               <ul>
                 {group.links.map((l, i) => (
                   <li key={l.href} style={{ '--i': g * 4 + i }}>
-                    <Link to={l.href}>
+                    {/* The library is on its own subdomain, so it opens in a new tab. */}
+                    <Link to={l.href} {...(l.external && { target: '_blank', rel: 'noreferrer' })}>
                       <span className="quick__icon">
                         <Icon name={l.icon} size={22} />
                       </span>

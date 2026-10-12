@@ -38,7 +38,7 @@
 
 @media (min-width: 960px) {
   .hero__inner {
-    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
     gap: 3.5rem;
   }
 }
@@ -85,7 +85,7 @@
 
 .hero h1 {
   color: #fff;
-  font-size: clamp(2.3rem, 1.5rem + 3.3vw, 4.4rem);
+  font-size: 60px;
   line-height: 1.04;
   letter-spacing: -0.035em;
   margin-bottom: var(--space-4);
@@ -120,7 +120,7 @@
 }
 
 .hero__lead {
-  font-size: var(--step-1);
+  font-size: 18px;
   color: rgba(255, 255, 255, 0.76);
   margin-bottom: var(--space-6);
   max-width: 54ch;
@@ -136,7 +136,7 @@
 
 .hero__visual {
   position: relative;
-  width: min(100%, 470px);
+  width: min(100%, 600px);
   justify-self: center;
   perspective: 1400px;
   animation: heroIn 1s var(--ease-out) 0.2s both;
@@ -157,7 +157,7 @@
 
 .hero__frame {
   position: relative;
-  aspect-ratio: 4 / 5;
+  aspect-ratio: 5 / 4;
   border-radius: 999px 999px 28px 28px / 48% 48% 28px 28px;
   overflow: hidden;
   background: #1b2336;
@@ -1173,4 +1173,19 @@
   .content-page__contact { padding: var(--space-5); }
   .content-page__actions { flex-shrink: 1; }
   .content-page .btn { white-space: normal; }
+}
+
+/* Hero buttons share one row at every width: they shrink rather than wrap. */
+.hero__actions { flex-wrap: nowrap; }
+.hero__actions .btn { flex: 0 1 auto; min-width: 0; white-space: nowrap; }
+@media (max-width: 600px) {
+  .hero__actions .btn {
+    flex: 1 1 auto;
+    padding-inline: clamp(0.85rem, 4vw, 1.4rem);
+    font-size: clamp(0.88rem, 3.8vw, 1rem);
+  }
+}
+/* On the narrowest phones the icons give way so both labels still fit. */
+@media (max-width: 360px) {
+  .hero__actions .btn svg { display: none; }
 }

@@ -86,10 +86,15 @@ recruitment — it is being useful to the students, lecturers and administrators
 already here. `/portal` is that surface (the old `/today` URL redirects to it). It is a
 standalone screen — no site header or banner, just a back button:
 
-- **Sign in**, with a Students / Lecturers / Administrators switch. The last role chosen
-  is remembered in `localStorage` and becomes that browser's default. Administrators
-  sign in against the existing admin accounts and land in `/admin`; student and lecturer
-  accounts do not exist on the server yet, so the form says so rather than failing.
+- **Sign in**, with a Students / Lecturers / Administrators / Website switch. The last
+  role chosen is remembered in `localStorage` and becomes that browser's default.
+  Students sign in to **Howfar** and staff to **Adboard** — the Colport apps in
+  `colport/` — against the Colport API, which returns a one-time code; the portal
+  redirects to the app with it and the app exchanges it for a session (no tokens pass
+  through this site). First sign-in and forgotten passwords go to the app's own
+  one-time-code screen, pre-filled. Website editors sign in against this site's admin
+  accounts and land in `/admin`. See `colport/docs/college_website_signin.md`, including
+  the local ports (Colport API on 4100, Howfar 5175, Adboard 5176).
 - **Quick links** beside the form: icon tiles grouped into Academics, Student life and
   Updates & staff. On phones they fold into one expandable row under the form.
 - **What's happening at FOSCO**, in its own section below: notices, deadlines and events,

@@ -3,38 +3,34 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV, SITE, CONTACT } from '../data/site.js';
 import { Icon } from './Icons.jsx';
 
+/** A quiet line of practical details above the header: today's date, then how to reach the College. */
 function TopBar() {
   const today = new Date();
+  const iso = today.toISOString().slice(0, 10);
 
   return (
     <div className="topbar">
       <div className="container topbar__inner">
-        <div className="topbar__contacts">
-          <span className="topbar__date" aria-label={today.toLocaleDateString('en-GB', { dateStyle: 'full' })}>
-            <b aria-hidden="true">{String(today.getDate()).padStart(2, '0')}</b>
-            <span aria-hidden="true">
-              {today.toLocaleDateString('en-GB', { month: 'short' }).slice(0, 3)}
-              <br />
-              {today.getFullYear()}
-            </span>
-            <Icon name="calendar" size={22} className="topbar__cal" />
-          </span>
-          <a href={CONTACT.phoneHref} className="topbar__phone">
-            <span className="topbar__icon">
-              <Icon name="phone" size={14} />
-            </span>
-            <strong>{CONTACT.phone}</strong>
-          </a>
-          <a href={`mailto:${CONTACT.email}`} className="topbar__mail">
-            <Icon name="mail" size={15} />
-            {CONTACT.email}
-          </a>
-        </div>
-        <div className="topbar__social">
-          <span>Assin Fosu, Central Region, Ghana</span>
-          {CONTACT.social.map((s) => (
-            <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-              <Icon name={s.icon} size={15} />
+        <ul className="topbar__list">
+          <li className="topbar__date">
+            <Icon name="calendar" size={14} />
+            <time dateTime={iso}>
+              <span className="topbar__long">{today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+              <span className="topbar__short">{today.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' })}</span>
+            </time>
+          </li>
+          <li>
+            <a href={CONTACT.phoneHref}><Icon name="phone" size={14} />{CONTACT.phone}</a>
+          </li>
+          <li>
+            <a href={`mailto:${CONTACT.email}`}><Icon name="mail" size={14} />{CONTACT.email}</a>
+          </li>
+        </ul>
+        <div className="topbar__aside">
+          <span className="topbar__place"><Icon name="pin" size={14} />Assin Fosu, Central Region</span>
+          {CONTACT.social.map((item) => (
+            <a key={item.label} href={item.href} target="_blank" rel="noreferrer" aria-label={item.label}>
+              <Icon name={item.icon} size={14} />
             </a>
           ))}
         </div>
@@ -43,121 +39,91 @@ function TopBar() {
   );
 }
 
-/** Desktop dropdown; opens on hover and on keyboard focus. */
-function NavItem({ item }) {
+/** A menu entry on another site (the library), opened in a new tab and marked as such. */
+function ExternalLink({ item, className, onClick }) {
+  return (
+    <a href={item.href} className={`${className} nav__external`} target="_blank" rel="noreferrer" onClick={onClick}>
+      {item.label}
+      <Icon name="external" size={13} />
+      <span className="sr-only">(opens in a new tab)</span>
+    </a>
+  );
+}
+
+const containsRoute = (item, pathname) => item.href === pathname || item.children?.some((child) => containsRoute(child, pathname));
+
+/** Each level preserves the original menu hierarchy and works with mouse, touch and keyboard. */
+function NavItem({ item, nested = false }) {
   const [open, setOpen] = useState(false);
   const ref = useRef(null);
+  const toggleRef = useRef(null);
+  const closeTimer = useRef(null);
   const { pathname } = useLocation();
-
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('keydown', onKey);
-    return () => document.removeEventListener('keydown', onKey);
-  }, [open]);
-
-  // A route change (clicking a panel link) should close the panel behind it.
-  useEffect(() => setOpen(false), [pathname]);
-
-  if (!item.children) {
-    return (
-      <li className="nav__item">
-        <NavLink to={item.href} className="nav__link" end={item.href === '/'}>
-          {item.label}
-        </NavLink>
-      </li>
-    );
-  }
-
-  // A group reads as current when the visitor is on any of its pages.
-  const active = item.children.some((c) => c.href === pathname);
-
+  useEffect(() => { clearTimeout(closeTimer.current); setOpen(false); return () => clearTimeout(closeTimer.current); }, [pathname]);
+  if (item.external) return <li className="nav__item"><ExternalLink item={item} className="nav__link" /></li>;
+  if (!item.children) return <li className="nav__item"><NavLink to={item.href} className="nav__link" end={item.href === '/'}>{item.label}</NavLink></li>;
+  const id = 'nav-' + item.label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   return (
-    <li
-      className="nav__item"
-      data-open={open}
-      data-active={active || undefined}
-      ref={ref}
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-      onFocus={() => setOpen(true)}
-      onBlur={(e) => {
-        if (!ref.current?.contains(e.relatedTarget)) setOpen(false);
-      }}
-    >
-      <button className="nav__link" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        {item.label}
-        <Icon name="chevronDown" size={14} className="nav__caret" />
-      </button>
-      <div className="nav__panel" role="group" aria-label={item.label}>
-        {item.children.map((c, i) => (
-          <Link
-            key={c.href}
-            to={c.href}
-            tabIndex={open ? 0 : -1}
-            style={{ '--i': i }}
-            aria-current={c.href === pathname ? 'page' : undefined}
-          >
-            {c.label}
-          </Link>
-        ))}
+    <li className={nested ? 'nav__item nav__item--nested' : 'nav__item'} data-open={open} data-active={containsRoute(item, pathname) || undefined} ref={ref}
+      onMouseEnter={() => { clearTimeout(closeTimer.current); setOpen(true); }} onMouseLeave={() => { closeTimer.current = setTimeout(() => setOpen(false), 150); }}
+      onBlur={(e) => { if (!ref.current?.contains(e.relatedTarget)) setOpen(false); }}
+      onKeyDown={(e) => { if (e.key === 'Escape' && open) { e.stopPropagation(); setOpen(false); toggleRef.current?.focus(); } }}>
+      <div className="nav__row">
+        {item.href && <NavLink to={item.href} className="nav__link">{item.label}</NavLink>}
+        <button ref={toggleRef} type="button" className={item.href ? 'nav__toggle' : 'nav__link'} aria-label={item.href ? 'Toggle ' + item.label + ' submenu' : undefined} aria-controls={id} aria-expanded={open}
+          onClick={(e) => setOpen((value) => e.detail > 0 ? true : !value)} onKeyDown={(e) => { if (e.key === 'ArrowDown') { e.preventDefault(); setOpen(true); requestAnimationFrame(() => ref.current?.querySelector('.nav__panel a')?.focus()); } }}>
+          {!item.href && item.label}<Icon name={nested ? 'chevronRight' : 'chevronDown'} size={14} className="nav__caret" />
+        </button>
       </div>
+      <ul id={id} className="nav__panel" aria-label={item.label} inert={!open ? '' : undefined}>
+        {item.children.map((child) => <NavItem key={child.label} item={child} nested />)}
+      </ul>
     </li>
   );
 }
 
-function MobileNav({ onNavigate, scrolled }) {
-  const [openGroup, setOpenGroup] = useState(null);
+function MobileItem({ item, onNavigate, open, onToggle }) {
+  const { pathname } = useLocation();
+  if (item.external) return <ExternalLink item={item} className="mobile-nav__link" onClick={onNavigate} />;
+  if (!item.children) return <NavLink className="mobile-nav__link" to={item.href} end={item.href === '/'} onClick={onNavigate}>{item.label}</NavLink>;
+  const id = 'mobile-' + item.label.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  return <div className="mobile-nav__group" data-active={containsRoute(item, pathname) || undefined}>
+    <div className="mobile-nav__row">
+      {item.href && <NavLink className="mobile-nav__link" to={item.href} onClick={onNavigate}>{item.label}</NavLink>}
+      <button type="button" className="mobile-nav__toggle" aria-label={item.href ? 'Toggle ' + item.label + ' submenu' : undefined} aria-expanded={open} aria-controls={id} onClick={onToggle}>
+        {!item.href && item.label}<Icon name="chevronDown" size={16} />
+      </button>
+    </div>
+    {open && <div id={id} className="mobile-nav__sub"><MobileItems items={item.children} onNavigate={onNavigate} /></div>}
+  </div>;
+}
 
-  return (
-    <nav className="mobile-nav" data-scrolled={scrolled} aria-label="Mobile">
-      <div className="container">
-        {NAV.map((item, i) =>
-          item.children ? (
-            <div className="mobile-nav__group" key={item.label} style={{ '--i': i }}>
-              <button
-                className="mobile-nav__toggle"
-                aria-expanded={openGroup === item.label}
-                onClick={() => setOpenGroup((g) => (g === item.label ? null : item.label))}
-              >
-                {item.label}
-                <Icon name="chevronDown" size={16} />
-              </button>
-              {openGroup === item.label && (
-                <div className="mobile-nav__sub">
-                  {item.children.map((c) => (
-                    <Link key={c.href} to={c.href} onClick={onNavigate}>
-                      {c.label}
-                    </Link>
-                  ))}
-                </div>
-              )}
-            </div>
-          ) : (
-            <div className="mobile-nav__group" key={item.href} style={{ '--i': i }}>
-              <Link className="mobile-nav__link" to={item.href} onClick={onNavigate}>
-                {item.label}
-              </Link>
-            </div>
-          )
-        )}
-        <Link
-          to="/admission-to-foso-college-of-education"
-          className="btn btn--primary btn--block"
-          style={{ marginTop: 'var(--space-5)' }}
-          onClick={onNavigate}
-        >
-          Apply to FOSCO
-        </Link>
-      </div>
-    </nav>
-  );
+// Each menu level shares one expanded item, including nested submenus.
+function MobileItems({ items, onNavigate }) {
+  const [openLabel, setOpenLabel] = useState(null);
+  return items.map((item) => (
+    <MobileItem
+      key={item.label}
+      item={item}
+      onNavigate={onNavigate}
+      open={openLabel === item.label}
+      onToggle={() => setOpenLabel((current) => current === item.label ? null : item.label)}
+    />
+  ));
+}
+
+function MobileNav({ onNavigate, scrolled }) {
+  return <nav id="mobile-menu" className="mobile-nav" data-scrolled={scrolled} aria-label="Mobile"><div className="container">
+    <MobileItems items={NAV} onNavigate={onNavigate} />
+    <Link to="/portal" className="btn btn--outline btn--block" onClick={onNavigate} style={{ marginTop: 'var(--space-5)' }}>Portal</Link>
+  </div></nav>;
 }
 
 export function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const progressRef = useRef(null);
+  const burgerRef = useRef(null);
   const location = useLocation();
 
   useEffect(() => {
@@ -195,6 +161,32 @@ export function Header() {
     };
   }, [menuOpen]);
 
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') { setMenuOpen(false); burgerRef.current?.focus(); }
+      if (e.key === 'Tab') {
+        const items = [burgerRef.current, ...document.querySelectorAll('#mobile-menu a, #mobile-menu button')].filter(Boolean);
+        const first = items[0], last = items[items.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
+    };
+    const onResize = () => { if (window.innerWidth >= 1100) setMenuOpen(false); };
+    // A press anywhere outside the drawer closes it; the burger toggles it itself.
+    const onPointerDown = (e) => {
+      if (e.target.closest('#mobile-menu') || burgerRef.current?.contains(e.target)) return;
+      setMenuOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('pointerdown', onPointerDown);
+    window.addEventListener('resize', onResize);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('pointerdown', onPointerDown);
+      window.removeEventListener('resize', onResize);
+    };
+  }, [menuOpen]);
   const onPortal = location.pathname === '/portal';
 
   return (
@@ -236,6 +228,8 @@ export function Header() {
             </Link>
             <button
               className="burger"
+              ref={burgerRef}
+              aria-controls="mobile-menu"
               aria-expanded={menuOpen}
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               onClick={() => setMenuOpen((v) => !v)}

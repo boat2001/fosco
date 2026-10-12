@@ -1,144 +1,109 @@
 /* Top bar, header, navigation and footer. */
 
+/* A single line of plain text: date, phone and email, with the place and social links at the far end. */
 .topbar {
-  /* The original site's pale green wash, rather than a dark strip. */
-  background: linear-gradient(90deg, #eaf5ee 0%, #f7fbf8 55%, #eaf5ee 100%);
-  border-bottom: 1px solid var(--green-100);
-  color: var(--navy-500);
-  font-size: var(--step--1);
-  line-height: 1.25;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.4;
 }
 
 .topbar__inner {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--space-3);
+  gap: 1rem;
   /* Fixed height: the mobile drawer is positioned against it (--topbar-h). */
   height: var(--topbar-h);
 }
 
-.topbar__contacts {
+.topbar__list {
   display: flex;
   align-items: center;
-  gap: var(--space-5);
   min-width: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.topbar a {
-  color: var(--navy-500);
+.topbar__list > li {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
   white-space: nowrap;
 }
 
-.topbar a:hover {
-  color: var(--green-600);
+/* Thin rules between items, rather than badges or pills. */
+.topbar__list > li + li::before {
+  content: '';
+  width: 1px;
+  height: 14px;
+  margin-inline: 0.9rem;
+  background: var(--border-strong);
 }
 
-/* "22 SEP 2026" — the big day numeral with month and year stacked beside it. */
-.topbar__date {
+.topbar__date,
+.topbar a,
+.topbar__place {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding-right: var(--space-5);
-  border-right: 1px solid var(--green-200);
-  color: var(--heading);
-  font-family: var(--font-accent);
-  white-space: nowrap;
+  gap: 0.45rem;
 }
 
-.topbar__date b {
-  font-family: var(--font-head);
-  font-size: 1.7rem;
-  font-weight: 800;
-  line-height: 1;
-  color: var(--green-600);
-  letter-spacing: -0.03em;
-}
-
-.topbar__date > span {
-  font-size: 0.72rem;
-  font-weight: 700;
-  line-height: 1.05;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-}
-
-.topbar__cal {
-  color: var(--green-500);
-  margin-left: 0.25rem;
-}
-
-.topbar__phone strong {
-  color: var(--green-600);
-  font-weight: 700;
-}
-
-.topbar__icon {
-  width: 28px;
-  height: 28px;
-  display: grid;
-  place-items: center;
+/* Each icon sits in a small soft-green disc, which fills solid when its link is hovered. */
+.topbar svg {
   flex-shrink: 0;
+  box-sizing: content-box;
+  width: 12px;
+  height: 12px;
+  padding: 5px;
   border-radius: 50%;
-  background: var(--green-500);
+  background: var(--green-50);
+  box-shadow: inset 0 0 0 1px var(--green-100);
+  color: var(--green-700);
+  transition: background 0.2s var(--ease), color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+
+.topbar a:hover svg {
+  background: var(--green-700);
+  box-shadow: inset 0 0 0 1px var(--green-700);
   color: #fff;
-  box-shadow: 0 4px 12px rgba(57, 164, 96, 0.35);
 }
 
-/* The phone icon gives a little ring every few seconds — an invitation to call. */
-.topbar__icon svg {
-  animation: ring 4s ease-in-out infinite;
-}
+.topbar a { color: var(--heading); white-space: nowrap; transition: color 0.2s var(--ease); }
+.topbar a:hover { color: var(--green-700); }
 
-@keyframes ring {
-  0%, 82%, 100% { transform: rotate(0); }
-  85% { transform: rotate(-16deg); }
-  88% { transform: rotate(14deg); }
-  91% { transform: rotate(-10deg); }
-  94% { transform: rotate(6deg); }
-}
+.topbar__short { display: none; }
 
-.topbar__social {
+.topbar__aside {
   display: flex;
   align-items: center;
-  gap: var(--space-3);
+  gap: 0.9rem;
   white-space: nowrap;
 }
 
-/* Outlined circles, as on the original, that fill and spin on hover. */
-.topbar__social a {
-  width: 34px;
-  height: 34px;
-  justify-content: center;
-  border: 1px solid var(--green-300);
-  border-radius: 50%;
-  color: var(--heading);
-  transition: background 0.3s var(--ease), color 0.3s var(--ease), transform 0.5s var(--ease-spring);
-}
 
-.topbar__social a:hover {
-  background: var(--green-500);
-  border-color: var(--green-500);
-  color: #fff;
-  transform: rotate(360deg);
-}
 
 @media (max-width: 1000px) {
-  .topbar .topbar__mail { display: none; }
+  .topbar__place { display: none; }
 }
 
-@media (max-width: 700px) {
-  .topbar__social { display: none; }
+@media (max-width: 760px) {
+  .topbar__aside { display: none; }
+  .topbar__long { display: none; }
+  .topbar__short { display: inline; }
 }
 
 @media (max-width: 480px) {
-  .topbar__date { padding-right: var(--space-3); }
-  .topbar__date b { font-size: 1.4rem; }
-  .topbar__cal { display: none; }
-  .topbar__contacts { gap: var(--space-3); }
+  .topbar { font-size: 0.75rem; }
+  .topbar__list { width: 100%; justify-content: space-between; }
+  .topbar__list > li + li::before { display: none; }
+  .topbar__date, .topbar a { gap: 0.35rem; }
+  .topbar svg { width: 10px; height: 10px; padding: 4px; }
+}
+
+@media (max-width: 370px) {
+  .topbar__date svg { display: none; }
 }
 
 /* Header ------------------------------------------------------------------- */
@@ -239,20 +204,28 @@
   white-space: nowrap;
 }
 
-.nav__link:hover,
-.nav__item[data-open='true'] > .nav__link {
+/* Top-level items: a plain tint on hover or while their menu is open. */
+.nav > .nav__item > .nav__link:hover,
+.nav > .nav__item > .nav__row > .nav__link:hover,
+.nav > .nav__item[data-open='true'] > .nav__row > .nav__link:first-child {
   color: var(--green-600);
   background: var(--green-50);
 }
 
+/*
+ * Dropdown items, as in the footer: a short green rule slides in and the
+ * label steps right.
+ */
+.nav__panel .nav__link { transition: color 0.2s var(--ease), padding 0.25s var(--ease-out), background 0.2s var(--ease); }
+
 .nav__link[aria-current='page'],
-.nav__item[data-active] > .nav__link {
+.nav > .nav__item[data-active] > .nav__row > .nav__link {
   color: var(--green-600);
 }
 
 /* A short run of kente under the current section, drawn in from the left. */
-.nav__link[aria-current='page']::after,
-.nav__item[data-active] > .nav__link::after {
+.nav > .nav__item > .nav__link[aria-current='page']::after,
+.nav > .nav__item[data-active] > .nav__row > .nav__link:first-child::after {
   content: '';
   position: absolute;
   left: 0.65rem;
@@ -350,12 +323,28 @@
   to { opacity: 1; transform: none; }
 }
 
+.nav__panel a::before,
+.nav__panel button.nav__link::before {
+  content: '';
+  position: absolute;
+  left: 0.6rem;
+  top: 50%;
+  width: 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--green-500);
+  transition: width 0.25s var(--ease-out);
+}
 .nav__panel a:hover,
-.nav__panel a[aria-current='page'] {
-  padding-left: 1.3rem;
+.nav__panel a[aria-current='page'],
+.nav__panel .nav__item[data-open='true'] > .nav__row > button.nav__link {
+  padding-left: 1.6rem;
   color: var(--green-700);
   background: var(--green-50);
 }
+.nav__panel a:hover::before,
+.nav__panel a[aria-current='page']::before,
+.nav__panel .nav__item[data-open='true'] > .nav__row > button.nav__link::before { width: 0.55rem; }
 
 .header__actions {
   display: flex;
@@ -533,111 +522,116 @@
   border-left-color: var(--green-500);
 }
 
-/* Footer ------------------------------------------------------------------- */
+/* Footer -------------------------------------------------------------------
+ * Three compact bands on navy: a call-to-action ribbon, one row of brand,
+ * links and contact, and a slim legal line.
+ */
 
 .footer {
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background-color: var(--navy-800);
-  background-image: var(--mesh-dark);
-  color: #a9b6c9;
-  padding-block: var(--space-6) var(--space-3);
   margin-top: auto;
+  padding-block: 2.25rem 0;
+  background-color: var(--navy-800);
+  background-image: radial-gradient(60% 80% at 100% 0%, rgba(57, 164, 96, 0.18), transparent 60%);
+  color: #aab6c7;
+  font-size: 0.925rem;
 }
 
-.footer h3 {
-  color: #fff;
-  font-size: var(--step-1);
-  margin-bottom: var(--space-4);
-}
+.footer > .container { position: relative; z-index: 1; }
+.footer a { color: #c9d3e0; transition: color 0.2s var(--ease); }
+.footer a:hover { color: #fff; }
 
-.footer a {
-  color: #a9b6c9;
-}
-
-.footer a:hover {
-  color: var(--green-400);
-}
-
-.footer > .container {
-  position: relative;
-  z-index: 1;
-}
-
-.footer__grid {
-  display: grid;
-  gap: var(--space-6);
-  grid-template-columns: 1fr;
-}
-
-@media (min-width: 700px) {
-  .footer__grid { grid-template-columns: repeat(2, 1fr); }
-}
-
-@media (min-width: 1000px) {
-  .footer__grid { grid-template-columns: 1.4fr 1fr 1.3fr; }
-}
-
-.footer__logo {
-  height: 70px;
-  width: auto;
-  margin-bottom: var(--space-4);
-}
-
-.footer__links {
-  list-style: none;
-  padding: 0;
-  display: grid;
-  gap: var(--space-2);
-}
-
-.footer__contact {
-  display: grid;
-  gap: var(--space-3);
-  list-style: none;
-  padding: 0;
-}
-
-.footer__contact li {
-  display: flex;
-  gap: var(--space-3);
-  align-items: flex-start;
-}
-
-.footer__contact svg {
-  flex-shrink: 0;
-  margin-top: 4px;
-  color: var(--green-400);
-}
-
-.footer__bottom {
-  margin-top: var(--space-6);
-  padding-top: var(--space-4);
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+/* Ribbon */
+.footer__cta {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-3);
+  align-items: center;
   justify-content: space-between;
-  font-size: var(--step--1);
+  gap: 1rem 1.5rem;
+  padding: 1.1rem 1.25rem 1.1rem 1.5rem;
+  border-radius: 16px;
+  background: linear-gradient(120deg, var(--green-700), var(--green-800));
+  box-shadow: 0 18px 40px -20px rgba(0, 0, 0, 0.6), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
 }
-
-.footer__social {
-  display: flex;
-  gap: var(--space-3);
+.footer__cta-text { display: grid; gap: 0.3rem; }
+.footer__cta-text strong { font-family: var(--font-head); font-size: clamp(1.1rem, 2vw, 1.35rem); color: #fff; letter-spacing: -0.01em; }
+.footer__status { display: inline-flex; align-items: center; gap: 0.45rem; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-500); }
+.footer__status::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+.footer__status--open { color: #9be7b8; }
+.footer__status--open::before { animation: footerPulse 2s ease-out infinite; }
+@keyframes footerPulse {
+  0% { box-shadow: 0 0 0 0 rgba(155, 231, 184, 0.6); }
+  100% { box-shadow: 0 0 0 8px rgba(155, 231, 184, 0); }
 }
+.footer__cta-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.footer__cta .btn { min-height: 42px; }
+.footer__cta .btn--light { color: var(--green-800); }
+.footer__btn-ghost { border: 1px solid rgba(255, 255, 255, 0.35); color: #fff !important; background: transparent; }
+.footer__btn-ghost:hover { background: rgba(255, 255, 255, 0.1); border-color: #fff; }
 
-.footer__social a {
-  width: 38px;
-  height: 38px;
+/* Main row */
+.footer__main {
   display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-  transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
+  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 0.8fr)) minmax(0, 1.2fr);
+  gap: 1.5rem 2rem;
+  padding-block: 2.25rem 1.75rem;
+}
+.footer__logo { display: inline-block; padding: 0.75rem 1.1rem; border-radius: 14px; background: #fff; }
+.footer__logo img { display: block; width: 220px; max-width: 100%; height: auto; }
+.footer__motto { margin-top: 0.85rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-500); }
+.footer__social { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }
+.footer__social a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
+.footer__social a:hover { background: var(--green-500); }
+.footer__est { padding: 0.2rem 0.6rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius-pill); font-size: 0.75rem; color: #aab6c7; }
+
+.footer__group h3 { margin-bottom: 0.7rem; font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
+.footer__group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
+/* A short green rule grows in from the left on hover. */
+.footer__group ul a { position: relative; display: inline-block; padding-left: 0; transition: color 0.2s var(--ease), padding 0.2s var(--ease); }
+.footer__group ul a::before { content: ''; position: absolute; left: 0; top: 50%; width: 0; height: 2px; background: var(--green-400); transition: width 0.2s var(--ease); }
+.footer__group ul a:hover { padding-left: 0.9rem; }
+.footer__group ul a:hover::before { width: 0.6rem; }
+
+.footer__reach { display: grid; align-content: start; gap: 0.45rem; }
+.footer__chip { display: flex; align-items: center; gap: 0.55rem; padding: 0.45rem 0.7rem; border-radius: 10px; background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.07); overflow-wrap: anywhere; }
+.footer__chip:hover { background: rgba(255, 255, 255, 0.1); }
+.footer__chip svg { flex-shrink: 0; color: var(--green-400); }
+
+/* Legal line */
+/* Right padding keeps the links clear of the floating back-to-top button. */
+.footer__bottom { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding-block: 1rem 1.25rem; padding-right: 4.5rem; border-top: 1px solid rgba(255, 255, 255, 0.08); font-size: 0.8rem; color: #8a98ad; }
+.footer__legal { display: flex; flex-wrap: wrap; gap: 1.1rem; }
+.footer__legal a { color: #8a98ad; }
+
+@media (max-width: 1100px) {
+  .footer__main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .footer__brand { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
+  .footer__motto, .footer__social { margin-top: 0; }
+  .footer__reach { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
+  .footer__reach h3 { width: 100%; }
 }
 
-.footer__social a:hover {
-  background: var(--green-500);
-  color: #fff;
+@media (max-width: 600px) {
+  .footer { padding-top: 1.75rem; }
+  .footer__cta { padding: 1rem; }
+  .footer__cta-actions, .footer__cta-actions .btn { width: 100%; }
+  .footer__cta-actions .btn { flex: 1 1 0; justify-content: center; }
+  .footer__main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1rem; padding-block: 1.75rem 1.25rem; }
+  .footer__group:nth-of-type(3) { grid-column: 1 / -1; }
+  .footer__group:nth-of-type(3) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .footer__logo { display: block; }
+  .footer__logo img { width: 240px; margin-inline: auto; }
+  .footer__bottom { justify-content: center; text-align: center; padding-right: 0; padding-bottom: 5rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .footer__status--open::before { animation: none; }
+}
+
+/* Keep the ribbon buttons on one line; the site-wide .btn rule lets labels wrap. */
+.footer__cta .btn { white-space: nowrap; }
+@media (max-width: 600px) {
+  .footer__cta .btn { padding-inline: 0.9rem; font-size: 0.9rem; }
 }

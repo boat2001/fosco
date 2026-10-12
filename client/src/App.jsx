@@ -13,16 +13,40 @@ import Events from './pages/Events.jsx';
 import Gallery from './pages/Gallery.jsx';
 import Contact from './pages/Contact.jsx';
 import ContentPage from './pages/ContentPage.jsx';
+import {
+  AboutUs, MissionVision, Principal, Management, Officers, TeachingStaff, NonTeachingStaff, Accreditation,
+} from './pages/About.jsx';
+import {
+  Admission, Departments, Department, AcademicCalendar, Programmes, Programme,
+} from './pages/Academics.jsx';
+import {
+  Halls, StudentCouncil, Fees, Clubs, Counselling, ReportConcern, Downloads,
+} from './pages/Students.jsx';
 import NotFound from './pages/NotFound.jsx';
+import { DEPARTMENT_INFO } from './data/academics.js';
+import { LIBRARY_URL } from './data/site.js';
 
 // The admin console is only needed by staff — keep it out of the public bundle.
 const Admin = lazy(() => import('./pages/Admin.jsx'));
 
+/** The library moved to its own subdomain; old links land there. */
+function LibraryRedirect() {
+  useEffect(() => { window.location.replace(LIBRARY_URL); }, []);
+  return (
+    <div className="container section">
+      <p>The library has moved to <a href={LIBRARY_URL}>{LIBRARY_URL.replace('https://', '')}</a>.</p>
+    </div>
+  );
+}
+
 function ScrollToTop() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
-  }, [pathname]);
+    // A link to a section of another page (/teaching-staff#science-department) lands on that section.
+    const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
+    if (target) target.scrollIntoView();
+    else window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- same-page hash links scroll natively
   return null;
 }
 
@@ -70,6 +94,42 @@ export default function App() {
           <Route path="events" element={<Events />} />
           <Route path="gallery" element={<Gallery />} />
           <Route path="contact-us" element={<Contact />} />
+
+          {/* About the College: purpose-built pages that share a section layout. */}
+          <Route path="about-us" element={<AboutUs />} />
+          <Route path="mission-vision" element={<MissionVision />} />
+          <Route path="principal" element={<Principal />} />
+          <Route path="management" element={<Management />} />
+          <Route path="officers" element={<Officers />} />
+          {/* Staff has no landing page of its own; send old links to the first directory. */}
+          <Route path="staff" element={<Navigate to="/teaching-staff" replace />} />
+          <Route path="teaching-staff" element={<TeachingStaff />} />
+          <Route path="non-teaching-staff" element={<NonTeachingStaff />} />
+          <Route path="accreditation" element={<Accreditation />} />
+
+          {/* Academics */}
+          <Route path="library" element={<LibraryRedirect />} />
+          <Route path="admission-to-foso-college-of-education" element={<Admission />} />
+          <Route path="departments" element={<Departments />} />
+          {Object.keys(DEPARTMENT_INFO).map((path) => (
+            <Route key={path} path={path.slice(1)} element={<Department />} />
+          ))}
+          <Route path="arts-social-sciences-department" element={<Navigate to="/social-sciences-department" replace />} />
+          <Route path="academic-calendar" element={<AcademicCalendar />} />
+          <Route path="academic-programmes" element={<Programmes />} />
+          <Route path="primary-education" element={<Programme />} />
+          <Route path="jhs-education" element={<Programme />} />
+
+          {/* Students and resources */}
+          <Route path="halls" element={<Halls />} />
+          <Route path="campus-life" element={<Navigate to="/halls" replace />} />
+          <Route path="src" element={<StudentCouncil />} />
+          <Route path="fees-and-tuition" element={<Fees />} />
+          <Route path="fees-schedule" element={<Navigate to="/fees-and-tuition" replace />} />
+          <Route path="clubs-and-societies" element={<Clubs />} />
+          <Route path="counselling" element={<Counselling />} />
+          <Route path="report-a-concern" element={<ReportConcern />} />
+          <Route path="downloads" element={<Downloads />} />
 
           {/* Every other archived WordPress page renders from its stored blocks. */}
           <Route path=":slug" element={<ContentPage />} />

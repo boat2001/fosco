@@ -1,60 +1,108 @@
-import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { api } from '../api.js';
-import { useAsync, useDocumentMeta } from '../hooks.js';
-import { PageBanner, NewsCard, Loading, ErrorState } from '../components/common.jsx';
+import { useAsync } from '../hooks.js';
+import { PageLayout } from '../components/PageLayout.jsx';
+import { Loading, ErrorState, formatDate } from '../components/common.jsx';
+import { Icon } from '../components/Icons.jsx';
+import { Img } from '../components/Img.jsx';
 
-export default function News() {
-  useDocumentMeta('News', 'Latest news and announcements from Foso College of Education.');
-  const { data, loading, error } = useAsync(() => api.news({ limit: 100 }), []);
-  const [filter, setFilter] = useState('All');
+const FALLBACK_IMAGE = '/media/2022/07/99A5086-scaled.jpg';
+const year = (post) => new Date(post.date).getFullYear();
 
-  const posts = data?.items || [];
-
-  const categories = useMemo(
-    () => ['All', ...new Set(posts.flatMap((p) => p.categories || []))],
-    [posts]
+function Meta({ post }) {
+  return (
+    <span className="story__meta">
+      <time dateTime={post.date}>{formatDate(post.date)}</time>
+      {post.categories?.includes('Events') && <span className="story__tag">Event</span>}
+    </span>
   );
+}
 
-  const visible = filter === 'All' ? posts : posts.filter((p) => p.categories?.includes(filter));
+/**
+ * The newsroom as a front page: a masthead, the lead story, two stories
+ * beside it, and everything older filed by year.
+ */
+export default function News() {
+  const { data, loading, error } = useAsync(() => api.news({ limit: 100 }), []);
+  const posts = data?.items || [];
+  const [lead, ...rest] = posts;
+  const side = rest.slice(0, 2);
+  const archive = rest.slice(2);
+  const years = [...new Set(archive.map(year))];
+  const today = new Date();
 
   return (
-    <>
-      <PageBanner
-        title="News & Articles"
-        crumbs={[{ label: 'News' }]}
-      />
-      <section className="section">
-        <div className="container">
-          {loading && <Loading rows={6} />}
-          {error && <ErrorState error={error} />}
+    <PageLayout title="News" lead="Stories, ceremonies and milestones from Foso College of Education.">
+      {loading && <Loading rows={3} />}
+      {error && <ErrorState error={error} />}
 
-          {!loading && !error && (
-            <>
-              {categories.length > 2 && (
-                <div className="filter-bar">
-                  {categories.map((c) => (
-                    <button key={c} aria-pressed={filter === c} onClick={() => setFilter(c)}>
-                      {c}
-                    </button>
-                  ))}
-                </div>
-              )}
+      {!loading && !error && posts.length === 0 && (
+        <div className="empty-state"><p>No stories have been published yet.</p></div>
+      )}
 
-              {visible.length === 0 ? (
-                <div className="empty-state">
-                  <p>No articles have been published in this category yet.</p>
+      {lead && (
+        <>
+          <header className="masthead">
+            <span>{today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <strong>The FOSCO Bulletin</strong>
+            <span>{posts.length} stories · Since {year(posts.at(-1))}</span>
+          </header>
+
+          <div className="front">
+            <article className="story story--lead">
+              <Link to={`/news/${lead.slug}`} className="story__media">
+                <Img src={lead.image || FALLBACK_IMAGE} alt="" />
+                <span className="story__badge">Latest</span>
+              </Link>
+              <div className="story__body">
+                <Meta post={lead} />
+                <h2><Link to={`/news/${lead.slug}`}>{lead.title}</Link></h2>
+                {lead.excerpt && <p>{lead.excerpt}…</p>}
+                <Link to={`/news/${lead.slug}`} className="story__more">Read the full story <Icon name="arrowRight" size={16} /></Link>
+              </div>
+            </article>
+
+            {side.length > 0 && (
+              <div className="front__side">
+                {side.map((post) => (
+                  <article key={post.slug} className="story story--side">
+                    <Link to={`/news/${post.slug}`} className="story__media"><Img src={post.image || FALLBACK_IMAGE} alt="" loading="lazy" /></Link>
+                    <div className="story__body">
+                      <Meta post={post} />
+                      <h3><Link to={`/news/${post.slug}`}>{post.title}</Link></h3>
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </div>
+
+          {archive.length > 0 && (
+            <section className="archive" aria-labelledby="archive-title">
+              <h2 id="archive-title" className="archive__title">From the archive</h2>
+              {years.map((y) => (
+                <div key={y} className="archive__year">
+                  <span className="archive__label">{y}</span>
+                  <ul>
+                    {archive.filter((p) => year(p) === y).map((post) => (
+                      <li key={post.slug}>
+                        <Link to={`/news/${post.slug}`} className="archive__item">
+                          <Img src={post.image || FALLBACK_IMAGE} alt="" loading="lazy" />
+                          <span>
+                            <Meta post={post} />
+                            <strong>{post.title}</strong>
+                          </span>
+                          <Icon name="arrowRight" size={16} />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
                 </div>
-              ) : (
-                <div className="grid grid--3">
-                  {visible.map((p) => (
-                    <NewsCard post={p} key={p.slug} />
-                  ))}
-                </div>
-              )}
-            </>
+              ))}
+            </section>
           )}
-        </div>
-      </section>
-    </>
+        </>
+      )}
+    </PageLayout>
   );
 }
