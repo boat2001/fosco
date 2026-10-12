@@ -2,11 +2,13 @@
 // Usage: node scripts/check-media.mjs
 import { existsSync } from 'node:fs';
 import path from 'node:path';
-import Database from 'better-sqlite3';
+import dotenv from 'dotenv';
 
 const ROOT = process.cwd();
 const MEDIA = path.join(ROOT, 'client', 'public', 'media');
-const db = new Database(path.join(ROOT, 'server', 'data', 'fosco.db'), { readonly: true });
+// DATABASE_URL lives in server/.env; it has to be loaded before db.js is imported.
+dotenv.config({ path: path.join(ROOT, 'server', '.env') });
+const { all, pool } = await import('../server/src/db.js');
 
 const refs = new Map(); // url -> [where]
 const note = (url, where) => {
@@ -15,7 +17,7 @@ const note = (url, where) => {
   refs.get(url).push(where);
 };
 
-for (const p of db.prepare('SELECT slug, hero_image, blocks FROM pages').all()) {
+for (const p of await all('SELECT slug, hero_image, blocks FROM pages')) {
   note(p.hero_image, `page:${p.slug}:hero`);
   for (const b of JSON.parse(p.blocks || '[]')) {
     note(b.src, `page:${p.slug}`);
@@ -23,12 +25,13 @@ for (const p of db.prepare('SELECT slug, hero_image, blocks FROM pages').all()) 
   }
 }
 
-for (const n of db.prepare('SELECT slug, image, gallery FROM news').all()) {
+for (const n of await all('SELECT slug, image, gallery FROM news')) {
   note(n.image, `news:${n.slug}`);
   for (const g of JSON.parse(n.gallery || '[]')) note(g, `news:${n.slug}`);
 }
 
-for (const g of db.prepare('SELECT src FROM gallery').all()) note(g.src, 'gallery');
+for (const g of await all('SELECT src FROM gallery')) note(g.src, 'gallery');
+await pool.end();
 
 let missing = 0;
 for (const [url, where] of refs) {

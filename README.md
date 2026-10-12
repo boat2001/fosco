@@ -11,8 +11,9 @@ All content, photography and page copy is the College's own, recovered from the 
 |---|---|
 | Front-end | React 18 + Vite, plain CSS (no UI framework) |
 | Routing | react-router-dom |
-| Back-end | Express 4 |
-| Database | SQLite via better-sqlite3 (WAL) |
+| Back-end | Express 4, run as a Vercel function at `/api` |
+| Database | Neon Postgres via `pg` |
+| Uploads | Vercel Blob (local folder in development) |
 | Auth | JWT in an httpOnly cookie, bcrypt password hashes |
 | Assets | 175 original images served locally, immutable-cached |
 | Type | Public Sans, Red Hat Display, Rajdhani — the original theme's families, self-hosted |
@@ -24,7 +25,8 @@ console is a separate 4 KB chunk and is not in the public bundle.
 
 ```bash
 npm install
-npm run seed     # loads content into server/data/fosco.db, creates the admin user
+cp server/.env.example server/.env   # set DATABASE_URL to a Neon (or local) Postgres
+npm run seed     # creates the tables, loads content, creates the admin user
 npm run dev      # Express on :4000, Vite on :5173 — open http://localhost:5173
 ```
 
@@ -35,12 +37,21 @@ npm run build    # builds client/dist
 npm start        # Express serves the API and the built SPA on :4000
 ```
 
-### Before deploying
+### Deploying (Vercel + Neon)
 
-1. `cp server/.env.example server/.env` and set a real `JWT_SECRET` — the server
-   refuses to issue sessions without one when `NODE_ENV=production`.
-2. Change the admin password. The seed creates `admin` / `fosco-admin` on first run;
-   set `ADMIN_USER` / `ADMIN_PASSWORD` before seeding, or change it afterwards.
+Everything runs on one Vercel project: the built SPA from the CDN, and the Express
+API as a serverless function (`api/index.js`), which `vercel.json` routes `/api/*` to.
+
+1. In Vercel, set `DATABASE_URL` (Neon, pooled), `JWT_SECRET` and `NODE_ENV=production`,
+   and connect a Blob store (it adds `BLOB_READ_WRITE_TOKEN`) for admin image uploads.
+   Uploads are capped at 4 MB, under Vercel's request-body limit.
+2. Seed the live database once, from your machine, with the live `DATABASE_URL` and an
+   `ADMIN_PASSWORD` of your choosing:
+   `NODE_ENV=production ADMIN_PASSWORD=… DATABASE_URL=… npm run seed`.
+   In production the seed refuses to run without `ADMIN_PASSWORD`, and skips the demo
+   notices and the office accounts with default passwords. It is safe to re-run.
+3. For the portal sign-in, set `VITE_COLPORT_API_URL`, `VITE_HOWFAR_URL` and
+   `VITE_ADBOARD_URL` to the Colport deployments, and redeploy so the build picks them up.
 
 ## Layout
 
@@ -142,9 +153,9 @@ npm run scrape:news     # 8 news posts, bodies and galleries
 npm run fonts           # self-hosts Public Sans / Red Hat Display / Rajdhani
 npm run extract         # parses Elementor HTML into blocks + the curated gallery
 npm run recover:pages   # extracts all page widgets and updates committed page/news/gallery snapshots
-npm run sync:pages      # updates only pages in SQLite; preserves other records
+npm run sync:pages      # updates only pages in the database; preserves other records
 npm run check:pages     # verifies page bodies, navigation, policies and local media
-npm run seed            # loads it all into SQLite
+npm run seed            # loads it all into Postgres
 npm run check:media     # asserts every /media reference resolves on disk (currently 0 missing)
 npm run lqip            # samples one average colour per photo → client/src/data/lqip.json
 ```

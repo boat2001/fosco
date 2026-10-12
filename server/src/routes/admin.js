@@ -1,13 +1,13 @@
 import { Router } from 'express';
 import multer from 'multer';
 import path from 'node:path';
-import { mkdirSync } from 'node:fs';
+import { mkdir, writeFile } from 'node:fs/promises';
 import rateLimit from 'express-rate-limit';
-import { db, hydrate, hydrateAll } from '../db.js';
+import { put } from '@vercel/blob';
+import { all, one, query, hydrate, hydrateAll, NOW } from '../db.js';
 import { login, requireAuth, cookieOptions, COOKIE_NAME } from '../auth.js';
 import { UPLOAD_DIR } from '../paths.js';
-
-mkdirSync(UPLOAD_DIR, { recursive: true });
+import { handle } from './handle.js';
 
 export const router = Router();
 
@@ -19,13 +19,13 @@ const slugify = (s) =>
 // Brute-force protection on the only unauthenticated write endpoint.
 const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 10, standardHeaders: true, legacyHeaders: false });
 
-router.post('/login', loginLimiter, (req, res) => {
+router.post('/login', loginLimiter, handle(async (req, res) => {
   const { username, password } = req.body || {};
-  const result = login(String(username || ''), String(password || ''));
+  const result = await login(String(username || ''), String(password || ''));
   if (!result) return res.status(401).json({ error: 'Incorrect username or password.' });
   res.cookie(COOKIE_NAME, result.token, cookieOptions);
   res.json({ user: result.user });
-});
+}));
 
 router.post('/logout', (req, res) => {
   res.clearCookie(COOKIE_NAME);
@@ -39,106 +39,105 @@ router.get('/me', requireAuth, (req, res) => {
 // Everything below requires a valid session.
 router.use(requireAuth);
 
+const toParagraphs = (body) =>
+  JSON.stringify(Array.isArray(body) ? body : String(body).split(/\n{2,}/).filter(Boolean));
+
 // ---- News management -------------------------------------------------------
 
-router.get('/news', (req, res) => {
-  res.json(hydrateAll('news', db.prepare('SELECT * FROM news ORDER BY date DESC, id DESC').all()));
-});
+router.get('/news', handle(async (req, res) => {
+  res.json(hydrateAll('news', await all('SELECT * FROM news ORDER BY date DESC, id DESC')));
+}));
 
-router.post('/news', (req, res) => {
+router.post('/news', handle(async (req, res) => {
   const { title, date = '', excerpt = '', image = '', categories = [], body = [], published = true } = req.body || {};
   if (!title?.trim()) return res.status(400).json({ error: 'Title is required.' });
 
   let slug = slugify(req.body.slug || title);
   // Guarantee uniqueness rather than failing on the UNIQUE constraint.
-  if (db.prepare('SELECT 1 FROM news WHERE slug = ?').get(slug)) slug = `${slug}-${Date.now().toString(36)}`;
+  if (await one('SELECT 1 FROM news WHERE slug = ?', [slug])) slug = `${slug}-${Date.now().toString(36)}`;
 
-  const info = db.prepare(`
+  const row = await one(`
     INSERT INTO news (slug, title, date, categories, image, excerpt, body, gallery, published)
     VALUES (?, ?, ?, ?, ?, ?, ?, '[]', ?)
-  `).run(
-    slug, title.trim(), date, JSON.stringify(categories), image, excerpt,
-    JSON.stringify(Array.isArray(body) ? body : String(body).split(/\n{2,}/).filter(Boolean)),
-    published ? 1 : 0
-  );
+    RETURNING *
+  `, [slug, title.trim(), date, JSON.stringify(categories), image, excerpt, toParagraphs(body), published ? 1 : 0]);
 
-  res.status(201).json(hydrate('news', db.prepare('SELECT * FROM news WHERE id = ?').get(info.lastInsertRowid)));
-});
+  res.status(201).json(hydrate('news', row));
+}));
 
-router.put('/news/:id', (req, res) => {
-  const existing = db.prepare('SELECT * FROM news WHERE id = ?').get(req.params.id);
+router.put('/news/:id', handle(async (req, res) => {
+  const existing = await one('SELECT * FROM news WHERE id = ?', [req.params.id]);
   if (!existing) return res.status(404).json({ error: 'Article not found' });
 
   const b = req.body || {};
-  const body = b.body === undefined
-    ? existing.body
-    : JSON.stringify(Array.isArray(b.body) ? b.body : String(b.body).split(/\n{2,}/).filter(Boolean));
-
-  db.prepare(`
-    UPDATE news SET title=?, date=?, categories=?, image=?, excerpt=?, body=?, published=?, updated_at=datetime('now')
+  const row = await one(`
+    UPDATE news SET title=?, date=?, categories=?, image=?, excerpt=?, body=?, published=?, updated_at=${NOW}
     WHERE id=?
-  `).run(
+    RETURNING *
+  `, [
     b.title ?? existing.title,
     b.date ?? existing.date,
     b.categories === undefined ? existing.categories : JSON.stringify(b.categories),
     b.image ?? existing.image,
     b.excerpt ?? existing.excerpt,
-    body,
+    b.body === undefined ? existing.body : toParagraphs(b.body),
     b.published === undefined ? existing.published : (b.published ? 1 : 0),
-    req.params.id
-  );
+    req.params.id,
+  ]);
 
-  res.json(hydrate('news', db.prepare('SELECT * FROM news WHERE id = ?').get(req.params.id)));
-});
+  res.json(hydrate('news', row));
+}));
 
-router.delete('/news/:id', (req, res) => {
-  const info = db.prepare('DELETE FROM news WHERE id = ?').run(req.params.id);
-  if (!info.changes) return res.status(404).json({ error: 'Article not found' });
+router.delete('/news/:id', handle(async (req, res) => {
+  const { rowCount } = await query('DELETE FROM news WHERE id = ?', [req.params.id]);
+  if (!rowCount) return res.status(404).json({ error: 'Article not found' });
   res.json({ ok: true });
-});
+}));
 
 // ---- Events management -----------------------------------------------------
 
-router.get('/events', (req, res) => {
-  res.json(db.prepare('SELECT * FROM events ORDER BY starts_at DESC, id DESC').all());
-});
+router.get('/events', handle(async (req, res) => {
+  res.json(await all('SELECT * FROM events ORDER BY starts_at DESC, id DESC'));
+}));
 
-router.post('/events', (req, res) => {
+router.post('/events', handle(async (req, res) => {
   const { title, starts_at = '', ends_at = '', location = '', description = '', image = '', published = true } = req.body || {};
   if (!title?.trim()) return res.status(400).json({ error: 'Title is required.' });
 
   let slug = slugify(req.body.slug || title);
-  if (db.prepare('SELECT 1 FROM events WHERE slug = ?').get(slug)) slug = `${slug}-${Date.now().toString(36)}`;
+  if (await one('SELECT 1 FROM events WHERE slug = ?', [slug])) slug = `${slug}-${Date.now().toString(36)}`;
 
-  const info = db.prepare(`
+  const row = await one(`
     INSERT INTO events (slug, title, starts_at, ends_at, location, description, image, published)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(slug, title.trim(), starts_at, ends_at, location, description, image, published ? 1 : 0);
+    RETURNING *
+  `, [slug, title.trim(), starts_at, ends_at, location, description, image, published ? 1 : 0]);
 
-  res.status(201).json(db.prepare('SELECT * FROM events WHERE id = ?').get(info.lastInsertRowid));
-});
+  res.status(201).json(row);
+}));
 
-router.put('/events/:id', (req, res) => {
-  const e = db.prepare('SELECT * FROM events WHERE id = ?').get(req.params.id);
+router.put('/events/:id', handle(async (req, res) => {
+  const e = await one('SELECT * FROM events WHERE id = ?', [req.params.id]);
   if (!e) return res.status(404).json({ error: 'Event not found' });
   const b = req.body || {};
-  db.prepare(`
-    UPDATE events SET title=?, starts_at=?, ends_at=?, location=?, description=?, image=?, published=?, updated_at=datetime('now')
+  const row = await one(`
+    UPDATE events SET title=?, starts_at=?, ends_at=?, location=?, description=?, image=?, published=?, updated_at=${NOW}
     WHERE id=?
-  `).run(
+    RETURNING *
+  `, [
     b.title ?? e.title, b.starts_at ?? e.starts_at, b.ends_at ?? e.ends_at,
     b.location ?? e.location, b.description ?? e.description, b.image ?? e.image,
     b.published === undefined ? e.published : (b.published ? 1 : 0),
-    req.params.id
-  );
-  res.json(db.prepare('SELECT * FROM events WHERE id = ?').get(req.params.id));
-});
+    req.params.id,
+  ]);
+  res.json(row);
+}));
 
-router.delete('/events/:id', (req, res) => {
-  const info = db.prepare('DELETE FROM events WHERE id = ?').run(req.params.id);
-  if (!info.changes) return res.status(404).json({ error: 'Event not found' });
+router.delete('/events/:id', handle(async (req, res) => {
+  const { rowCount } = await query('DELETE FROM events WHERE id = ?', [req.params.id]);
+  if (!rowCount) return res.status(404).json({ error: 'Event not found' });
   res.json({ ok: true });
-});
+}));
 
 // ---- Notices management ----------------------------------------------------
 
@@ -157,9 +156,9 @@ export const NOTICE_AUDIENCES = [
 const oneOf = (list, value, fallback) => (list.includes(String(value)) ? String(value) : fallback);
 
 /*
- * SQLite compares these as plain strings, so they have to be stored in the same
- * shape `datetime('now')` produces. A datetime-local input gives
- * "2026-09-14T17:00"; this normalises it to "2026-09-14 17:00:00".
+ * Times are stored as text and compared as plain strings, so they have to be in
+ * the same shape as the database's NOW ("2026-09-14 17:00:00"). A datetime-local
+ * input gives "2026-09-14T17:00"; this normalises it.
  */
 const toSqlTime = (value) => {
   const s = String(value || '').trim();
@@ -171,22 +170,21 @@ const toSqlTime = (value) => {
 
 const canEdit = (user, notice) => user.role === 'admin' || notice.author === user.username;
 
-router.get('/notices', (req, res) => {
-  const rows = db
-    .prepare('SELECT * FROM notices ORDER BY pinned DESC, created_at DESC, id DESC')
-    .all()
-    .map((r) => ({ ...r, pinned: !!r.pinned, urgent: !!r.urgent, published: !!r.published }));
-  res.json(rows);
-});
+const asNotice = (r) => r && { ...r, pinned: !!r.pinned, urgent: !!r.urgent, published: !!r.published };
 
-router.post('/notices', (req, res) => {
+router.get('/notices', handle(async (req, res) => {
+  res.json((await all('SELECT * FROM notices ORDER BY pinned DESC, created_at DESC, id DESC')).map(asNotice));
+}));
+
+router.post('/notices', handle(async (req, res) => {
   const b = req.body || {};
   if (!b.title?.trim()) return res.status(400).json({ error: 'A notice needs a title.' });
 
-  const info = db.prepare(`
+  const row = await one(`
     INSERT INTO notices (title, body, category, source, audience, pinned, urgent, due_at, expires_at, author, published)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(
+    RETURNING *
+  `, [
     b.title.trim().slice(0, 200),
     String(b.body || '').trim(),
     oneOf(NOTICE_CATEGORIES, b.category, 'General'),
@@ -198,23 +196,24 @@ router.post('/notices', (req, res) => {
     toSqlTime(b.due_at),
     toSqlTime(b.expires_at),
     req.user.username,
-    b.published === false ? 0 : 1
-  );
+    b.published === false ? 0 : 1,
+  ]);
 
-  res.status(201).json(db.prepare('SELECT * FROM notices WHERE id = ?').get(info.lastInsertRowid));
-});
+  res.status(201).json(row);
+}));
 
-router.put('/notices/:id', (req, res) => {
-  const n = db.prepare('SELECT * FROM notices WHERE id = ?').get(req.params.id);
+router.put('/notices/:id', handle(async (req, res) => {
+  const n = await one('SELECT * FROM notices WHERE id = ?', [req.params.id]);
   if (!n) return res.status(404).json({ error: 'Notice not found' });
   if (!canEdit(req.user, n)) return res.status(403).json({ error: 'This notice was posted by someone else.' });
 
   const b = req.body || {};
-  db.prepare(`
+  const row = await one(`
     UPDATE notices SET title=?, body=?, category=?, source=?, audience=?, pinned=?, urgent=?,
-      due_at=?, expires_at=?, published=?, updated_at=datetime('now')
+      due_at=?, expires_at=?, published=?, updated_at=${NOW}
     WHERE id=?
-  `).run(
+    RETURNING *
+  `, [
     b.title?.trim() || n.title,
     b.body === undefined ? n.body : String(b.body).trim(),
     b.category === undefined ? n.category : oneOf(NOTICE_CATEGORIES, b.category, n.category),
@@ -225,54 +224,67 @@ router.put('/notices/:id', (req, res) => {
     b.due_at === undefined ? n.due_at : toSqlTime(b.due_at),
     b.expires_at === undefined ? n.expires_at : toSqlTime(b.expires_at),
     b.published === undefined ? n.published : (b.published ? 1 : 0),
-    req.params.id
-  );
+    req.params.id,
+  ]);
 
-  res.json(db.prepare('SELECT * FROM notices WHERE id = ?').get(req.params.id));
-});
+  res.json(row);
+}));
 
-router.delete('/notices/:id', (req, res) => {
-  const n = db.prepare('SELECT * FROM notices WHERE id = ?').get(req.params.id);
+router.delete('/notices/:id', handle(async (req, res) => {
+  const n = await one('SELECT * FROM notices WHERE id = ?', [req.params.id]);
   if (!n) return res.status(404).json({ error: 'Notice not found' });
   if (!canEdit(req.user, n)) return res.status(403).json({ error: 'This notice was posted by someone else.' });
-  db.prepare('DELETE FROM notices WHERE id = ?').run(req.params.id);
+  await query('DELETE FROM notices WHERE id = ?', [req.params.id]);
   res.json({ ok: true });
-});
+}));
 
 // ---- Contact messages ------------------------------------------------------
 
-router.get('/messages', (req, res) => {
-  res.json(db.prepare('SELECT * FROM messages ORDER BY created_at DESC').all());
-});
+router.get('/messages', handle(async (req, res) => {
+  res.json(await all('SELECT * FROM messages ORDER BY created_at DESC'));
+}));
 
-router.put('/messages/:id', (req, res) => {
-  db.prepare('UPDATE messages SET handled = ? WHERE id = ?').run(req.body?.handled ? 1 : 0, req.params.id);
+router.put('/messages/:id', handle(async (req, res) => {
+  await query('UPDATE messages SET handled = ? WHERE id = ?', [req.body?.handled ? 1 : 0, req.params.id]);
   res.json({ ok: true });
-});
+}));
 
 // ---- Image upload ----------------------------------------------------------
 
 const ALLOWED = new Set(['image/jpeg', 'image/png', 'image/webp', 'image/gif']);
 
+// Vercel caps a function's request body at 4.5 MB, so uploads stop just under it.
+const MAX_UPLOAD = 4 * 1024 * 1024;
+
 const upload = multer({
-  storage: multer.diskStorage({
-    destination: (req, file, cb) => {
-      const now = new Date();
-      const dir = path.join(UPLOAD_DIR, String(now.getFullYear()), String(now.getMonth() + 1).padStart(2, '0'));
-      mkdirSync(dir, { recursive: true });
-      cb(null, dir);
-    },
-    filename: (req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase().slice(0, 5);
-      cb(null, `${slugify(path.basename(file.originalname, path.extname(file.originalname)))}-${Date.now().toString(36)}${ext}`);
-    },
-  }),
-  limits: { fileSize: 8 * 1024 * 1024, files: 1 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: MAX_UPLOAD, files: 1 },
   fileFilter: (req, file, cb) => cb(null, ALLOWED.has(file.mimetype)),
 });
 
-router.post('/upload', upload.single('image'), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: 'Please attach a JPEG, PNG, WebP or GIF under 8 MB.' });
-  const rel = path.relative(UPLOAD_DIR, req.file.path).replace(/\\/g, '/');
-  res.status(201).json({ url: `/uploads/${rel}` });
-});
+/*
+ * Live, images go to Vercel Blob (a function's own disk is read-only and
+ * short-lived). Without a Blob token — local development — they land in
+ * client/public/uploads, which Vite serves.
+ */
+router.post('/upload', upload.single('image'), handle(async (req, res) => {
+  if (!req.file) return res.status(400).json({ error: 'Please attach a JPEG, PNG, WebP or GIF under 4 MB.' });
+
+  const now = new Date();
+  const folder = `${now.getFullYear()}/${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const ext = path.extname(req.file.originalname).toLowerCase().slice(0, 5);
+  const stem = slugify(path.basename(req.file.originalname, path.extname(req.file.originalname))) || 'image';
+  const name = `${stem}-${Date.now().toString(36)}${ext}`;
+
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await put(`uploads/${folder}/${name}`, req.file.buffer, {
+      access: 'public',
+      contentType: req.file.mimetype,
+    });
+    return res.status(201).json({ url: blob.url });
+  }
+
+  await mkdir(path.join(UPLOAD_DIR, folder), { recursive: true });
+  await writeFile(path.join(UPLOAD_DIR, folder, name), req.file.buffer);
+  res.status(201).json({ url: `/uploads/${folder}/${name}` });
+}));

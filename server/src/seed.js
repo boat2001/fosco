@@ -1,11 +1,11 @@
-// Loads the extracted archive content into SQLite and creates the initial admin user.
-// Usage: npm run seed   (from repo root: npm run seed)
+// Creates the tables, loads the archive content into Postgres and creates the initial admin user.
+// Usage: npm run seed   (from repo root: npm run seed). Safe to re-run.
 import { readFile, readdir } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
-import { db } from './db.js';
+import { query, one, transaction, createSchema, pool, NOW } from './db.js';
 import { syncPages } from './page-content.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -59,34 +59,31 @@ async function seedPages() {
 async function seedNews(mediaIndex) {
   const snapshot = await readJson(path.join(ROOT, 'client/src/data/public-content.json'), { news: [] });
   const posts = await readJson(path.join(CONTENT, 'news.json'), snapshot.news);
-  const stmt = db.prepare(`
-    INSERT INTO news (slug, title, date, categories, image, excerpt, body, gallery, published, updated_at)
-    VALUES (@slug, @title, @date, @categories, @image, @excerpt, @body, @gallery, 1, datetime('now'))
-    ON CONFLICT(slug) DO UPDATE SET
-      title=excluded.title, date=excluded.date, categories=excluded.categories,
-      image=excluded.image, excerpt=excluded.excerpt, body=excluded.body,
-      gallery=excluded.gallery, updated_at=datetime('now')
-  `);
-
-  const run = db.transaction((rows) => {
-    for (const p of rows) {
+  await transaction(async (client) => {
+    for (const p of posts) {
       const gallery = (p.gallery || [])
         .map((g) => resolveMedia(g, mediaIndex))
         .filter((g) => g && !isDecorative(g));
 
-      stmt.run({
-        slug: p.slug,
-        title: p.title,
-        date: p.date || '',
-        categories: JSON.stringify(p.categories || []),
-        image: resolveMedia(p.image || '', mediaIndex) || gallery[0] || '',
-        excerpt: p.excerpt || '',
-        body: JSON.stringify(p.body || []),
-        gallery: JSON.stringify([...new Set(gallery)]),
-      });
+      await query(`
+        INSERT INTO news (slug, title, date, categories, image, excerpt, body, gallery, published, updated_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ${NOW})
+        ON CONFLICT(slug) DO UPDATE SET
+          title=excluded.title, date=excluded.date, categories=excluded.categories,
+          image=excluded.image, excerpt=excluded.excerpt, body=excluded.body,
+          gallery=excluded.gallery, updated_at=${NOW}
+      `, [
+        p.slug,
+        p.title,
+        p.date || '',
+        JSON.stringify(p.categories || []),
+        resolveMedia(p.image || '', mediaIndex) || gallery[0] || '',
+        p.excerpt || '',
+        JSON.stringify(p.body || []),
+        JSON.stringify([...new Set(gallery)]),
+      ], client);
     }
   });
-  run(posts);
   return posts.length;
 }
 
@@ -102,14 +99,16 @@ async function seedGallery() {
   );
 
   // Replace wholesale so images dropped from the curation do not linger.
-  const stmt = db.prepare('INSERT INTO gallery (src, alt, album, sort) VALUES (?, ?, ?, ?)');
-  const run = db.transaction((rows) => {
-    db.prepare('DELETE FROM gallery').run();
-    rows.forEach((g, i) => {
-      stmt.run(g.src, g.alt || 'Foso College of Education', g.album || 'Campus', g.sort ?? i);
-    });
+  await transaction(async (client) => {
+    await query('DELETE FROM gallery', [], client);
+    for (const [i, g] of curated.entries()) {
+      await query(
+        'INSERT INTO gallery (src, alt, album, sort) VALUES (?, ?, ?, ?)',
+        [g.src, g.alt || 'Foso College of Education', g.album || 'Campus', g.sort ?? i],
+        client
+      );
+    }
   });
-  run(curated);
   return curated.length;
 }
 
@@ -119,11 +118,11 @@ const PRODUCTION = process.env.NODE_ENV === 'production';
 async function seedAdmin() {
   const username = process.env.ADMIN_USER || 'admin';
   const password = process.env.ADMIN_PASSWORD || (PRODUCTION ? '' : 'fosco-admin');
+  if (await one('SELECT id FROM users WHERE username = ?', [username])) return { username, created: false };
   if (!password) throw new Error('Set ADMIN_PASSWORD before seeding a production database.');
-  const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
-  if (existing) return { username, created: false };
-  db.prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)')
-    .run(username, bcrypt.hashSync(password, 10), 'admin');
+  await query('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)', [
+    username, bcrypt.hashSync(password, 10), 'admin',
+  ]);
   return { username, password, created: true };
 }
 
@@ -140,12 +139,13 @@ const POSTERS = [
   { username: 'sports', role: 'editor', source: 'Sports Directorate' },
 ];
 
-function seedPosters() {
-  const insert = db.prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)');
+async function seedPosters() {
   let created = 0;
   for (const p of POSTERS) {
-    if (db.prepare('SELECT 1 FROM users WHERE username = ?').get(p.username)) continue;
-    insert.run(p.username, bcrypt.hashSync(`fosco-${p.username}`, 10), p.role);
+    if (await one('SELECT 1 FROM users WHERE username = ?', [p.username])) continue;
+    await query('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)', [
+      p.username, bcrypt.hashSync(`fosco-${p.username}`, 10), p.role,
+    ]);
     created++;
   }
   return created;
@@ -224,36 +224,34 @@ const SAMPLE_NOTICES = [
   },
 ];
 
-function seedNotices() {
+async function seedNotices() {
   // Only seeds an empty table, so a real noticeboard is never overwritten.
-  if (db.prepare('SELECT COUNT(*) c FROM notices').get().c > 0) return 0;
+  if ((await one('SELECT COUNT(*)::int c FROM notices')).c > 0) return 0;
 
-  const stmt = db.prepare(`
-    INSERT INTO notices (title, body, category, source, audience, pinned, urgent, due_at, expires_at, author, created_at)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-  `);
-
-  const run = db.transaction((rows) => {
-    rows.forEach((n, i) => {
-      stmt.run(
+  await transaction(async (client) => {
+    for (const [i, n] of SAMPLE_NOTICES.entries()) {
+      await query(`
+        INSERT INTO notices (title, body, category, source, audience, pinned, urgent, due_at, expires_at, author, created_at)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      `, [
         n.title, n.body, n.category, n.source, n.audience,
         n.pinned || 0, n.urgent || 0, n.due_at || '', n.expires_at || '', n.author,
         // Staggered back over a few days so relative times read naturally.
-        day(-i * 0.4)
-      );
-    });
+        day(-i * 0.4),
+      ], client);
+    }
   });
-  run(SAMPLE_NOTICES);
   return SAMPLE_NOTICES.length;
 }
 
+await createSchema();
 const mediaIndex = await buildMediaIndex();
 const pages = await seedPages();
 const news = await seedNews(mediaIndex);
 const gallery = await seedGallery();
 const admin = await seedAdmin();
-const posters = PRODUCTION ? 0 : seedPosters();
-const notices = PRODUCTION ? 0 : seedNotices();
+const posters = PRODUCTION ? 0 : await seedPosters();
+const notices = PRODUCTION ? 0 : await seedNotices();
 
 console.log(`seeded: ${pages} pages, ${news} news posts, ${gallery} gallery images, ${notices} notices`);
 console.log(
@@ -267,3 +265,5 @@ if (posters) {
     ` — each with the password fosco-<username>. Change these before deploying.`
   );
 }
+
+await pool.end();

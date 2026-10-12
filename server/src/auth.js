@@ -1,6 +1,6 @@
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcryptjs';
-import { db } from './db.js';
+import { one } from './db.js';
 
 const COOKIE = 'fosco_session';
 
@@ -17,8 +17,8 @@ function getSecret() {
   return 'dev-only-insecure-secret';
 }
 
-export function login(username, password) {
-  const user = db.prepare('SELECT * FROM users WHERE username = ?').get(username);
+export async function login(username, password) {
+  const user = await one('SELECT * FROM users WHERE username = ?', [username]);
   if (!user || !bcrypt.compareSync(password, user.password_hash)) return null;
   const token = jwt.sign({ id: user.id, username: user.username, role: user.role }, getSecret(), {
     expiresIn: '12h',
