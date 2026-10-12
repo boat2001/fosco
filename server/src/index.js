@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { router as contentRouter } from './routes/content.js';
 import { router as adminRouter } from './routes/admin.js';
+import { UPLOAD_DIR } from './paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
@@ -18,7 +19,8 @@ const CLIENT_PUBLIC = path.join(ROOT, 'client', 'public');
 const PORT = process.env.PORT || 4000;
 const app = express();
 
-app.set('trust proxy', 1);
+// Live, requests pass through Vercel's proxy and then Render's, so the client IP is two hops back.
+app.set('trust proxy', Number(process.env.TRUST_PROXY_HOPS || 1));
 app.disable('x-powered-by');
 
 app.use(
@@ -64,7 +66,7 @@ app.use(
   '/media',
   express.static(path.join(CLIENT_PUBLIC, 'media'), { maxAge: YEAR * 1000, immutable: true, fallthrough: true })
 );
-app.use('/uploads', express.static(path.join(CLIENT_PUBLIC, 'uploads'), { maxAge: 86400000 }));
+app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: 86400000 }));
 
 // In production the built SPA is served from here; in dev, Vite handles it.
 if (existsSync(CLIENT_DIST)) {

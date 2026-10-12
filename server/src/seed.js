@@ -113,9 +113,13 @@ async function seedGallery() {
   return curated.length;
 }
 
+// Live, nothing is created with a guessable password and no demo notices go up.
+const PRODUCTION = process.env.NODE_ENV === 'production';
+
 async function seedAdmin() {
   const username = process.env.ADMIN_USER || 'admin';
-  const password = process.env.ADMIN_PASSWORD || 'fosco-admin';
+  const password = process.env.ADMIN_PASSWORD || (PRODUCTION ? '' : 'fosco-admin');
+  if (!password) throw new Error('Set ADMIN_PASSWORD before seeding a production database.');
   const existing = db.prepare('SELECT id FROM users WHERE username = ?').get(username);
   if (existing) return { username, created: false };
   db.prepare('INSERT INTO users (username, password_hash, role) VALUES (?, ?, ?)')
@@ -248,13 +252,13 @@ const pages = await seedPages();
 const news = await seedNews(mediaIndex);
 const gallery = await seedGallery();
 const admin = await seedAdmin();
-const posters = seedPosters();
-const notices = seedNotices();
+const posters = PRODUCTION ? 0 : seedPosters();
+const notices = PRODUCTION ? 0 : seedNotices();
 
 console.log(`seeded: ${pages} pages, ${news} news posts, ${gallery} gallery images, ${notices} notices`);
 console.log(
   admin.created
-    ? `admin user created: ${admin.username} / ${admin.password}  (change this before deploying)`
+    ? `admin user created: ${admin.username}${PRODUCTION ? '' : ` / ${admin.password}  (change this before deploying)`}`
     : `admin user already present: ${admin.username}`
 );
 if (posters) {

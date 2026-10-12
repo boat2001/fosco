@@ -2,13 +2,11 @@ import { Router } from 'express';
 import multer from 'multer';
 import path from 'node:path';
 import { mkdirSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import rateLimit from 'express-rate-limit';
 import { db, hydrate, hydrateAll } from '../db.js';
 import { login, requireAuth, cookieOptions, COOKIE_NAME } from '../auth.js';
+import { UPLOAD_DIR } from '../paths.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const UPLOAD_DIR = path.join(__dirname, '..', '..', '..', 'client', 'public', 'uploads');
 mkdirSync(UPLOAD_DIR, { recursive: true });
 
 export const router = Router();
