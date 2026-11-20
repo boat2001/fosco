@@ -1,0 +1,286 @@
+@import url(./styles/base.css);
+
+.main{
+    width: 100%;
+    max-width: 100%;
+    margin: 0 auto;
+    padding: var(--space-lg);
+    position: relative;
+    isolation: isolate;
+    z-index: 0;
+    overflow-x: clip;
+    --page-glow-a-size: 320px;
+    --page-glow-a-y: -64px;
+    --page-glow-a-x: 8%;
+    --page-glow-a-gradient: radial-gradient(circle, color-mix(in srgb, var(--brand-500) 34%, transparent), color-mix(in srgb, var(--brand-500) 0%, transparent));
+    --page-glow-b-size: 300px;
+    --page-glow-b-y: -72px;
+    --page-glow-b-x: 3%;
+    --page-glow-b-gradient: radial-gradient(circle, rgba(46, 204, 151, 0.2), rgba(46, 204, 151, 0));
+    --page-glow-a-size-mobile: 240px;
+    --page-glow-a-y-mobile: -48px;
+    --page-glow-a-x-mobile: -10%;
+    --page-glow-b-size-mobile: 220px;
+    --page-glow-b-y-mobile: -52px;
+    --page-glow-b-x-mobile: -8%;
+    --page-band-a-y: 12%;
+    --page-band-b-y: 48%;
+    --page-band-c-y: 86%;
+    --page-band-a-color: color-mix(in srgb, var(--brand-500) 8%, transparent);
+    --page-band-b-color: rgba(14, 165, 233, 0.06);
+    --page-band-c-color: rgba(46, 204, 151, 0.07);
+}
+
+.main:not(.members-chat){
+    background-image:
+      radial-gradient(135% 32% at 50% var(--page-band-a-y), var(--page-band-a-color), transparent 72%),
+      radial-gradient(135% 34% at 50% var(--page-band-b-y), var(--page-band-b-color), transparent 72%),
+      radial-gradient(135% 32% at 50% var(--page-band-c-y), var(--page-band-c-color), transparent 72%);
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+}
+
+.main:not(.members-chat)::before,
+.main:not(.members-chat)::after{
+    content: "";
+    position: absolute;
+    pointer-events: none;
+    z-index: 0;
+    filter: blur(44px);
+    opacity: 0.58;
+}
+
+.main:not(.members-chat)::before{
+    width: var(--page-glow-a-size);
+    height: var(--page-glow-a-size);
+    top: var(--page-glow-a-y);
+    right: var(--page-glow-a-x);
+    background: var(--page-glow-a-gradient);
+}
+
+.main:not(.members-chat)::after{
+    width: var(--page-glow-b-size);
+    height: var(--page-glow-b-size);
+    bottom: var(--page-glow-b-y);
+    left: var(--page-glow-b-x);
+    background: var(--page-glow-b-gradient);
+}
+
+.main:not(.members-chat) > *{
+    position: relative;
+    z-index: 1;
+}
+
+.main.dashboard{
+    --page-glow-a-size: 360px;
+    --page-glow-a-y: -86px;
+    --page-glow-a-x: 14%;
+    --page-glow-a-gradient: radial-gradient(circle, color-mix(in srgb, var(--brand-500) 36%, transparent), color-mix(in srgb, var(--brand-500) 0%, transparent));
+    --page-glow-b-size: 300px;
+    --page-glow-b-y: -66px;
+    --page-glow-b-x: 2%;
+    --page-glow-b-gradient: radial-gradient(circle, rgba(32, 164, 105, 0.24), rgba(32, 164, 105, 0));
+    --page-glow-a-size-mobile: 248px;
+    --page-glow-a-x-mobile: -6%;
+    --page-glow-b-size-mobile: 230px;
+    --page-glow-b-x-mobile: -4%;
+    --page-band-a-y: 10%;
+    --page-band-b-y: 44%;
+    --page-band-c-y: 82%;
+    --page-band-a-color: color-mix(in srgb, var(--brand-500) 10%, transparent);
+    --page-band-b-color: rgba(14, 165, 233, 0.08);
+    --page-band-c-color: rgba(32, 164, 105, 0.08);
+}
+
+.main.fees{
+    --page-glow-a-size: 340px;
+    --page-glow-a-y: -78px;
+    --page-glow-a-x: 6%;
+    --page-glow-a-gradient: radial-gradient(circle, color-mix(in srgb, var(--brand-500) 30%, transparent), color-mix(in srgb, var(--brand-500) 0%, transparent));
+    --page-glow-b-size: 280px;
+    --page-glow-b-y: -74px;
+    --page-glow-b-x: 10%;
+    --page-glow-b-gradient: radial-gradient(circle, rgba(16, 185, 129, 0.2), rgba(16, 185, 129, 0));
+    --page-glow-a-size-mobile: 236px;
+    --page-glow-a-x-mobile: -14%;
+    --page-glow-b-size-mobile: 212px;
+    --page-glow-b-x-mobile: -2%;
+    --page-band-a-y: 14%;
+    --page-band-b-y: 52%;
+    --page-band-c-y: 88%;
+    --page-band-a-color: color-mix(in srgb, var(--brand-500) 10%, transparent);
+    --page-band-b-color: rgba(14, 165, 233, 0.07);
+    --page-band-c-color: rgba(16, 185, 129, 0.07);
+}
+
+.main.academics{
+    --page-glow-a-size: 330px;
+    --page-glow-a-y: -70px;
+    --page-glow-a-x: 18%;
+    --page-glow-a-gradient: radial-gradient(circle, rgba(6, 182, 212, 0.28), rgba(6, 182, 212, 0));
+    --page-glow-b-size: 300px;
+    --page-glow-b-y: -78px;
+    --page-glow-b-x: 0%;
+    --page-glow-b-gradient: radial-gradient(circle, color-mix(in srgb, var(--brand-500) 24%, transparent), color-mix(in srgb, var(--brand-500) 0%, transparent));
+    --page-glow-a-size-mobile: 242px;
+    --page-glow-a-x-mobile: -4%;
+    --page-glow-b-size-mobile: 224px;
+    --page-glow-b-x-mobile: -10%;
+    --page-band-a-y: 11%;
+    --page-band-b-y: 46%;
+    --page-band-c-y: 84%;
+    --page-band-a-color: rgba(6, 182, 212, 0.09);
+    --page-band-b-color: color-mix(in srgb, var(--brand-500) 8%, transparent);
+    --page-band-c-color: rgba(16, 185, 129, 0.06);
+}
+
+.main.announcements{
+    --page-glow-a-size: 350px;
+    --page-glow-a-y: -82px;
+    --page-glow-a-x: 9%;
+    --page-glow-a-gradient: radial-gradient(circle, rgba(249, 115, 22, 0.26), rgba(249, 115, 22, 0));
+    --page-glow-b-size: 290px;
+    --page-glow-b-y: -66px;
+    --page-glow-b-x: 5%;
+    --page-glow-b-gradient: radial-gradient(circle, rgba(14, 165, 233, 0.22), rgba(14, 165, 233, 0));
+    --page-glow-a-size-mobile: 244px;
+    --page-glow-a-x-mobile: -12%;
+    --page-glow-b-size-mobile: 216px;
+    --page-glow-b-x-mobile: -6%;
+    --page-band-a-y: 13%;
+    --page-band-b-y: 50%;
+    --page-band-c-y: 87%;
+    --page-band-a-color: rgba(249, 115, 22, 0.1);
+    --page-band-b-color: rgba(14, 165, 233, 0.07);
+    --page-band-c-color: color-mix(in srgb, var(--brand-500) 6%, transparent);
+}
+
+.main.notifications{
+    --page-glow-a-size: 320px;
+    --page-glow-a-y: -76px;
+    --page-glow-a-x: 12%;
+    --page-glow-a-gradient: radial-gradient(circle, color-mix(in srgb, var(--brand-500) 30%, transparent), color-mix(in srgb, var(--brand-500) 0%, transparent));
+    --page-glow-b-size: 300px;
+    --page-glow-b-y: -86px;
+    --page-glow-b-x: 4%;
+    --page-glow-b-gradient: radial-gradient(circle, rgba(251, 113, 133, 0.2), rgba(251, 113, 133, 0));
+    --page-glow-a-size-mobile: 234px;
+    --page-glow-a-x-mobile: -9%;
+    --page-glow-b-size-mobile: 220px;
+    --page-glow-b-x-mobile: -12%;
+    --page-band-a-y: 10%;
+    --page-band-b-y: 43%;
+    --page-band-c-y: 80%;
+    --page-band-a-color: color-mix(in srgb, var(--brand-500) 9%, transparent);
+    --page-band-b-color: rgba(251, 113, 133, 0.07);
+    --page-band-c-color: rgba(14, 165, 233, 0.07);
+}
+
+.main.settings-page{
+    --page-glow-a-size: 330px;
+    --page-glow-a-y: -72px;
+    --page-glow-a-x: 15%;
+    --page-glow-a-gradient: radial-gradient(circle, rgba(71, 85, 105, 0.2), rgba(71, 85, 105, 0));
+    --page-glow-b-size: 280px;
+    --page-glow-b-y: -70px;
+    --page-glow-b-x: 6%;
+    --page-glow-b-gradient: radial-gradient(circle, rgba(14, 165, 233, 0.2), rgba(14, 165, 233, 0));
+    --page-glow-a-size-mobile: 228px;
+    --page-glow-a-x-mobile: -5%;
+    --page-glow-b-size-mobile: 208px;
+    --page-glow-b-x-mobile: -4%;
+    --page-band-a-y: 11%;
+    --page-band-b-y: 48%;
+    --page-band-c-y: 86%;
+    --page-band-a-color: rgba(71, 85, 105, 0.08);
+    --page-band-b-color: rgba(14, 165, 233, 0.06);
+    --page-band-c-color: color-mix(in srgb, var(--brand-500) 5%, transparent);
+}
+
+.main.account-page{
+    --page-glow-a-size: 345px;
+    --page-glow-a-y: -80px;
+    --page-glow-a-x: 10%;
+    --page-glow-a-gradient: radial-gradient(circle, rgba(16, 185, 129, 0.26), rgba(16, 185, 129, 0));
+    --page-glow-b-size: 300px;
+    --page-glow-b-y: -76px;
+    --page-glow-b-x: 2%;
+    --page-glow-b-gradient: radial-gradient(circle, color-mix(in srgb, var(--brand-500) 24%, transparent), color-mix(in srgb, var(--brand-500) 0%, transparent));
+    --page-glow-a-size-mobile: 240px;
+    --page-glow-a-x-mobile: -8%;
+    --page-glow-b-size-mobile: 222px;
+    --page-glow-b-x-mobile: -3%;
+    --page-band-a-y: 9%;
+    --page-band-b-y: 42%;
+    --page-band-c-y: 79%;
+    --page-band-a-color: rgba(16, 185, 129, 0.09);
+    --page-band-b-color: color-mix(in srgb, var(--brand-500) 8%, transparent);
+    --page-band-c-color: rgba(14, 165, 233, 0.06);
+}
+
+@media (min-width: 1024px) {
+    .main{
+        max-width: 1400px;
+        padding: var(--space-md) 5rem;
+    }
+}
+@media (max-width: 640px) {
+    .main{
+        padding: var(--space-md);
+    }
+
+    .main:not(.members-chat)::before{
+        width: var(--page-glow-a-size-mobile);
+        height: var(--page-glow-a-size-mobile);
+        right: var(--page-glow-a-x-mobile);
+        top: var(--page-glow-a-y-mobile);
+    }
+
+    .main:not(.members-chat)::after{
+        width: var(--page-glow-b-size-mobile);
+        height: var(--page-glow-b-size-mobile);
+        left: var(--page-glow-b-x-mobile);
+        bottom: var(--page-glow-b-y-mobile);
+    }
+
+    .main:not(.members-chat){
+      background-image:
+        radial-gradient(150% 28% at 50% var(--page-band-a-y), var(--page-band-a-color), transparent 74%),
+        radial-gradient(150% 28% at 50% var(--page-band-b-y), var(--page-band-b-color), transparent 74%),
+        radial-gradient(150% 28% at 50% var(--page-band-c-y), var(--page-band-c-color), transparent 74%);
+    }
+}
+.page-head{
+    font-size: 1.3rem;
+    color: var(--colport-dark);
+    font-weight: 700;
+}
+.greeting{
+    margin-bottom: var(--space-md);
+    background: var(--colport-surface);
+    border-left: 3px solid var(--colport-blue);
+    padding: var(--space-md);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+    color: var(--colport-muted);
+    font-size: 0.82rem;
+    line-height: 1.35;
+}
+.greeting p,
+.greeting span{
+    font-size: inherit;
+    line-height: inherit;
+}
+hr{
+    border: none;
+    height: 1px;
+    background: var(--colport-border);
+    margin: var(--space-md) 0;
+}
+
+.container-head{
+    display: flex;
+    padding: 10px;
+    font-weight: bold;
+    border-radius: 10px 10px 10px 0;
+}

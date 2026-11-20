@@ -1,0 +1,243 @@
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  z-index: 3200;
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+.modal-shell {
+  background: #ffffff;
+  border-radius: 16px;
+  width: 100%;
+  max-width: 520px;
+  box-shadow: 0 24px 42px rgba(2, 6, 23, 0.22);
+  border: 1px solid var(--brand-100);
+  overflow: hidden;
+  animation: modal-pop 0.2s ease-out;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e2ebf5;
+  background: linear-gradient(180deg, var(--brand-25) 0%, #ffffff 100%);
+}
+
+.modal-title {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--colport-dark);
+}
+
+.modal-close {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--brand-100);
+  background: var(--brand-25);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.modal-close svg {
+  width: 18px;
+  height: 18px;
+}
+
+.modal-close:hover {
+  background: var(--brand-50);
+  border-color: var(--brand-300);
+  transform: translateY(-1px);
+}
+
+.modal-close:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--brand-500) 40%, transparent);
+  outline-offset: 2px;
+}
+
+.modal-content {
+  padding: 20px;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
+
+.confirm-modal-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.confirm-modal-actions .btn {
+  min-height: 34px !important;
+  padding: 0.42rem 0.68rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 9px;
+  width: 100%;
+}
+
+.request-modal-shell {
+  max-width: 560px;
+}
+
+.request-modal-title-wrap {
+  display: grid;
+  gap: 0.34rem;
+}
+
+.request-modal-category {
+  display: inline-flex;
+  width: fit-content;
+  padding: 0.14rem 0.52rem;
+  border-radius: 999px;
+  background: var(--brand-50);
+  border: 1px solid var(--brand-100);
+  color: var(--brand-700);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.request-modal-form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.request-modal-note {
+  margin: 0 0 0.24rem;
+  font-size: 0.8rem;
+  color: #435a79;
+}
+
+.request-date-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+}
+
+.request-modal-form .request-field {
+  margin-bottom: 0;
+}
+
+.request-modal-form .request-label {
+  display: block;
+  margin-bottom: 0.32rem;
+  color: var(--brand-800);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.request-modal-form .form-control {
+  width: 100%;
+  border: 1px solid var(--brand-100);
+  border-radius: 10px;
+  padding: 0.54rem 0.68rem;
+  font-size: 0.86rem;
+  color: #0f172a;
+  background: var(--brand-25);
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.request-modal-form .form-control:focus {
+  outline: none;
+  border-color: var(--brand-300);
+  background: #ffffff;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--brand-500) 14%, transparent);
+}
+
+.request-modal-form textarea.form-control {
+  resize: vertical;
+  min-height: 108px;
+}
+
+.request-modal-actions .btn {
+  border-radius: 10px;
+  border: 1px solid transparent;
+  padding: 0.5rem 0.84rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.request-modal-actions .btn:hover {
+  transform: translateY(-1px);
+  filter: saturate(1.05);
+  box-shadow: 0 10px 16px rgba(15, 23, 42, 0.15);
+}
+
+.request-modal-actions .btn:disabled {
+  opacity: 0.65;
+  box-shadow: none;
+  transform: none;
+}
+
+.info-modal-shell {
+  max-width: 500px;
+}
+
+.info-modal-actions .btn {
+  min-height: 34px !important;
+  padding: 0.42rem 0.88rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+  border-radius: 9px;
+}
+
+.request-form-error {
+  margin: 0.1rem 0 0;
+  color: #b91c1c;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+@media (max-width: 640px) {
+  .confirm-modal-shell {
+    max-width: 420px;
+  }
+
+  .confirm-modal-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .confirm-modal-actions .btn {
+    min-height: 32px !important;
+    padding: 0.36rem 0.56rem;
+    font-size: 0.78rem;
+  }
+
+  .request-date-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@keyframes modal-pop {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.99);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

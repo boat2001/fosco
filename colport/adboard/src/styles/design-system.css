@@ -1,0 +1,98 @@
+/************************
+| Colport Design System |
+| => Boatenberg         |
+| => 19th Sept, 2025    |
+*************************/
+
+:root {
+  /*
+   * Brand scale. These are Colport's own blues; lib/theme.js replaces them at
+   * runtime with a scale built from the signed-in college's primary colour.
+   */
+  --brand-25: hsl(208.0 75.0% 98.5%);
+  --brand-50: hsl(208.0 75.0% 96.0%);
+  --brand-100: hsl(208.0 75.0% 92.0%);
+  --brand-200: hsl(208.0 75.0% 84.0%);
+  --brand-300: hsl(208.0 79.3% 65.7%);
+  --brand-500: #1e88e5;
+  --brand-600: hsl(208.0 79.3% 43.8%);
+  --brand-700: hsl(208.0 79.3% 36.0%);
+  --brand-800: hsl(208.0 79.3% 28.0%);
+
+    /* brand colors for pages */
+  --colport-blue: var(--brand-500);
+  --colport-light-blue: var(--brand-50);
+  --colport-button-hover: var(--brand-600);
+  --colport-accent: #e78719;
+  --colport-green: #2e7d32;
+  --colport-red: #d32f2f;
+  --colport-gray: #f8f9fa;
+  --colport-dark: #343a40;
+  --colport-text: #212529;
+  --colport-heading: #1f2937;
+  --colport-muted: #6b7280;
+  --colport-surface: #ffffff;
+  --colport-surface-alt: #f8fafc;
+  --colport-border: #e0e0e0;
+  --colport-border-soft: #f0f0f0;
+  --colport-amber: #ff9800;
+  --colport-purple: #9c27b0;
+  --colport-purple-dark: #7b1fa2;
+
+  /* chart palette */
+  --chart-blue: var(--colport-blue);
+  --chart-blue-light: #64b5f6;
+  --chart-green: var(--colport-green);
+  --chart-amber: var(--colport-amber);
+  --chart-red: var(--colport-red);
+  --chart-purple: var(--colport-purple);
+  --chart-purple-dark: var(--colport-purple-dark);
+  --chart-rose: #c2185b;
+  --chart-slate: #9e9e9e;
+  --chart-slate-light: #cfd8dc;
+
+  /* color codes for lectures*/
+  /* on going */
+  --main-bg-color-r: rgb(253, 194, 194);
+  --labels-color-r: rgb(255, 148, 148);
+  --options-color-r: rgb(252, 159, 159);
+  /* up next*/
+  --main-bg-color-y: rgb(252, 233, 170);
+  --labels-color-y: rgb(255, 237, 133);
+  --options-color-y: rgb(243, 255, 152);
+  /* later */
+  --main-bg-color-g: rgb(184, 250, 187);
+  --labels-color-g: rgb(157, 255, 133);
+  --options-color-g: rgb(167, 255, 156);
+
+    /* color codes for schedules*/
+  /* on going */
+  --main-bg-color-b: rgb(194, 213, 253);
+  --labels-color-b: rgb(148, 191, 255);
+  --options-color-b: rgb(156, 209, 255);
+
+  /* typography */
+  --font-base: "Public Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-head: "Red Hat Display", "Public Sans", system-ui, sans-serif;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.25rem;
+
+  /* spacing */
+  --space-xs: 4px;
+  --space-sm: 8px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* border-radius */
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --radius-lg: 16px;
+
+  /* shadows */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 3px 3px 4px rgba(0, 0, 0, 0.15);
+  --shadow-lg: rgba(60, 64, 67, 0.3) 0px 1px 2px 0px, rgba(60, 64, 67, 0.15) 0px 2px 6px 2px;
+  --shadow-wh: rgba(255, 255, 255, 0.911) 0px 1px 2px 0px, rgba(255, 255, 255, 0.507) 0px 2px 6px 2px;
+}

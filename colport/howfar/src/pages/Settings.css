@@ -1,0 +1,253 @@
+@import '../styles/base.css';
+
+/* Shared page-shell alignment (see Account.css / Help.css for the same pattern) */
+.settings-page .settings-header {
+  margin-bottom: 0;
+}
+
+.settings-page .greeting {
+  margin-top: 0.45rem;
+}
+
+/* MVP minimal settings */
+.settings-mvp .settings-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.settings-mvp .settings-mvp-title-wrap {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.settings-mvp .settings-mvp-subtitle {
+  margin: 0;
+  font-size: 0.86rem;
+  color: #5b6d82;
+}
+
+.settings-mvp .settings-mvp-shell {
+  margin-top: 1rem;
+  display: grid;
+  gap: 0.9rem;
+}
+
+.settings-mvp .settings-mvp-shell-grid .message {
+  justify-self: start;
+}
+
+.settings-mvp .message {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  border: 1px solid var(--colport-border);
+  border-radius: 12px;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.82rem;
+  font-weight: 600;
+  background: #fff;
+}
+
+.settings-mvp .message.success {
+  border-color: rgba(40, 167, 69, 0.25);
+  color: var(--colport-green);
+  background: #effbf3;
+}
+
+.settings-mvp .message.error {
+  border-color: rgba(220, 53, 69, 0.25);
+  color: var(--colport-red);
+  background: #fff4f4;
+}
+
+.settings-mvp .settings-mvp-columns {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.9rem;
+}
+
+@media (min-width: 960px) {
+  .settings-mvp .settings-mvp-columns {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 0.95rem;
+  }
+}
+
+.settings-mvp .settings-mvp-column {
+  display: grid;
+  gap: 0.9rem;
+  align-content: start;
+}
+
+.settings-mvp .settings-mvp-card {
+  border-radius: 16px;
+  border: 1px solid var(--brand-100);
+  box-shadow: 0 12px 24px rgba(15, 23, 42, 0.06);
+  padding: 1rem;
+  background: linear-gradient(180deg, var(--brand-25) 0%, #ffffff 100%);
+}
+
+.settings-mvp .settings-mvp-card h2 {
+  margin: 0 0 0.72rem;
+  color: #0f294a;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+/* Reset password fields */
+.settings-mvp .settings-mvp-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.58rem 0;
+  border-bottom: 1px solid #e2ebf5;
+}
+
+.settings-mvp .settings-mvp-field:last-of-type {
+  border-bottom: 0;
+}
+
+.settings-mvp .settings-mvp-field > span {
+  font-size: 0.84rem;
+  color: #334155;
+  font-weight: 600;
+}
+
+.settings-mvp .settings-mvp-field.settings-mvp-password {
+  align-items: start;
+}
+
+.settings-mvp .settings-mvp-password-field {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  width: 100%;
+}
+
+.settings-mvp .settings-mvp-password-field input {
+  min-width: 150px;
+  border: 1px solid var(--colport-border);
+  border-radius: 8px;
+  background: #fff;
+  padding: 0.46rem 0.55rem;
+  font-size: 0.85rem;
+}
+
+.settings-mvp .settings-mvp-password-field input:focus {
+  outline: none;
+  border-color: var(--brand-300);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-500) 14%, transparent);
+}
+
+.settings-mvp .settings-mvp-password-toggle {
+  border: 1px solid var(--colport-border);
+  background: #fff;
+  color: #334155;
+  border-radius: 8px;
+  padding: 0.44rem 0.55rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.settings-mvp .settings-mvp-password-toggle:hover {
+  background: #f8fafc;
+}
+
+.settings-mvp .settings-mvp-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 0.8rem;
+}
+
+.settings-mvp .settings-mvp-password-btn {
+  min-width: 150px;
+}
+
+/* Signed-in devices */
+.settings-mvp .settings-mvp-sessions-empty {
+  margin: 0 0 0.6rem;
+  font-size: 0.85rem;
+  color: #64748b;
+}
+
+.settings-mvp .settings-mvp-sessions-list {
+  list-style: none;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  display: grid;
+  gap: 0.55rem;
+}
+
+.settings-mvp .settings-mvp-session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem;
+  padding: 0.6rem 0.7rem;
+  border: 1px solid #e2ebf5;
+  border-radius: 10px;
+  background: var(--brand-25);
+}
+
+.settings-mvp .settings-mvp-session-info {
+  display: grid;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.settings-mvp .settings-mvp-session-info strong {
+  font-size: 0.86rem;
+  color: #0f172a;
+}
+
+.settings-mvp .settings-mvp-session-info span {
+  font-size: 0.76rem;
+  color: #64748b;
+  overflow-wrap: anywhere;
+}
+
+.settings-mvp .settings-mvp-session-revoke {
+  flex-shrink: 0;
+  min-width: 0;
+  padding: 0.4rem 0.75rem;
+  font-size: 0.78rem;
+}
+
+.settings-mvp .settings-mvp-sessions-hint {
+  margin: 0.7rem 0 0;
+  font-size: 0.78rem;
+  color: #64748b;
+  line-height: 1.4;
+}
+
+@media (max-width: 640px) {
+  .settings-mvp .settings-header {
+    align-items: center;
+  }
+
+  .settings-mvp .settings-mvp-field {
+    grid-template-columns: 1fr;
+    gap: 0.42rem;
+  }
+
+  .settings-mvp .settings-mvp-password-field input {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .settings-mvp .settings-mvp-session-row {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .settings-mvp .settings-mvp-session-revoke {
+    width: 100%;
+  }
+}

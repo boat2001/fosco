@@ -103,7 +103,7 @@ export default function Events() {
   }
 
   return (
-    <PageLayout title="Events" lead="Ceremonies, workshops and gatherings at Foso College of Education.">
+    <PageLayout title="Events" description="Ceremonies, workshops and gatherings at Foso College of Education.">
       {loading && <Loading rows={3} />}
 
       {!loading && (

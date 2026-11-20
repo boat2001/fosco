@@ -10,13 +10,12 @@ import { CALENDAR, PROSPECTUS_URL } from './academics.js';
 
 export const HALLS = {
   image: '/media/2022/07/99A4968-1.jpg',
-  // The four halls' original names. They were renamed in 2012 after people who
-  // shaped the College; add the current names here when confirmed.
+  // Current hall names and colours confirmed by the College.
   halls: [
-    { name: 'Royal', current: '' },
-    { name: 'Global', current: '' },
-    { name: 'Noble', current: '' },
-    { name: 'Golden', current: '' },
+    { name: 'Obiri', colours: 'Green and white', primary: '#15803d', secondary: '#ffffff' },
+    { name: 'Aboabo', colours: 'Yellow and black', primary: '#facc15', secondary: '#111111' },
+    { name: 'Quayson', colours: 'Red and white', primary: '#dc2626', secondary: '#ffffff' },
+    { name: 'Essah', colours: 'Blue and white', primary: '#2563eb', secondary: '#ffffff' },
   ],
   facilities: [
     { icon: 'bed', title: 'Two residential blocks', text: 'Separate residential blocks for men and women, divided into the College’s four halls.' },

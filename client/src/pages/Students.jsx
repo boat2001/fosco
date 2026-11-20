@@ -30,7 +30,7 @@ function FeatureGrid({ items }) {
 
 export function Halls() {
   return (
-    <PageLayout title="Halls of Residence" lead="A fully residential campus, where every student lives in one of the College’s four halls.">
+    <PageLayout title="Halls of Residence" description="A fully residential campus, where every student lives in one of the College’s four halls.">
       <Block>
         <div className="about-intro">
           <div>
@@ -51,13 +51,13 @@ export function Halls() {
         </div>
       </Block>
 
-      <Block eyebrow="The four halls" title="Royal, Global, Noble and Golden" text="The halls’ original names. As part of the College’s 50th anniversary, the Alumni proposed renaming them after people who contributed to the College’s growth; the new names were approved, and a naming ceremony was held on 12 November 2012.">
+      <Block eyebrow="The four halls" title="Obiri, Aboabo, Quayson and Essah" text="Each hall has its own colours and a shared place in campus life.">
         <ul className="halls">
-          {HALLS.halls.map((hall, i) => (
-            <li key={hall.name} className="hall" data-hall={i}>
+          {HALLS.halls.map((hall) => (
+            <li key={hall.name} className="hall" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }}>
               <span className="hall__crest" aria-hidden="true">{hall.name[0]}</span>
-              <strong>{hall.current || `${hall.name} Hall`}</strong>
-              <span>{hall.current ? `Formerly ${hall.name} Hall` : 'Original name'}</span>
+              <strong>{hall.name} Hall</strong>
+              <span>{hall.colours}</span>
             </li>
           ))}
         </ul>
@@ -85,7 +85,7 @@ export function Halls() {
 
 export function StudentCouncil() {
   return (
-    <PageLayout title="Students’ Representative Council" lead="The elected voice of FOSCO students.">
+    <PageLayout title="Students’ Representative Council" description="The elected voice of FOSCO students.">
       <Block>
         <div className="src-hero">
           <div>
@@ -147,7 +147,7 @@ function CopyValue({ value }) {
 
 export function Fees() {
   return (
-    <PageLayout title="Fees & Tuition" lead="Everything a FOSCO student pays, when it is due, and how to pay it.">
+    <PageLayout title="Fees & Tuition" description="Everything a FOSCO student pays, when it is due, and how to pay it.">
       <Block eyebrow="What you pay" title="Four kinds of payment" text={`Amounts are set each academic year in the College’s official fee schedule. The ${FEES.year} schedule is the latest published.`}>
         <div className="fees">
           {FEES.items.map((item, i) => (
@@ -232,7 +232,7 @@ export function Fees() {
 
 export function Clubs() {
   return (
-    <PageLayout title="Clubs & Societies" lead="Faith, debate, music, sport and service — there is a place for everyone at FOSCO.">
+    <PageLayout title="Clubs & Societies" description="Faith, debate, music, sport and service — there is a place for everyone at FOSCO.">
       <div className="clubs">
         {CLUBS.map((c, i) => (
           <article key={c.title} className="club" data-tone={i % 3}>
@@ -264,7 +264,7 @@ export function Clubs() {
 
 export function Counselling() {
   return (
-    <PageLayout title="Guidance & Counselling" lead="Confidential support for your studies, your wellbeing and your future.">
+    <PageLayout title="Guidance & Counselling" description="Confidential support for your studies, your wellbeing and your future.">
       <Block>
         <div className="about-intro">
           <div>
@@ -337,7 +337,7 @@ export function ReportConcern() {
   }
 
   return (
-    <PageLayout title="Report a Concern" lead="Tell us about a problem — from a broken tap to something that made you feel unsafe.">
+    <PageLayout title="Report a Concern" description="Tell us about a problem — from a broken tap to something that made you feel unsafe.">
       <div className="report">
         <form className="panel report__form" onSubmit={onSubmit}>
           <div className="field">
@@ -399,7 +399,7 @@ export function ReportConcern() {
 
 export function Downloads() {
   return (
-    <PageLayout title="Downloads & Links" lead="Official documents and the online services students and applicants use most.">
+    <PageLayout title="Downloads & Links" description="Official documents and the online services students and applicants use most.">
       <Block eyebrow="Documents" title="Downloads">
         <ul className="downloads">
           {DOWNLOADS.map((d) => (

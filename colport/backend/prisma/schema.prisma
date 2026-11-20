@@ -1,0 +1,1223 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+  schemas  = ["adboard", "howfar", "godview"]
+}
+
+generator client {
+  provider        = "prisma-client-js"
+  previewFeatures = ["multiSchema"]
+}
+
+enum PaymentChannelType {
+  PAYSTACK
+  BANK_TELLER
+  MOMO_DIRECT
+  BANK_API
+  MOMO_API
+
+  @@schema("howfar")
+}
+
+enum PaymentChannelMode {
+  AUTO
+  MANUAL
+
+  @@schema("howfar")
+}
+
+enum FeeInvoiceStatus {
+  UNPAID
+  PARTIALLY_PAID
+  PAID
+  HAS_PENDING_REVIEW
+
+  @@schema("howfar")
+}
+
+enum PaymentAttemptStatus {
+  INITIATED
+  UNDER_REVIEW
+  AUTO_VERIFIED
+  MANUAL_VERIFIED
+  REJECTED
+  CANCELLED
+  FAILED
+
+  @@schema("howfar")
+}
+
+enum PaymentEvidenceType {
+  BANK_SLIP
+  MOMO_SCREENSHOT
+  TXN_REFERENCE_ONLY
+
+  @@schema("howfar")
+}
+
+enum PaymentProvider {
+  PAYSTACK
+  BANK_API
+  MOMO_API
+  MANUAL
+
+  @@schema("howfar")
+}
+
+model College {
+  id        String   @id @default(cuid())
+  name      String
+  shortName String?
+  code      String   @unique
+  logoUrl   String?
+  primaryColor String?
+  contactEmail String?
+  contactPhone String?
+  address   String?
+  timezone  String?
+  city      String?
+  country   String?
+  status    String   @default("active")
+  settings  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@schema("adboard")
+}
+
+model Admin {
+  id                String   @id @default(cuid())
+  collegeId         String
+  userType          String   @default("admin")
+  email             String
+  passwordHash      String
+  firstName         String?
+  lastName          String?
+  title             String?
+  phone             String?
+  department        String?
+  bio               String?
+  roles             String[] @default([])
+  activeRole        String?
+  mainRole          String?
+  isLecturer        Boolean  @default(false)
+  staffId           String?
+  staffType         String?
+  status            String   @default("active")
+  deletedAt         DateTime?
+  settings          Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([collegeId])
+  @@unique([collegeId, email])
+  @@schema("adboard")
+}
+
+model Role {
+  id          String   @id @default(cuid())
+  collegeId    String
+  name        String
+  permissions String[] @default([])
+  modules     String[] @default([])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  collegeId  String
+  actorId   String
+  actorRole String?
+  action    String
+  entityType String?
+  entity    String
+  entityId  String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model ApprovalRequest {
+  id          String   @id @default(cuid())
+  collegeId    String
+  department  String
+  title       String
+  amount      Float
+  requestedBy String?
+  status      String   @default("Pending")
+  date        String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model ReconciliationEntry {
+  id             String   @id @default(cuid())
+  collegeId       String
+  date           String?
+  source         String   @default("Bank")
+  statementTotal Float    @default(0)
+  systemTotal    Float    @default(0)
+  variance       Float    @default(0)
+  status         String   @default("Open")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model ITRequest {
+  id        String   @id @default(cuid())
+  collegeId  String
+  title     String
+  priority  String   @default("Medium")
+  status    String   @default("Open")
+  owner     String   @default("IT Desk")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model ITDeployment {
+  id          String   @id @default(cuid())
+  collegeId    String
+  name        String
+  environment String   @default("Staging")
+  status      String   @default("Pending")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model SystemAccess {
+  id        String   @id @default(cuid())
+  collegeId  String
+  userId    String?
+  name      String?
+  role      String?
+  access    String   @default("Viewer")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model SystemIntegration {
+  id        String   @id @default(cuid())
+  collegeId  String
+  name      String
+  status    String   @default("Online")
+  owner     String   @default("IT Office")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model SystemBackup {
+  id        String   @id @default(cuid())
+  collegeId  String
+  name      String
+  frequency String   @default("Weekly")
+  nextRun   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model CommitteeReport {
+  id        String   @id @default(cuid())
+  collegeId  String
+  name      String
+  report    String
+  status    String   @default("Open")
+  fileUrl   String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model AdmissionIntake {
+  id         String   @id @default(cuid())
+  collegeId   String
+  programme  String
+  applicants Int      @default(0)
+  accepted   Int      @default(0)
+  status     String   @default("Open")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model Student {
+  id                String   @id @default(cuid())
+  collegeId         String
+  userType          String   @default("student")
+  email             String
+  passwordHash      String
+  firstName         String?
+  lastName          String?
+  title             String?
+  phone             String?
+  gender            String?
+  department        String?
+  program           String?
+  level             String?
+  indexNo           String?
+  applicationNumber String?
+  hall              String?
+  cohortYear        String?
+  admissionStatus   String   @default("admitted")
+  year              String?
+  bio               String?
+  studentId         String?
+  status            String   @default("active")
+  deletedAt         DateTime?
+  settings          Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  feeInvoices       FeeInvoice[]
+  studentBalance    StudentBalance?
+
+  @@index([collegeId])
+  @@unique([collegeId, email])
+  @@unique([collegeId, indexNo])
+  @@unique([collegeId, applicationNumber])
+  @@schema("howfar")
+}
+
+model Announcement {
+  id               String   @id @default(cuid())
+  collegeId         String
+  title            String
+  summary          String?
+  audience         Json?
+  status           String   @default("draft")
+  pinned           Boolean  @default(false)
+  views            Int      @default(0)
+  reads            Int      @default(0)
+  publishedAt      DateTime?
+  scheduleAt       DateTime?
+  attachmentsCount Int      @default(0)
+  attachments      Json     @default("[]")
+  lastEditedAt     DateTime?
+  edits            Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("howfar")
+}
+
+model AdmissionApplication {
+  id                 String   @id @default(cuid())
+  collegeId           String
+  applicationNumber  String
+  firstName          String?
+  lastName           String?
+  middleName         String?
+  programmeCategory  String?
+  programme          String?
+  email              String?
+  phone              String?
+  gender             String?
+  residence          String?
+  digitalAddress     String?
+  parentName         String?
+  parentPhone        String?
+  paymentMethod      String?
+  paymentStatus      String   @default("pending")
+  paymentReference   String?
+  status             String   @default("in_progress")
+  documents          Json?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([collegeId])
+  @@unique([collegeId, applicationNumber])
+  @@schema("howfar")
+}
+
+model AcademicSchedule {
+  id          String   @id @default(cuid())
+  collegeId    String
+  studentId   String?
+  kind        String
+  subject     String?
+  courseCode  String?
+  courseTitle String?
+  timeRange   String?
+  duration    String?
+  location    String?
+  instructor  String?
+  day         String?
+  status      String   @default("upcoming")
+  priority    String   @default("medium")
+  type        String   @default("self-study")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@index([studentId])
+  @@schema("howfar")
+}
+
+model ChatThread {
+  id          String   @id @default(cuid())
+  collegeId    String
+  name        String?
+  type        String   @default("direct")
+  participants String[] @default([])
+  lastMessage Json?
+  unreadCount Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("howfar")
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  collegeId  String
+  threadId  String
+  senderId  String
+  text      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@index([threadId])
+  @@schema("howfar")
+}
+
+model FeeAccount {
+  id             String   @id @default(cuid())
+  collegeId       String
+  studentId      String
+  totalAmount    Float    @default(0)
+  paidAmount     Float    @default(0)
+  balance        Float    @default(0)
+  status         String   @default("Paying")
+  dueDate        String?
+  currency       String   @default("GHS")
+  breakdown      Json?
+  paymentHistory Json?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([collegeId])
+  @@index([studentId])
+  @@unique([collegeId, studentId])
+  @@schema("howfar")
+}
+
+model PaymentChannel {
+  id               String             @id @default(cuid())
+  collegeId        String
+  type             PaymentChannelType
+  label            String
+  mode             PaymentChannelMode
+  bankName         String?
+  accountNumber    String?
+  accountName      String?
+  momoNumber       String?
+  momoMerchantName String?
+  apiConfig        Json?
+  isActive         Boolean            @default(true)
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  attempts         PaymentAttempt[]
+
+  @@index([collegeId, type])
+  @@index([collegeId, mode])
+  @@unique([collegeId, label])
+  @@schema("howfar")
+}
+
+model FeeInvoice {
+  id                  String          @id @default(cuid())
+  invoiceCode         String
+  collegeId           String
+  studentId           String
+  periodLabel         String?
+  feeItems            Json?
+  totalAmount         Float           @default(0)
+  amountPaidVerified  Float           @default(0)
+  amountPendingReview Float           @default(0)
+  status              FeeInvoiceStatus @default(UNPAID)
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  attempts            PaymentAttempt[]
+  student             Student         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId, studentId])
+  @@index([collegeId, status])
+  @@unique([collegeId, invoiceCode])
+  @@schema("howfar")
+}
+
+model PaymentAttempt {
+  id           String               @id @default(cuid())
+  collegeId    String
+  invoiceId    String
+  channelId    String
+  amount       Float
+  reference    String?
+  status       PaymentAttemptStatus @default(INITIATED)
+  submittedAt  DateTime             @default(now())
+  reviewedAt   DateTime?
+  submittedBy  String?
+  reviewReason String?
+  method       String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+  channel      PaymentChannel       @relation(fields: [channelId], references: [id])
+  invoice      FeeInvoice           @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  evidences    PaymentEvidence[]
+  transactions PaymentTransaction[]
+
+  @@index([collegeId, status])
+  @@index([invoiceId, status])
+  @@index([submittedAt])
+  @@unique([collegeId, reference])
+  @@schema("howfar")
+}
+
+model PaymentEvidence {
+  id           String              @id @default(cuid())
+  attemptId    String
+  type         PaymentEvidenceType
+  fileUrl      String?
+  reference    String?
+  payerPhone   String?
+  bankName     String?
+  notes        String?
+  paidAt       DateTime?
+  capturedAt   DateTime            @default(now())
+  paymentAttempt PaymentAttempt    @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@index([reference])
+  @@schema("howfar")
+}
+
+model PaymentTransaction {
+  id                String          @id @default(cuid())
+  attemptId         String
+  provider          PaymentProvider
+  providerReference String?
+  payload           Json?
+  verifiedByAdminId String?
+  verifiedAt        DateTime?
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  paymentAttempt    PaymentAttempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+
+  @@index([attemptId])
+  @@unique([provider, providerReference])
+  @@schema("howfar")
+}
+
+model StudentBalance {
+  id                String   @id @default(cuid())
+  collegeId         String
+  studentId         String   @unique
+  totalBilled       Float    @default(0)
+  totalPaidVerified Float    @default(0)
+  outstanding       Float    @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+  student           Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([collegeId])
+  @@unique([collegeId, studentId])
+  @@schema("howfar")
+}
+
+model FeeItem {
+  id        String   @id @default(cuid())
+  collegeId  String
+  name      String
+  amount    Float
+  category  String   @default("Core")
+  appliesTo String   @default("All levels")
+  status    String   @default("Active")
+  createdBy String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("howfar")
+}
+
+model LibraryResource {
+  id        String   @id @default(cuid())
+  collegeId  String
+  category  String
+  materials Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("howfar")
+}
+
+model LibraryStats {
+  id            String   @id @default(cuid())
+  collegeId      String
+  studentId     String?
+  borrowedBooks Int      @default(0)
+  dueBooks      Int      @default(0)
+  readingHours  Int      @default(0)
+  onlineAccess  Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([collegeId])
+  @@index([studentId])
+  @@schema("howfar")
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  collegeId  String
+  userId    String
+  title     String?
+  message   String?
+  type      String   @default("general")
+  read      Boolean  @default(false)
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@index([userId])
+  @@schema("howfar")
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  collegeId  String
+  studentId String
+  invoiceId String?
+  amount    Float
+  reference String   @unique
+  status    String   @default("pending")
+  channel   String?
+  metadata  Json?
+  paidAt    DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@index([studentId])
+  @@schema("howfar")
+}
+
+model Ticket {
+  id         String   @id @default(cuid())
+  collegeId   String
+  subject    String
+  category   String   @default("Complaint")
+    status     String   @default("open")
+  priority   String   @default("Medium")
+  assignedTo String   @default("Admin Desk")
+  sender     String?
+  message    String?
+  responses  Json?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("howfar")
+}
+
+model AnalyticsEvent {
+  id        String   @id @default(cuid())
+  collegeId  String
+  userId    String?
+  userType  String?
+  userRole  String?
+  module    String?
+  action    String
+  entity    String?
+  entityId  String?
+  status    String?
+  source    String?
+  ip        String?
+  userAgent String?
+  metadata  Json?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("godview")
+}
+
+// ---- Office records (served by src/offices/definitions.js) ----
+
+model TimetableSlot {
+  id          String   @id @default(cuid())
+  collegeId   String
+  courseCode  String
+  courseTitle String
+  lecturer    String
+  level       String
+  semester    String
+  day         String
+  startTime   String
+  endTime     String
+  venue       String
+  status      String   @default("Scheduled")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model ExamSchedule {
+  id              String   @id @default(cuid())
+  collegeId       String
+  courseCode      String
+  courseTitle     String
+  kind            String
+  level           String
+  examDate        DateTime @db.Date
+  startTime       String
+  durationMinutes Int
+  venue           String
+  invigilator     String?
+  status          String   @default("Scheduled")
+  createdById     String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model CourseAllocation {
+  id           String   @id @default(cuid())
+  collegeId    String
+  department   String?
+  courseCode   String
+  courseTitle  String
+  lecturer     String
+  level        String
+  semester     String
+  creditHours  Int
+  academicYear String
+  status       String   @default("Proposed")
+  createdById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model QualityReview {
+  id           String   @id @default(cuid())
+  collegeId    String
+  title        String
+  area         String
+  reviewer     String
+  scheduledFor DateTime @db.Date
+  rating       String?
+  findings     String?
+  status       String   @default("Planned")
+  createdById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model StsPlacement {
+  id          String    @id @default(cuid())
+  collegeId   String
+  indexNo     String
+  studentName String
+  school      String
+  district    String
+  mentor      String?
+  supervisor  String?
+  startDate   DateTime  @db.Date
+  endDate     DateTime? @db.Date
+  status      String    @default("Pending")
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model StsAssessment {
+  id          String   @id @default(cuid())
+  collegeId   String
+  indexNo     String
+  studentName String
+  assessor    String
+  visitDate   DateTime @db.Date
+  lessonTopic String?
+  score       Int
+  remarks     String?
+  status      String   @default("Draft")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model WelfareCase {
+  id          String   @id @default(cuid())
+  collegeId   String
+  studentName String
+  indexNo     String?
+  category    String
+  priority    String   @default("Medium")
+  summary     String
+  assignedTo  String?
+  status      String   @default("Open")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model StudentSubmission {
+  id          String   @id @default(cuid())
+  collegeId   String
+  title       String
+  submittedBy String
+  kind        String
+  receivedOn  DateTime @db.Date
+  summary     String
+  response    String?
+  status      String   @default("Received")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model CounsellingSession {
+  id           String    @id @default(cuid())
+  collegeId    String
+  clientName   String
+  indexNo      String?
+  concern      String
+  sessionDate  DateTime  @db.Date
+  followUpDate DateTime? @db.Date
+  notes        String?
+  status       String    @default("Scheduled")
+  createdById  String?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model GuidanceProgramme {
+  id            String   @id @default(cuid())
+  collegeId     String
+  title         String
+  audience      String
+  facilitator   String
+  programmeDate DateTime @db.Date
+  venue         String
+  attendance    Int?
+  status        String   @default("Planned")
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model HallAllocation {
+  id           String   @id @default(cuid())
+  collegeId    String
+  hall         String
+  room         String
+  bed          String?
+  indexNo      String
+  studentName  String
+  academicYear String
+  status       String   @default("Allocated")
+  createdById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model HallIncident {
+  id          String   @id @default(cuid())
+  collegeId   String
+  title       String
+  hall        String
+  room        String?
+  reportedBy  String
+  occurredOn  DateTime @db.Date
+  severity    String
+  details     String?
+  status      String   @default("Open")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model SrcActivity {
+  id           String   @id @default(cuid())
+  collegeId    String
+  title        String
+  kind         String
+  lead         String
+  activityDate DateTime @db.Date
+  budget       Decimal? @db.Decimal(12, 2)
+  status       String   @default("Planned")
+  createdById  String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model SrcDeskItem {
+  id          String   @id @default(cuid())
+  collegeId   String
+  title       String
+  raisedBy    String
+  category    String
+  details     String
+  escalatedTo String?
+  status      String   @default("Open")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model PurchaseRequisition {
+  id          String    @id @default(cuid())
+  collegeId   String
+  item        String
+  department  String
+  quantity    Int
+  unitCost    Decimal   @db.Decimal(12, 2)
+  supplier    String?
+  neededBy    DateTime? @db.Date
+  status      String    @default("Requested")
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model Supplier {
+  id            String   @id @default(cuid())
+  collegeId     String
+  name          String
+  category      String
+  contactPerson String?
+  phone         String?
+  email         String?
+  status        String   @default("Active")
+  createdById   String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model StockItem {
+  id             String          @id @default(cuid())
+  collegeId      String
+  name           String
+  category       String
+  unit           String
+  quantity       Int             @default(0)
+  reorderLevel   Int
+  location       String?
+  status         String          @default("Active")
+  stockMovements StockMovement[]
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model StockMovement {
+  id          String    @id @default(cuid())
+  collegeId   String
+  stockItemId String
+  stockItem   StockItem @relation(fields: [stockItemId], references: [id])
+  direction   String
+  quantity    Int
+  party       String
+  reference   String?
+  movedOn     DateTime  @db.Date
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@index([stockItemId])
+  @@schema("adboard")
+}
+
+model WorkOrder {
+  id          String    @id @default(cuid())
+  collegeId   String
+  title       String
+  location    String
+  category    String
+  priority    String    @default("Medium")
+  reportedBy  String
+  assignedTo  String?
+  dueDate     DateTime? @db.Date
+  status      String    @default("Open")
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model MaintenanceSchedule {
+  id          String    @id @default(cuid())
+  collegeId   String
+  asset       String
+  task        String
+  frequency   String
+  nextDue     DateTime  @db.Date
+  lastDone    DateTime? @db.Date
+  assignedTo  String?
+  status      String    @default("Active")
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model EstateProperty {
+  id          String   @id @default(cuid())
+  collegeId   String
+  name        String
+  kind        String
+  location    String
+  condition   String
+  occupancy   String?
+  status      String   @default("In use")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model EstateProject {
+  id          String    @id @default(cuid())
+  collegeId   String
+  title       String
+  location    String
+  contractor  String?
+  budget      Decimal   @db.Decimal(12, 2)
+  startDate   DateTime? @db.Date
+  dueDate     DateTime? @db.Date
+  progress    Int       @default(0)
+  status      String    @default("Planned")
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model Vehicle {
+  id             String          @id @default(cuid())
+  collegeId      String
+  registration   String
+  makeModel      String
+  seats          Int
+  driver         String?
+  nextServiceDue DateTime?       @db.Date
+  status         String          @default("Available")
+  transportTrips TransportTrip[]
+  createdById    String?
+  createdAt      DateTime        @default(now())
+  updatedAt      DateTime        @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model TransportTrip {
+  id          String    @id @default(cuid())
+  collegeId   String
+  vehicleId   String
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id])
+  destination String
+  purpose     String
+  requestedBy String
+  driver      String?
+  departsOn   DateTime  @db.Date
+  returnsOn   DateTime? @db.Date
+  passengers  Int?
+  status      String    @default("Requested")
+  createdById String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@index([vehicleId])
+  @@schema("adboard")
+}
+
+model LibraryItem {
+  id           String        @id @default(cuid())
+  collegeId    String
+  title        String
+  author       String
+  isbn         String?
+  category     String
+  shelfMark    String?
+  copies       Int
+  available    Int           @default(0)
+  status       String        @default("Available")
+  libraryLoans LibraryLoan[]
+  createdById  String?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model LibraryLoan {
+  id            String      @id @default(cuid())
+  collegeId     String
+  libraryItemId String
+  libraryItem   LibraryItem @relation(fields: [libraryItemId], references: [id])
+  borrowerName  String
+  borrowerId    String
+  issuedOn      DateTime    @db.Date
+  dueOn         DateTime    @db.Date
+  returnedOn    DateTime?   @db.Date
+  status        String      @default("On loan")
+  createdById   String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  @@index([collegeId])
+  @@index([libraryItemId])
+  @@schema("adboard")
+}
+
+model Correspondence {
+  id          String   @id @default(cuid())
+  collegeId   String
+  reference   String
+  subject     String
+  direction   String
+  party       String
+  dated       DateTime @db.Date
+  assignedTo  String?
+  status      String   @default("Received")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model Meeting {
+  id          String   @id @default(cuid())
+  collegeId   String
+  title       String
+  body        String
+  meetingDate DateTime @db.Date
+  startTime   String?
+  venue       String
+  agenda      String?
+  status      String   @default("Scheduled")
+  createdById String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}
+
+model AuditFinding {
+  id             String    @id @default(cuid())
+  collegeId      String
+  title          String
+  area           String
+  severity       String
+  detail         String
+  recommendation String?
+  owner          String
+  dueDate        DateTime? @db.Date
+  status         String    @default("Open")
+  createdById    String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([collegeId])
+  @@schema("adboard")
+}

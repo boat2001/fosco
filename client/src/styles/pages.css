@@ -599,13 +599,6 @@
   animation: heroIn 0.8s var(--ease-out) 0.08s both;
 }
 
-.page-banner__lead {
-  max-width: 60ch;
-  margin-top: var(--space-3);
-  color: rgba(255, 255, 255, 0.72);
-  animation: heroIn 0.8s var(--ease-out) 0.16s both;
-}
-
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;

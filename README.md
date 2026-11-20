@@ -11,47 +11,91 @@ All content, photography and page copy is the College's own, recovered from the 
 |---|---|
 | Front-end | React 18 + Vite, plain CSS (no UI framework) |
 | Routing | react-router-dom |
-| Back-end | Express 4, run as a Vercel function at `/api` |
-| Database | Neon Postgres via `pg` |
+| Back-end | Express 4, one persistent Node process for website and Colport |
+| Database | Postgres via `pg` (website) and Prisma (Colport) |
 | Uploads | Vercel Blob (local folder in development) |
-| Auth | JWT in an httpOnly cookie, bcrypt password hashes |
+| Auth | Website cookie sessions; Colport access/refresh tokens; bcrypt hashes |
 | Assets | 175 original images served locally, immutable-cached |
 | Type | Public Sans, Red Hat Display, Rajdhani — the original theme's families, self-hosted |
 
-Production bundle: **~86 KB gzipped** (54 KB React, 21 KB app, 11 KB CSS). The admin
-console is a separate 4 KB chunk and is not in the public bundle.
+## Unified frontend and backend
 
-## Quick start
+FOSCO's software is four apps: the website, Howfar, Adboard and Lekcha. They
+run as one frontend deployment and one long-running Node backend. Their source
+modules stay separate to preserve each app's routing and styling. Godview
+(internal analytics) and the archived mobile/desktop apps are not part of this
+deployment.
+
+| URL | Application | Used by |
+|---|---|---|
+| / | College website | The public, applicants |
+| /howfar/ | Howfar, the student portal: admission, fees, registration, results | Students |
+| /adboard/ | Adboard, the office dashboard: accounts, finance, registry and other roles | Administrators, staff, officers |
+| /lekcha/ | Lekcha, the learning platform: courses, materials, assignments, grading | Students, lecturers |
+
+The three Colport apps are one signed-in experience. Each header has an apps
+menu listing the apps that person can use: students get Howfar and Lekcha,
+staff get Adboard, and lecturers get Adboard and Lekcha. Picking one opens it
+already signed in. The apps share one origin and one Colport session, so
+[colport/shared/apps.js](colport/shared/apps.js) copies the session into the
+target app and opens its `/handoff` page. Signing out of any app signs out of
+all of them. To link to a page inside another app, call
+`openApp(currentApp, targetApp, "/some/path")`.
+| /api/* | Website API |
+| /api/colport/api/* | Colport API |
+| /socket.io/* | Colport realtime connections |
+
+Run these commands from the repository root:
 
 ```bash
 npm install
-cp server/.env.example server/.env   # set DATABASE_URL to a Neon (or local) Postgres
-npm run seed     # creates the tables, loads content, creates the admin user
-npm run dev      # Express on :4000, Vite on :5173 — open http://localhost:5173
+cp server/.env.example server/.env
+# Set DATABASE_URL, JWT_SECRET, JWT_ACCESS_SECRET and JWT_REFRESH_SECRET.
+npm run db:generate
+npm run db:migrate       # explicitly applies Colport migrations to the configured database
+npm run seed            # website schema/content
+# npm run seed:notices   # optional: refresh the 10 "Sample:" notices on the noticeboard
+# npm run seed:colport   # optional: review its demo data before using it
+npm run dev
 ```
 
-For a production-style run:
+Development has two listeners: frontend on 5173 and backend on 4000. Open
+http://localhost:5173 for all four applications. The frontend forwards API,
+upload and Socket.IO traffic to the backend. No separate Colport, Howfar,
+Adboard or Lekcha processes are required. The backend starts Colport's scheduler and
+Socket.IO on its own HTTP server.
 
 ```bash
-npm run build    # builds client/dist
-npm start        # Express serves the API and the built SPA on :4000
+npm run build             # all frontend bundles in client/dist
+npm run check:integration # routing, auth boundaries, raw webhook body, realtime
+npm start                 # one backend serves APIs and every built frontend on 4000
 ```
 
-### Deploying (Vercel + Neon)
+For separate frontend/backend hosts, serve client/dist as one static deployment
+and proxy /api, /uploads and /socket.io (including websocket upgrades) to the
+backend. Route /howfar/* to /howfar/index.html, /adboard/* to
+/adboard/index.html, /lekcha/* to /lekcha/index.html, and other non-file
+frontend paths to /index.html.
 
-Everything runs on one Vercel project: the built SPA from the CDN, and the Express
-API as a serverless function (`api/index.js`), which `vercel.json` routes `/api/*` to.
+Both backend modules read server/.env; platform environment variables take
+priority. Colport uses DATABASE_URL by default, with its existing separate
+Postgres schemas. Set COLPORT_DATABASE_URL to retain an existing Colport
+database without migrating its data. The database commands respect this override.
+No live database migrations or seeds are run by the frontend build.
 
-1. In Vercel, set `DATABASE_URL` (Neon, pooled), `JWT_SECRET` and `NODE_ENV=production`,
-   and connect a Blob store (it adds `BLOB_READ_WRITE_TOKEN`) for admin image uploads.
-   Uploads are capped at 4 MB, under Vercel's request-body limit.
-2. Seed the live database once, from your machine, with the live `DATABASE_URL` and an
-   `ADMIN_PASSWORD` of your choosing:
-   `NODE_ENV=production ADMIN_PASSWORD=… DATABASE_URL=… npm run seed`.
-   In production the seed refuses to run without `ADMIN_PASSWORD`, and skips the demo
-   notices and the office accounts with default passwords. It is safe to re-run.
-3. For the portal sign-in, set `VITE_COLPORT_API_URL`, `VITE_HOWFAR_URL` and
-   `VITE_ADBOARD_URL` to the Colport deployments, and redeploy so the build picks them up.
+In production, set NODE_ENV=production, strong independent JWT secrets,
+CORS_ORIGINS to the public frontend origin, and APP_BASE_URL,
+HOWFAR_CONTINUING_URL and HOWFAR_ADMISSION_BASE_URL to
+https://your-domain/howfar. Configure Paystack and live OTP providers using
+colport/backend/.env.example. The Paystack webhook moves to
+/api/colport/api/payments/webhook. Existing provider configurations must be
+updated when switching deployments. Portal sessions are stored under separate
+Howfar, Adboard and Lekcha keys; users sign in again after moving to the shared origin.
+
+Use a persistent Node host for the complete backend: Colport needs websockets
+and background scheduling. The retained Vercel configuration can serve the
+frontend and HTTP API, but its serverless function does not run those persistent
+features. For website uploads on ephemeral hosting, configure BLOB_READ_WRITE_TOKEN.
 
 ## Layout
 
@@ -66,7 +110,7 @@ client/          React app
     pages/           Home, Portal, Notices, ContentPage, News, Article, Gallery, Events, Contact, Admin
 server/
   src/db.js        schema + JSON column hydration
-  src/seed.js      loads .scrape/content into SQLite
+  src/seed.js      loads .scrape/content into Postgres
   src/routes/      content.js (public), admin.js (authenticated)
 scripts/         content recovery pipeline (see below)
 ```
@@ -104,8 +148,7 @@ standalone screen — no site header or banner, just a back button:
   redirects to the app with it and the app exchanges it for a session (no tokens pass
   through this site). First sign-in and forgotten passwords go to the app's own
   one-time-code screen, pre-filled. Website editors sign in against this site's admin
-  accounts and land in `/admin`. See `colport/docs/college_website_signin.md`, including
-  the local ports (Colport API on 4100, Howfar 5175, Adboard 5176).
+  accounts and land in `/admin`. See `colport/docs/college_website_signin.md` for the sign-in protocol and shared paths.
 - **Quick links** beside the form: icon tiles grouped into Academics, Student life and
   Updates & staff. On phones they fold into one expandable row under the form.
 - **What's happening at FOSCO**, in its own section below: notices, deadlines and events,
@@ -206,3 +249,58 @@ layouts look broken.
 LearnPress courses and the WooCommerce cart/checkout were dropped by decision — the
 course pages were unused theme demo data, and removing them accounts for most of the
 speed gain over the WordPress original.
+
+
+You open the portal at **`/portal`**. Locally that's http://localhost:5173/portal. The route is in [App.jsx:85](client/src/App.jsx#L85). It's a standalone sign-in screen with three tabs (Students, Staff, Admin), and the tab you need depends on who you're signing in as.
+
+## 1. Website admin (the "Admin" tab → `/admin`)
+
+All three tabs go through the one backend that `npm run dev` starts, so there's
+nothing else to run. You do need a `server/.env` first. The backend won't start
+without it, and the portal then shows a 504 error (see [If sign-in fails](#if-sign-in-fails)).
+
+```bash
+npm install
+cp server/.env.example server/.env   # set DATABASE_URL, JWT_ACCESS_SECRET and JWT_REFRESH_SECRET
+npm run db:generate
+npm run db:migrate                   # Colport tables
+npm run seed                         # website tables and content
+npm run seed:colport                 # demo students and staff for step 2
+npm run dev                          # backend on :4000, site on :5173
+```
+
+Sign in with:
+- **`admin` / `fosco-admin`**: the development default from [seed.js:120](server/src/seed.js#L120). You can override it with `ADMIN_USER` / `ADMIN_PASSWORD`.
+- Notice-poster accounts: `registry`, `academic`, `finance`, `src` and `sports`. Each one's password is `fosco-<username>`, for example `registry` / `fosco-registry`.
+
+## 2. Students (Howfar) and Staff (Adboard)
+
+These tabs sign in through the Colport API, which the same backend serves at
+`/api/colport/api`. After sign-in you go to `/howfar/` (students) or `/adboard/`
+(staff) on the same origin. There's no separate Colport, Howfar or Adboard process
+and no extra ports.
+
+The demo accounts come from [seed.js](colport/backend/src/scripts/seed.js) (`npm run seed:colport`):
+
+- **Student:** index number `FSCE/PRI/21/0048` or `adjekwaboat@gmail.com`
+- **Staff:** `it@fosco.edu`, `principal@fosco.edu`, `registry@fosco.edu`, `accounts@fosco.edu` and others
+- **Password:** `ChangeMe@123` by default
+
+The seeded accounts are set to require a password on first use (`passwordSetupRequired: true`). So the first time you sign in, the portal sends you to the app's one-time-code screen to set a password. With `OTP_DELIVERY_MODE=log` in `server/.env`, the code is printed in the backend's console instead of being emailed or texted. After that, you sign in with the password you chose.
+
+If you only want to see the admin side, you can skip `db:migrate` and `seed:colport`. You still need the three variables in `server/.env`, because the backend checks for them at startup.
+
+### Lecturers (Lekcha)
+
+Lekcha at `/lekcha/` signs in with the same Colport accounts: students with their
+Howfar account, lecturers with their Adboard account (staff marked `isLecturer`).
+For now it is a shell with sign-in and an empty "My courses" page. First-time
+password setup and OTP recovery still happen in Howfar or Adboard, and Lekcha's
+sign-in page links there. The website can hand off to Lekcha by adding
+`app: "lekcha"` to its `POST /api/colport/api/auth/portal/login` request.
+
+## If sign-in fails
+
+- **"Sign in failed" with a 504.** The frontend on :5173 couldn't reach the backend on :4000. Usually the backend crashed at startup. Look at the `server` lines in the `npm run dev` output. The most common message is `Missing required env vars: JWT_ACCESS_SECRET, JWT_REFRESH_SECRET, DATABASE_URL`, which means `server/.env` is missing or incomplete.
+- **Upgrading from the old layout, where Colport ran on its own.** Colport used to read `colport/backend/.env`, which is now ignored. Copy its values into `server/.env` and set `PORT=4000`. To keep using its existing database, put that database's address in either `DATABASE_URL` or `COLPORT_DATABASE_URL`.
+- **"Invalid credentials. OTP recovery is now enabled."** That account has had too many wrong passwords. Use the "Use a one-time code" link and read the code from the backend console. Running `npm run seed:colport` again won't help, because it only sets a password when it first creates an account.

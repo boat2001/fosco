@@ -1,0 +1,519 @@
+.payfees-page {
+  --pf-border: var(--brand-100);
+  --pf-panel: #ffffff;
+  --pf-soft: var(--brand-25);
+  --pf-text: var(--brand-800);
+  --pf-subtext: #4f6889;
+  --pf-blue: var(--brand-500);
+
+  display: grid;
+  gap: 0.85rem;
+}
+
+.payfees-page .payfees-main-grid {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.payfees-page .payfees-loading {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.payfees-page .payfees-error-text {
+  margin: 0;
+  border: 1px solid #f2c2ca;
+  background: #fff3f6;
+  color: #9f1f35;
+  border-radius: 12px;
+  padding: 0.7rem 0.8rem;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.payfees-page .payfees-focus-head,
+.payfees-page .payfees-status-notice,
+.payfees-page .payfees-priority-strip,
+.payfees-page .payfees-checkout-shell,
+.payfees-page .payfees-panel,
+.payfees-page .payfees-state-card {
+  border: 1px solid var(--pf-border);
+  border-radius: 14px;
+  background: var(--pf-panel);
+}
+
+.payfees-page .payfees-focus-head {
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.65rem;
+  box-shadow: 0 10px 24px color-mix(in srgb, var(--brand-800) 7%, transparent);
+}
+
+.payfees-page .payfees-topbar {
+  display: flex;
+  align-items: center;
+}
+
+.payfees-page .back-btn {
+  border: 1px solid var(--brand-100);
+  background: var(--brand-50);
+  color: var(--brand-700);
+  border-radius: 10px;
+  padding: 0.5rem 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.payfees-page .back-btn:hover {
+  background: var(--brand-50);
+}
+
+.payfees-page .payfees-title-row {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.payfees-page .page-head {
+  margin: 0;
+  color: var(--pf-text);
+}
+
+.payfees-page .payfees-title-row p {
+  margin: 0;
+  color: var(--pf-subtext);
+  font-size: 0.84rem;
+}
+
+.payfees-page .payfees-status-notice {
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.3rem;
+  background: var(--brand-25);
+}
+
+.payfees-page .payfees-status-notice h2,
+.payfees-page .payfees-status-notice p,
+.payfees-page .payfees-status-notice small {
+  margin: 0;
+}
+
+.payfees-page .payfees-status-notice h2 {
+  font-size: 0.98rem;
+  color: var(--brand-800);
+}
+
+.payfees-page .payfees-status-notice p {
+  font-size: 0.83rem;
+  color: #4f6788;
+}
+
+.payfees-page .payfees-status-notice small {
+  font-size: 0.75rem;
+  color: #5f7594;
+}
+
+.payfees-page .payfees-status-actions {
+  margin-top: 0.35rem;
+}
+
+.payfees-page .payfees-status-notice.success {
+  background: #edfbf3;
+  border-color: #bde6ce;
+}
+
+.payfees-page .payfees-status-notice.error {
+  background: #fff0f2;
+  border-color: #f1c5cc;
+}
+
+.payfees-page .payfees-status-notice.warning {
+  background: #fff7eb;
+  border-color: #f4ddb8;
+}
+
+.payfees-page .payfees-priority-strip {
+  padding: 0.75rem 0.9rem;
+  display: grid;
+  gap: 0.16rem;
+  background: var(--pf-soft);
+  box-shadow: 0 10px 22px color-mix(in srgb, var(--brand-800) 5%, transparent);
+}
+
+.payfees-page .payfees-priority-strip span {
+  font-size: 0.73rem;
+  color: #5a7393;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.payfees-page .payfees-priority-strip strong {
+  color: var(--brand-800);
+  font-size: 1.4rem;
+}
+
+.payfees-page .payfees-checkout-shell {
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.85rem;
+  box-shadow: 0 16px 28px color-mix(in srgb, var(--brand-800) 7%, transparent);
+}
+
+.payfees-page .payfees-checkout-head h2 {
+  margin: 0;
+  color: var(--brand-800);
+  font-size: 1.07rem;
+}
+
+.payfees-page .payfees-checkout-head p {
+  margin: 0.2rem 0 0;
+  color: var(--pf-subtext);
+  font-size: 0.83rem;
+}
+
+.payfees-page .payfees-method-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.55rem;
+}
+
+.payfees-page .payfees-method-grid button {
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  background: var(--brand-25);
+  padding: 0.62rem 0.58rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  text-align: left;
+  gap: 0.45rem;
+}
+
+.payfees-page .payfees-method-grid button:hover {
+  border-color: var(--brand-200);
+}
+
+.payfees-page .payfees-method-grid button.active {
+  border-color: var(--pf-blue);
+  background: var(--brand-50);
+}
+
+.payfees-page .method-icon {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: var(--brand-50);
+  color: var(--brand-700);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.98rem;
+}
+
+.payfees-page .method-text {
+  display: grid;
+  min-width: 0;
+}
+
+.payfees-page .method-text strong {
+  font-size: 0.82rem;
+  color: var(--brand-800);
+}
+
+.payfees-page .method-text small {
+  color: #546d8f;
+  font-size: 0.72rem;
+  line-height: 1.22;
+}
+
+.payfees-page .payfees-checkout-card {
+  border: 1px solid var(--pf-border);
+  border-radius: 12px;
+  background: var(--brand-25);
+  padding: 0.8rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.payfees-page .amount-label {
+  font-size: 0.79rem;
+  color: #4a6485;
+  font-weight: 700;
+}
+
+.payfees-page input,
+.payfees-page select,
+.payfees-page textarea {
+  border: 1px solid var(--brand-100);
+  border-radius: 10px;
+  padding: 0.62rem 0.68rem;
+  font-size: 0.94rem;
+  background: #ffffff;
+  width: 100%;
+}
+
+.payfees-page input:focus,
+.payfees-page select:focus,
+.payfees-page textarea:focus {
+  border-color: var(--brand-500);
+  outline: 2px solid color-mix(in srgb, var(--brand-500) 15%, transparent);
+}
+
+.payfees-page .payfees-total-line {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--brand-700);
+}
+
+.payfees-page .payfees-total-line strong {
+  color: var(--brand-800);
+  font-size: 1.02rem;
+}
+
+.payfees-page .payfees-total-line span {
+  color: #637a98;
+  font-size: 0.76rem;
+}
+
+.payfees-page .payfees-primary-action {
+  width: 100%;
+  border: 1px solid var(--brand-500);
+  background: linear-gradient(140deg, var(--brand-500), var(--brand-600));
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 800;
+  border-radius: 10px;
+  min-height: 44px;
+}
+
+.payfees-page .payfees-primary-action:hover {
+  background: linear-gradient(140deg, var(--brand-500), var(--brand-700));
+}
+
+.payfees-page .payfees-primary-action:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.payfees-page .payfees-trust-note {
+  margin: 0;
+  font-size: 0.77rem;
+  color: var(--brand-600);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.payfees-page .payfees-trust-note svg {
+  color: #2f8c73;
+  font-size: 1rem;
+  flex-shrink: 0;
+}
+
+.payfees-page .payfees-panel {
+  padding: 0.85rem;
+  display: grid;
+  gap: 0.75rem;
+  box-shadow: 0 12px 22px color-mix(in srgb, var(--brand-800) 5%, transparent);
+}
+
+.payfees-page .payfees-panel h2 {
+  margin: 0;
+  font-size: 1rem;
+  color: var(--brand-800);
+}
+
+.payfees-page .payfees-panel p {
+  margin: 0;
+  color: #516b8d;
+  font-size: 0.83rem;
+}
+
+.payfees-page .payfees-manual .manual-disclosure {
+  border-radius: 10px;
+  border: 1px solid var(--pf-border);
+  background: var(--brand-25);
+  padding: 0.72rem;
+}
+
+.payfees-page .payfees-manual .manual-disclosure summary {
+  list-style: none;
+  display: grid;
+  gap: 0.1rem;
+  cursor: pointer;
+}
+
+.payfees-page .payfees-manual .manual-disclosure summary::-webkit-details-marker {
+  display: none;
+}
+
+.payfees-page .payfees-manual .manual-disclosure summary span {
+  font-size: 0.87rem;
+  font-weight: 700;
+  color: var(--brand-700);
+}
+
+.payfees-page .payfees-manual .manual-disclosure summary small {
+  color: #617a99;
+  font-size: 0.74rem;
+}
+
+.payfees-page .manual-channel-list {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.6rem;
+}
+
+.payfees-page .channel-card {
+  border: 1px solid var(--pf-border);
+  border-radius: 11px;
+  background: #ffffff;
+  text-align: left;
+  padding: 0.72rem;
+  display: grid;
+  gap: 0.24rem;
+}
+
+.payfees-page .channel-card.active {
+  border-color: var(--brand-300);
+  background: var(--brand-25);
+}
+
+.payfees-page .channel-card h3 {
+  margin: 0 0 0.1rem;
+  font-size: 0.9rem;
+  color: var(--brand-800);
+}
+
+.payfees-page .channel-card p {
+  margin: 0;
+  font-size: 0.76rem;
+  color: var(--brand-700);
+}
+
+.payfees-page .instruction-banner {
+  margin-top: 0.72rem;
+  border: 1px solid #f1d2a2;
+  background: #fff6ea;
+  color: #915411;
+  border-radius: 10px;
+  padding: 0.56rem 0.68rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.payfees-page .manual-proof-form {
+  margin-top: 0.8rem;
+  display: grid;
+  gap: 0.65rem;
+}
+
+.payfees-page .manual-proof-form h3 {
+  margin: 0;
+  color: var(--brand-800);
+  font-size: 0.95rem;
+}
+
+.payfees-page .manual-proof-form label {
+  display: grid;
+  gap: 0.28rem;
+  font-size: 0.81rem;
+  color: var(--brand-700);
+  font-weight: 700;
+}
+
+.payfees-page .payfees-state-card {
+  background: var(--brand-25);
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.payfees-page .payfees-state-card h2,
+.payfees-page .payfees-state-card p {
+  margin: 0;
+}
+
+.payfees-page .payfees-state-card .state-subtext {
+  color: #526a89;
+  font-size: 0.82rem;
+}
+
+.payfees-page .payfees-state-card.pending {
+  background: #fff6e9;
+  border-color: #f4ddb8;
+}
+
+.payfees-page .state-spinner {
+  display: inline-flex;
+  font-size: 1.3rem;
+  color: var(--brand-700);
+  animation: payfees-spin 1s linear infinite;
+}
+
+.payfees-page .payfees-muted {
+  margin: 0;
+  color: #5f7491;
+  font-size: 0.82rem;
+}
+
+@keyframes payfees-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (min-width: 480px) {
+  .payfees-page {
+    gap: 0.95rem;
+  }
+
+  .payfees-page .payfees-focus-head,
+  .payfees-page .payfees-checkout-shell,
+  .payfees-page .payfees-panel,
+  .payfees-page .payfees-status-notice,
+  .payfees-page .payfees-priority-strip {
+    padding: 0.9rem;
+  }
+
+  .payfees-page .manual-proof-form {
+    gap: 0.72rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .payfees-page .payfees-method-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .payfees-page .manual-channel-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 920px) {
+  .main.payfees-page {
+    max-width: 640px;
+    margin: 0 auto;
+  }
+}
+
+@media (min-width: 1120px) {
+  .payfees-page {
+    gap: 1rem;
+  }
+
+  .payfees-page .payfees-focus-head,
+  .payfees-page .payfees-status-notice,
+  .payfees-page .payfees-priority-strip,
+  .payfees-page .payfees-checkout-shell,
+  .payfees-page .payfees-panel {
+    border-radius: 16px;
+  }
+}

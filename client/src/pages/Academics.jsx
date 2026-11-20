@@ -24,7 +24,7 @@ export function Admission() {
   return (
     <PageLayout
       title="Admission"
-      lead={`Apply for the four-year Bachelor of Education degree, ${ADMISSIONS.academicYear}.`}
+      description={`Apply for the four-year Bachelor of Education degree, ${ADMISSIONS.academicYear}.`}
     >
       <div className={`admit-status${closed ? ' admit-status--closed' : ''}`}>
         <div>
@@ -109,7 +109,7 @@ export function Departments() {
   return (
     <PageLayout
       title="Departments"
-      lead={`${TEACHING_STAFF.length} academic departments preparing teachers for Ghana’s basic schools.`}
+      description={`${TEACHING_STAFF.length} academic departments preparing teachers for Ghana’s basic schools.`}
     >
       <div className="dept-list">
         {TEACHING_STAFF.map((group, i) => {
@@ -154,7 +154,7 @@ export function Department() {
   return (
     <PageLayout
       title={name}
-      lead={DEPARTMENTS.find((d) => d.href === pathname)?.summary}
+      description={DEPARTMENTS.find((d) => d.href === pathname)?.summary}
     >
       <Block>
         <div className="about-intro">
@@ -209,7 +209,7 @@ export function AcademicCalendar() {
   const past = CALENDAR.semesters.every((s) => s.entries.every((e) => (e.end || e.start) < today));
 
   return (
-    <PageLayout title="Academic Calendar" lead={`Key dates for the ${CALENDAR.year} academic year, semester by semester.`}>
+    <PageLayout title="Academic Calendar" description={`Key dates for the ${CALENDAR.year} academic year, semester by semester.`}>
       {past && (
         <Note title={`Showing the ${CALENDAR.year} calendar`}>
           This is the most recent calendar the College has published. Dates for the new academic year will appear
@@ -280,7 +280,7 @@ const PROGRAMME_FACTS = [
 
 export function Programmes() {
   return (
-    <PageLayout title="Academic Programmes" lead="Two four-year Bachelor of Education degrees, for the primary and junior high school classroom.">
+    <PageLayout title="Academic Programmes" description="Two four-year Bachelor of Education degrees, for the primary and junior high school classroom.">
       <div className="programmes">
         {PROGRAMMES.map((p) => (
           <Link key={p.slug} to={p.href} className="programme-card">
@@ -328,7 +328,7 @@ export function Programme() {
   const other = PROGRAMMES.find((p) => p !== programme);
 
   return (
-    <PageLayout title={programme.name} lead={programme.award}>
+    <PageLayout title={programme.name} description={programme.award}>
       <Block>
         <div className="about-intro about-intro--media-first">
           <div className="framed">

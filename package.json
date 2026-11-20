@@ -6,14 +6,19 @@
   "type": "module",
   "workspaces": [
     "server",
-    "client"
+    "client",
+    "colport/backend",
+    "colport/howfar",
+    "colport/adboard",
+    "colport/lekcha"
   ],
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
     "dev:server": "npm run dev --workspace server",
-    "dev:client": "npm run dev --workspace client",
-    "build": "npm run build --workspace client",
+    "dev:client": "node scripts/dev-frontend.mjs",
+    "build": "node scripts/build-frontend.mjs",
     "seed": "npm run seed --workspace server",
+    "seed:notices": "npm run seed:notices --workspace server",
     "start": "npm run start --workspace server",
     "scrape:pages": "node scripts/scrape-pages.mjs",
     "scrape:images": "node scripts/scrape-images.mjs",
@@ -24,11 +29,16 @@
     "sync:pages": "node scripts/sync-pages.mjs",
     "check:pages": "node scripts/check-pages.mjs",
     "check:media": "node scripts/check-media.mjs",
-    "lqip": "node scripts/extract-lqip.mjs"
+    "lqip": "node scripts/extract-lqip.mjs",
+    "db:generate": "node scripts/colport-db.mjs generate",
+    "db:migrate": "node scripts/colport-db.mjs migrate",
+    "seed:colport": "node scripts/colport-db.mjs seed",
+    "check:integration": "node scripts/check-integration.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
-    "node-html-parser": "^9.0.0"
+    "node-html-parser": "^9.0.0",
+    "http-proxy-middleware": "^3.0.5"
   },
   "engines": {
     "node": ">=20"

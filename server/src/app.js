@@ -1,4 +1,5 @@
 import express from 'express';
+import colportApp from '../../colport/backend/src/app.js';
 import compression from 'compression';
 import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
@@ -30,7 +31,8 @@ app.use(
         scriptSrc: ["'self'"],
         // React writes element styles through CSSOM, but the page still carries a
         // handful of style attributes that need this.
-        styleSrc: ["'self'", "'unsafe-inline'"],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
         imgSrc: ["'self'", 'data:'],
         connectSrc: ["'self'"],
         // The contact page embeds an OpenStreetMap view.
@@ -43,6 +45,8 @@ app.use(
   })
 );
 app.use(compression());
+// Mount before website body parsing: payment webhooks require their raw body.
+app.use('/api/colport', colportApp);
 app.use(express.json({ limit: '1mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
@@ -66,7 +70,18 @@ app.use(
 );
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: 86400000 }));
 
-// Running `npm start` locally after a build serves the SPA from here; on Vercel the CDN does.
+// All four frontends share one build artifact and one origin.
+for (const name of ['howfar', 'adboard', 'lekcha']) {
+  const dist = path.join(CLIENT_DIST, name);
+  app.use('/' + name, express.static(dist, { index: false }));
+  app.get(['/' + name, '/' + name + '/*'], (req, res) => {
+    if (!existsSync(path.join(dist, 'index.html'))) return res.status(503).send('Run npm run build first.');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(dist, 'index.html'));
+  });
+}
+
+// The website is the final SPA fallback.
 if (existsSync(CLIENT_DIST)) {
   app.use(
     express.static(CLIENT_DIST, {

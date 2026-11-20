@@ -1,0 +1,61 @@
+.app-switcher { position: relative; display: flex; align-items: center; }
+
+.app-switcher__toggle {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: inherit;
+  font-size: 1.5rem;
+  cursor: pointer;
+}
+.app-switcher__toggle:hover,
+.app-switcher__toggle[aria-expanded="true"] { background: var(--brand-50, #eef6f1); }
+
+.app-switcher__menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1000;
+  width: 260px;
+  padding: 8px;
+  border: 1px solid var(--colport-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--colport-surface, #fff);
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+}
+
+.app-switcher__title {
+  margin: 4px 8px 8px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--colport-muted, #64748b);
+}
+
+.app-switcher__item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  padding: 10px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+.app-switcher__item:hover { background: var(--brand-50, #eef6f1); }
+.app-switcher__item.is-current { background: var(--brand-100, #dcefe3); cursor: default; }
+.app-switcher__item strong { font-size: 0.95rem; }
+.app-switcher__item span { font-size: 0.8rem; color: var(--colport-muted, #64748b); }
+
+@media (max-width: 480px) {
+  .app-switcher__menu { position: fixed; top: 64px; right: 16px; left: 16px; width: auto; }
+}

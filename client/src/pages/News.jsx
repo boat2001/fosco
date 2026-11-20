@@ -32,7 +32,7 @@ export default function News() {
   const today = new Date();
 
   return (
-    <PageLayout title="News" lead="Stories, ceremonies and milestones from Foso College of Education.">
+    <PageLayout title="News" description="Stories, ceremonies and milestones from Foso College of Education.">
       {loading && <Loading rows={3} />}
       {error && <ErrorState error={error} />}
 

@@ -24,10 +24,10 @@
 .eyebrow { font-family: var(--font-body); font-size: .75rem; letter-spacing: .1em; }
 .eyebrow::before { width: 20px; height: 3px; animation: none; }
 .header__portal::after { animation: none; transform: none; }
-.brand img { width: 236px; height: auto; max-width: 100%; transform: none; }
-.brand { width: 236px; }
-.header__inner { min-height: 76px; }
-:root { --header-h: 76px; }
+.brand img { width: 280px; height: auto; max-width: 100%; transform: none; }
+.brand { width: 280px; }
+.header__inner { min-height: var(--header-h); }
+:root { --header-h: 112px; }
 .nav__link, .nav__toggle { min-height: 44px; }
 .nav__row { display: flex; align-items: center; }
 .nav__toggle { display: grid; place-items: center; width: 30px; color: var(--heading); border-radius: 6px; }
@@ -104,7 +104,8 @@
 .section--dots::before { display: none; }
 @media (max-width: 959px) { .hero__frame { border-radius: 12px; } }
 @media (max-width: 600px) {
-  .brand { width: 190px; }
+  :root { --header-h: 88px; }
+  .brand { width: clamp(180px, 56vw, 220px); }
   .content-images { grid-template-columns: 1fr; }
   .content-page__actions { width: 100%; }
   .content-page__actions .btn { flex: 1 1 180px; }

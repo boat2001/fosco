@@ -285,7 +285,20 @@ function About() {
   return (
     <section className="section">
       <div className="container split">
-        <Reveal variant="left">
+        <Reveal variant="left" className="framed framed--badge">
+          <img
+            src="/media/2022/07/99A5211-2.jpg"
+            alt="Students of Foso College of Education on campus"
+            loading="lazy"
+            style={{ aspectRatio: '4/3' }}
+          />
+          <div className="framed__badge">
+            <b>{new Date().getFullYear() - SITE.established}</b>
+            <span>Years</span>
+          </div>
+        </Reveal>
+
+        <Reveal variant="right" delay={120}>
           <SectionHead
             eyebrow={`Established ${SITE.established}`}
             title="A place of learning, expression and innovation"
@@ -304,19 +317,6 @@ function About() {
           <div style={{ marginTop: 'var(--space-6)', display: 'flex', gap: 'var(--space-3)', flexWrap: 'wrap' }}>
             <Link to="/about-us" className="btn btn--primary">Read our story</Link>
             <Link to="/mission-vision" className="btn btn--outline">Mission &amp; Vision</Link>
-          </div>
-        </Reveal>
-
-        <Reveal variant="right" className="framed framed--badge" delay={120}>
-          <img
-            src="/media/2022/07/99A5211-2.jpg"
-            alt="Students of Foso College of Education on campus"
-            loading="lazy"
-            style={{ aspectRatio: '4/3' }}
-          />
-          <div className="framed__badge">
-            <b>{new Date().getFullYear() - SITE.established}</b>
-            <span>Years</span>
           </div>
         </Reveal>
       </div>
@@ -418,7 +418,7 @@ function Principal() {
         <Reveal variant="left" className="framed">
           {/* Source is landscape (1000x866); forcing a portrait ratio crops the cap. */}
           <img src={PRINCIPAL.image} alt={PRINCIPAL.name} loading="lazy" />
-          <Stamp label="THE PRINCIPAL" ring="FOSO COLLEGE OF EDUCATION ★ EST. 1965 ★" className="stamp--corner" />
+          <Stamp label="The Principal" className="stamp--corner" />
         </Reveal>
         <Reveal variant="right" delay={120}>
           <SectionHead eyebrow="Welcome" title="Message from the Principal" />
@@ -464,10 +464,10 @@ function LatestNews() {
         {loading ? (
           <Loading />
         ) : (
-          <div className="grid grid--3">
+          <div className="news-layout">
             {(data?.items || []).map((post, i) => (
-              <Reveal key={post.slug} delay={i * 100}>
-                <NewsCard post={post} />
+              <Reveal key={post.slug} delay={i * 100} className={i === 0 ? 'news-layout__lead' : undefined}>
+                <NewsCard post={post} featured={i === 0} />
               </Reveal>
             ))}
           </div>
@@ -513,9 +513,9 @@ function CallToAction() {
       <div className="container container--narrow" style={{ textAlign: 'center', position: 'relative' }}>
         <Reveal>
           <span className="hero__eyebrow">{ADMISSIONS.academicYear} admissions{closed ? " information" : " are open"}</span>
-          <h2 style={{ color: '#fff', marginBottom: 'var(--space-4)' }}>Ready to train as a teacher?</h2>
+          <h2 style={{ color: '#fff', marginBottom: 'var(--space-4)' }}>Ready to be trained as a Professional Teacher?</h2>
           <p style={{ color: 'rgba(255,255,255,0.8)', marginBottom: 'var(--space-6)' }}>
-            {closed ? "Explore the four-year Bachelor of Education programme. Contact the College for the next application window." : <>Apply for the four-year Bachelor of Education programme by {ADMISSIONS.deadline}.</>}
+            {closed ? "Explore the four-year Bachelor of Education programme." : <>Apply for the four-year Bachelor of Education programme by {ADMISSIONS.deadline}.</>}
           </p>
           <div style={{ display: 'flex', gap: 'var(--space-3)', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link to="/admission-to-foso-college-of-education" className="btn btn--primary btn--lg">

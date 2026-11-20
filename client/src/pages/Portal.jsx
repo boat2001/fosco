@@ -12,7 +12,7 @@ const LAST_SEEN_KEY = 'fosco:last-seen';
 
 /*
  * One sign-in form, three audiences. Everything that differs between them —
- * the identifier they type and the copy — lives here, so adding a fourth is a
+ * the identifier they type and the copy — lives here, so adding another is a
  * data change rather than a layout change.
  */
 const ROLES = {
@@ -26,32 +26,20 @@ const ROLES = {
     app: 'howfar',
     audience: 'student',
   },
-  lecturer: {
-    label: 'Lecturers',
-    icon: 'book',
-    title: 'Lecturer sign in',
-    intro: 'Your classes, announcements and office chat — in Adboard.',
-    idLabel: 'Staff email or phone',
-    idPlaceholder: 'you@fosco.edu.gh',
-    app: 'adboard',
-    audience: 'staff',
-  },
-  admin: {
-    label: 'Administrators',
-    short: 'Admin',
-    icon: 'shield',
-    title: 'Administrator sign in',
-    intro: 'Accounts, registry and College offices — in Adboard.',
+  staff: {
+    label: 'Staff',
+    icon: 'users',
+    title: 'Staff sign in',
+    intro: 'Lecturers and College offices — classes, accounts, registry and office chat in Adboard.',
     idLabel: 'Staff email or phone',
     idPlaceholder: 'you@fosco.edu.gh',
     app: 'adboard',
     audience: 'staff',
   },
   website: {
-    label: 'Website',
-    short: 'Web',
-    icon: 'megaphone',
-    title: 'Website editors',
+    label: 'Admin',
+    icon: 'shield',
+    title: 'Website admin',
     intro: 'Post notices, publish news and manage events on this website.',
     idLabel: 'Username',
     idPlaceholder: 'Your username',
@@ -64,7 +52,9 @@ const ROLE_KEYS = Object.keys(ROLES);
 function useRememberedRole() {
   const [role, setRole] = useState(() => {
     try {
-      const saved = localStorage.getItem(ROLE_KEY);
+      let saved = localStorage.getItem(ROLE_KEY);
+      // Lecturers and administrators used to be separate tabs; both are staff now.
+      if (saved === 'lecturer' || saved === 'admin') saved = 'staff';
       return ROLES[saved] ? saved : 'student';
     } catch {
       return 'student';
@@ -601,7 +591,7 @@ function Happening() {
 export default function Portal() {
   useDocumentMeta(
     'Portal',
-    'Sign in to the Foso College of Education portal as a student, lecturer or administrator, and see what is happening at FOSCO.'
+    'Sign in to the Foso College of Education portal as a student or member of staff, and see what is happening at FOSCO.'
   );
 
   const navigate = useNavigate();

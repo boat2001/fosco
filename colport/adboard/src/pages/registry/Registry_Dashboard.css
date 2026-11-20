@@ -1,0 +1,470 @@
+/* Registry_Dashboard.css */
+
+.container.registry-dashboard {
+  padding: 1rem;
+  margin: 0 auto;
+}
+
+.registry-dashboard .dashboard-section {
+  margin-bottom: 2rem;
+}
+
+/* KPI Cards Grid */
+.registry-dashboard .cards.total {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+  margin: 0.5rem 0 1rem 0;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.registry-dashboard .cards.total .skeleton-card {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--colport-border);
+  background: var(--colport-surface);
+  display: grid;
+  gap: 10px;
+}
+
+/* KPI Swap Menu */
+.registry-dashboard .kpi-swap-menu {
+  position: relative;
+  z-index: 2;
+}
+
+.registry-dashboard .kpi-swap-menu.is-open {
+  z-index: 40;
+}
+
+.registry-dashboard .kpi-swap-trigger {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--colport-heading);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.registry-dashboard .kpi-swap-menu.is-open .kpi-swap-trigger,
+.registry-dashboard .kpi-swap-trigger:hover {
+  background: color-mix(in srgb, var(--brand-500) 8%, transparent);
+  border-color: color-mix(in srgb, var(--brand-500) 35%, transparent);
+  color: var(--colport-blue);
+}
+
+.registry-dashboard .kpi-swap-trigger:focus-visible {
+  outline: none;
+  border-color: var(--colport-blue);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-500) 18%, transparent);
+}
+
+.registry-dashboard .kpi-swap-options {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  min-width: 168px;
+  max-width: 208px;
+  max-height: min(260px, 45vh);
+  padding: 0.35rem;
+  border: 1px solid var(--colport-border);
+  border-radius: 0.55rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  display: grid;
+  gap: 0.2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 60;
+}
+
+.registry-dashboard .kpi-swap-option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--colport-heading);
+  border-radius: 0.4rem;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.registry-dashboard .kpi-swap-option:hover {
+  background: color-mix(in srgb, var(--brand-500) 8%, transparent);
+}
+
+.registry-dashboard .kpi-swap-option.is-active {
+  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+  color: var(--colport-blue);
+}
+
+.registry-dashboard .kpi-swap-option-icon {
+  width: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+.registry-dashboard .kpi-swap-option-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Stat card overrides */
+.registry-dashboard .stat-card {
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+}
+
+.registry-dashboard .stat-card.kpi-menu-open {
+  z-index: 120;
+}
+
+.registry-dashboard .stat-card-value {
+  align-items: flex-end;
+}
+
+.registry-dashboard .stat-card-value-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.registry-dashboard .stat-card-value-action {
+  align-self: flex-end;
+}
+
+/* ─── Charts section ─────────────────────────────────────────────────────── */
+
+.registry-dashboard .reg-charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.registry-dashboard .reg-chart-card {
+  /* inherits .chart-container */
+  min-height: 280px;
+}
+
+/* Horizontal bar skeleton */
+.registry-dashboard .reg-chart-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+}
+
+.registry-dashboard .reg-chart-skeleton-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Pie layout: circle left, legend right */
+.registry-dashboard .reg-pie-layout {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.registry-dashboard .reg-pie-visual {
+  position: relative;
+  flex: 0 0 auto;
+  width: 200px;
+}
+
+.registry-dashboard .reg-pie-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.registry-dashboard .reg-pie-center-value {
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: var(--colport-heading);
+  line-height: 1;
+}
+
+.registry-dashboard .reg-pie-center-label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--colport-muted);
+  margin-top: 0.2rem;
+}
+
+/* Pie legend */
+.registry-dashboard .reg-pie-legend {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.registry-dashboard .reg-pie-legend-item {
+  display: grid;
+  grid-template-columns: 10px 1fr auto auto;
+  grid-template-rows: auto 6px;
+  column-gap: 0.55rem;
+  row-gap: 0.3rem;
+  align-items: center;
+}
+
+.registry-dashboard .reg-pie-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  grid-row: 1;
+}
+
+.registry-dashboard .reg-pie-legend-name {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--colport-heading);
+  grid-row: 1;
+}
+
+.registry-dashboard .reg-pie-legend-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--colport-heading);
+  grid-row: 1;
+  text-align: right;
+}
+
+.registry-dashboard .reg-pie-legend-pct {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--colport-muted);
+  grid-row: 1;
+  text-align: right;
+  min-width: 36px;
+}
+
+.registry-dashboard .reg-pie-legend-bar {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  height: 5px;
+  background: var(--colport-border-soft);
+  border-radius: 99px;
+  overflow: hidden;
+}
+
+.registry-dashboard .reg-pie-legend-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.4s ease;
+}
+
+/* Pie loading skeleton */
+.registry-dashboard .reg-pie-loading {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  padding: 0.5rem 0;
+}
+
+.registry-dashboard .reg-pie-loading-legend {
+  flex: 1;
+}
+
+/* ─── Student breakdown tab bar ──────────────────────────────────────────── */
+
+.registry-dashboard .reg-tab-bar {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+.registry-dashboard .reg-tab-btn {
+  padding: 0.28rem 0.65rem;
+  border: 1px solid var(--colport-border);
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--colport-muted);
+  font-size: 0.625rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+  white-space: nowrap;
+}
+
+.registry-dashboard .reg-tab-btn:hover {
+  background: color-mix(in srgb, var(--brand-500) 6%, transparent);
+  border-color: color-mix(in srgb, var(--brand-500) 30%, transparent);
+  color: var(--colport-blue);
+}
+
+.registry-dashboard .reg-tab-btn.is-active {
+  background: color-mix(in srgb, var(--brand-500) 12%, transparent);
+  border-color: color-mix(in srgb, var(--brand-500) 40%, transparent);
+  color: var(--colport-blue);
+}
+
+/* ─── Staff sunburst chart ───────────────────────────────────────────────── */
+
+.registry-dashboard .reg-sunburst-wrap {
+  display: flex;
+  align-items: flex-start;
+  gap: 1.25rem;
+  padding-top: 0.25rem;
+}
+
+.registry-dashboard .reg-sunburst-chart {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.registry-dashboard .reg-sunburst-legend {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+  padding-top: 0.5rem;
+}
+
+.registry-dashboard .reg-sunburst-legend-item {
+  display: grid;
+  grid-template-columns: 10px 1fr auto;
+  grid-template-rows: auto auto;
+  column-gap: 0.5rem;
+  row-gap: 0.2rem;
+  align-items: start;
+}
+
+.registry-dashboard .reg-sunburst-legend-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 2px;
+  grid-row: 1;
+}
+
+.registry-dashboard .reg-sunburst-legend-name {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--colport-heading);
+  grid-row: 1;
+}
+
+.registry-dashboard .reg-sunburst-legend-count {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--colport-heading);
+  grid-row: 1;
+  text-align: right;
+}
+
+.registry-dashboard .reg-sunburst-legend-children {
+  grid-column: 2 / -1;
+  grid-row: 2;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+}
+
+.registry-dashboard .reg-sunburst-legend-sub {
+  font-size: 0.625rem;
+  font-weight: 500;
+  color: var(--colport-muted);
+}
+
+/* ========== RESPONSIVE ========== */
+@media (max-width: 1024px) {
+  .registry-dashboard .cards.total {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .registry-dashboard .reg-charts-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 768px) {
+  .container.registry-dashboard {
+    padding: 0.125rem;
+  }
+
+  .registry-dashboard .cards.total {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+
+  .registry-dashboard .reg-pie-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .registry-dashboard .reg-pie-visual {
+    width: 100%;
+  }
+
+  .registry-dashboard .kpi-swap-trigger {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .registry-dashboard .kpi-swap-options {
+    min-width: 154px;
+    max-width: 188px;
+  }
+
+  .registry-dashboard .reg-sunburst-wrap {
+    flex-direction: column;
+    align-items: center;
+  }
+}
+
+@media (max-width: 480px) {
+  .registry-dashboard .cards.total {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+
+  .registry-dashboard .stat-card {
+    padding: 0.5rem;
+    min-height: 80px;
+  }
+
+  .registry-dashboard .kpi-swap-trigger {
+    width: 1.42rem;
+    height: 1.42rem;
+    border-radius: 0.38rem;
+  }
+
+  .registry-dashboard .kpi-swap-options {
+    min-width: 142px;
+    max-width: 172px;
+  }
+
+  .registry-dashboard .kpi-swap-option {
+    font-size: 0.5625rem;
+  }
+}

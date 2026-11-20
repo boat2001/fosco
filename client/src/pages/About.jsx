@@ -31,7 +31,7 @@ export function AboutUs() {
   return (
     <AboutLayout
       title="About Us"
-      lead="A centre of excellence for training quality basic school teachers since 1965."
+      description="A centre of excellence for training quality basic school teachers since 1965."
     >
       <Block>
         <div className="about-intro">
@@ -124,7 +124,7 @@ export function AboutUs() {
 
 export function MissionVision() {
   return (
-    <AboutLayout title="Mission & Vision" lead="What we stand for, and the teachers we aim to produce.">
+    <AboutLayout title="Mission & Vision" description="What we stand for, and the teachers we aim to produce.">
       <Block>
         <div className="about-statements">
           <article className="about-statement">
@@ -188,12 +188,12 @@ export function MissionVision() {
 export function Principal() {
   const principal = PEOPLE['anthony-baabereyir'];
   return (
-    <AboutLayout title="The Principal" lead="Dr. Anthony Baabereyir has led Foso College of Education since November 2018.">
+    <AboutLayout title="The Principal" description="Dr. Anthony Baabereyir has led Foso College of Education since November 2018.">
       <Block>
         <div className="about-intro about-intro--media-first">
           <div className="framed">
             <Img src={PRINCIPAL.image} alt={principal.name} loading="lazy" width="1000" height="865" />
-            <Stamp label="THE PRINCIPAL" ring="FOSO COLLEGE OF EDUCATION ★ EST. 1965 ★" className="stamp--corner" />
+            <Stamp label="The Principal" className="stamp--corner" />
           </div>
           <div>
             <span className="eyebrow">Principal’s profile</span>
@@ -247,9 +247,8 @@ export function Management() {
   return (
     <AboutLayout
       title="Management"
-      lead="The team responsible for the day-to-day leadership and administration of the College."
     >
-      <Block eyebrow="College management" title="Leadership team" text="Select a member of management to view their profile.">
+      <Block eyebrow="College management" title="College Management" text="Select a member of management to view their profile.">
         <PeopleGrid entries={MANAGEMENT} />
       </Block>
       <Block>
@@ -269,7 +268,6 @@ export function Officers() {
   return (
     <AboutLayout
       title="College Officers"
-      lead="The officers who run the College’s finance, procurement, assessment, estates and IT services."
     >
       <Block eyebrow="College officers" title="Our officers" text="Select an officer to view their profile.">
         <PeopleGrid entries={OFFICERS} />
@@ -325,7 +323,7 @@ export function TeachingStaff() {
   return (
     <AboutLayout
       title="Teaching Staff"
-      lead={`${countTeaching()} tutors across ${TEACHING_STAFF.length} academic departments.`}
+      description={`${countTeaching()} tutors across ${TEACHING_STAFF.length} academic departments.`}
     >
       <div className="staff-toolbar">
         <StaffSearch query={query} setQuery={setQuery} label="Search tutors or departments" results={results} />
@@ -349,7 +347,7 @@ export function NonTeachingStaff() {
   return (
     <AboutLayout
       title="Non-Teaching Staff"
-      lead={`The ${NON_TEACHING_STAFF.length} support departments that keep the College running, from finance to the kitchen.`}
+      description={`The ${NON_TEACHING_STAFF.length} support departments that keep the College running, from finance to the kitchen.`}
     >
       <div className="staff-toolbar">
         <StaffSearch query={query} setQuery={setQuery} label="Search staff or departments" results={results} />
@@ -381,7 +379,7 @@ export function Accreditation() {
   return (
     <AboutLayout
       title="Accreditation"
-      lead="Accredited to train teachers for Ghana’s basic schools, and affiliated to the University of Cape Coast."
+      description="Accredited to train teachers for Ghana’s basic schools, and affiliated to the University of Cape Coast."
     >
       <Block>
         <div className="about-intro">

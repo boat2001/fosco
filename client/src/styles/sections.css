@@ -171,12 +171,9 @@
 /* Halls ------------------------------------------------------------------------------ */
 
 .halls { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-.hall { --hall: var(--green-700); position: relative; display: flex; flex-direction: column; gap: .3rem; padding: 1.5rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
-.hall::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; background: var(--kente); }
-.hall[data-hall='1'] { --hall: var(--navy-600); }
-.hall[data-hall='2'] { --hall: #9b2c2c; }
-.hall[data-hall='3'] { --hall: #b7791f; }
-.hall__crest { display: grid; place-items: center; width: 56px; height: 64px; margin-bottom: .75rem; background: var(--hall); color: #fff; font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
+.hall { --hall: var(--green-700); --hall-secondary: #fff; position: relative; display: flex; flex-direction: column; gap: .3rem; padding: 1.5rem; overflow: hidden; border: 1px solid var(--border); border-radius: var(--radius-lg); background: var(--surface); }
+.hall::before { content: ''; position: absolute; inset: 0 0 auto 0; height: 5px; background: linear-gradient(to right, var(--hall) 50%, var(--hall-secondary) 50%); }
+.hall__crest { display: grid; place-items: center; width: 56px; height: 64px; margin-bottom: .75rem; background: var(--hall); color: var(--hall-secondary); font-family: var(--font-head); font-size: 1.6rem; font-weight: 800; clip-path: polygon(0 0, 100% 0, 100% 72%, 50% 100%, 0 72%); }
 .hall strong { font-family: var(--font-head); font-size: 1.15rem; color: var(--heading); }
 .hall > span:last-child { font-size: .825rem; color: var(--muted); }
 

@@ -18,11 +18,12 @@ const isExternal = (href = '') => /^https?:/.test(href);
 /**
  * Interior page shell: banner with breadcrumbs taken from the main menu, then
  * the page's blocks in a container. `crumbs` overrides the menu lookup for
- * pages that aren't in the menu (a single department, say).
+ * pages that aren't in the menu (a single department, say). `description` is
+ * for search results and link previews only; the banner shows just the title.
  */
-export function PageLayout({ title, lead, description, crumbs, children }) {
+export function PageLayout({ title, description, crumbs, children }) {
   const { pathname } = useLocation();
-  useDocumentMeta(title, description || lead);
+  useDocumentMeta(title, description);
   const path = crumbs || (trail(NAV, pathname) || [])
     // A menu group named like its first page (News › News) would repeat itself.
     .filter((item, i, all) => item.label !== all[i + 1]?.label)
@@ -33,7 +34,7 @@ export function PageLayout({ title, lead, description, crumbs, children }) {
 
   return (
     <>
-      <PageBanner title={title} lead={lead} crumbs={path.length ? path : [{ label: title }]} />
+      <PageBanner title={title} crumbs={path.length ? path : [{ label: title }]} />
       <section className="section">
         <div className="container">{children}</div>
       </section>

@@ -63,16 +63,15 @@ export const admissionsOpen = (now = Date.now()) => now <= Date.parse(`${ADMISSI
 /*
  * Colport powers the signed-in portals: Howfar for students, Adboard for staff.
  * The portal page signs people in against the Colport API and hands them over
- * with a one-time code. Set the VITE_ variables per deployment; the defaults
- * suit local development alongside this site's own API on port 4000.
+ * with a one-time code. The defaults use the unified frontend and backend.
  */
 const env = import.meta.env || {};
 export const COLPORT = {
-  api: env.VITE_COLPORT_API_URL || 'http://localhost:4100/api',
+  api: import.meta.env.VITE_COLPORT_API_URL || '/api/colport/api',
   college: env.VITE_COLPORT_COLLEGE || 'foso',
   apps: {
-    howfar: { name: 'Howfar', tagline: 'Student portal', url: env.VITE_HOWFAR_URL || 'http://localhost:5175', signIn: '/login' },
-    adboard: { name: 'Adboard', tagline: 'Staff portal', url: env.VITE_ADBOARD_URL || 'http://localhost:5176', signIn: '/' },
+    howfar: { name: 'Howfar', tagline: 'Student portal', url: import.meta.env.VITE_HOWFAR_URL || '/howfar', signIn: '/login' },
+    adboard: { name: 'Adboard', tagline: 'Staff portal', url: import.meta.env.VITE_ADBOARD_URL || '/adboard', signIn: '/' },
   },
 };
 

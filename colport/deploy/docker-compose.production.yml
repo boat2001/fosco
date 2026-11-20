@@ -1,0 +1,94 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-colport}
+      POSTGRES_USER: ${POSTGRES_USER:-colport}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me}
+    volumes:
+      - colport_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-colport} -d ${POSTGRES_DB:-colport}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ../backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../backend/.env.production
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://colport:change-me@postgres:5432/colport}
+      NODE_ENV: production
+      PORT: 4000
+    ports:
+      - "${BACKEND_PORT:-4000}:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost:4000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 6
+
+  howfar:
+    build:
+      context: ../howfar
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${HOWFAR_VITE_API_BASE_URL:-http://localhost:4000/api}
+    restart: unless-stopped
+    ports:
+      - "${HOWFAR_PORT:-8080}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  adboard:
+    build:
+      context: ../adboard
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${ADBOARD_VITE_API_BASE_URL:-http://localhost:4000/api}
+    restart: unless-stopped
+    ports:
+      - "${ADBOARD_PORT:-8081}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+  godview:
+    build:
+      context: ../godview
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${GODVIEW_VITE_API_BASE_URL:-http://localhost:4000/api}
+    restart: unless-stopped
+    ports:
+      - "${GODVIEW_PORT:-8082}:80"
+    depends_on:
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O - http://localhost/health || exit 1"]
+      interval: 20s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  colport_db_data:

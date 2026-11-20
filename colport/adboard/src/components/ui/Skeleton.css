@@ -1,0 +1,45 @@
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--brand-50) 60%, transparent) 0%,
+    rgba(248, 249, 250, 0.85) 50%,
+    color-mix(in srgb, var(--brand-50) 60%, transparent) 100%
+  );
+  border-radius: var(--radius-md);
+  min-height: 14px;
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+}
+
+.skeleton.text {
+  height: 12px;
+  border-radius: 999px;
+}
+
+.skeleton.circle {
+  border-radius: 50%;
+}
+
+.skeleton.round {
+  border-radius: 999px;
+}
+
+@keyframes skeleton-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}

@@ -1,0 +1,701 @@
+/* Accounts_Dashboard.css - COMPACT VERSION */
+
+/* Layout Containers */
+.container.accounts-dashboard {
+  padding: 1rem 1rem;
+  margin: 0 auto;
+}
+
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  margin-top: 2rem;
+}
+
+/* Sections */
+.dashboard-section {
+  margin-bottom: 2rem;
+}
+
+.section-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+}
+
+.section-title {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--colport-heading);
+  margin: 0;
+}
+
+.section-subtitle {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: var(--colport-muted);
+  margin: 0 0 0.5rem 0;
+}
+
+.dashboard-demo-note {
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--brand-100);
+  background: var(--brand-25);
+  color: var(--brand-700);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.view-all {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  color: var(--colport-blue);
+  text-decoration: none;
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+/* KPIs Grid - COMPACT */
+.cards.total {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 1.5rem;
+  margin: 0.5rem 0 1rem 0;
+  overflow: visible;
+  isolation: isolate;
+}
+
+.cards.total .skeleton-card {
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--colport-border);
+  background: var(--colport-surface);
+  display: grid;
+  gap: 10px;
+}
+
+.accounts-dashboard .kpi-swap-menu {
+  position: relative;
+  z-index: 2;
+}
+
+.accounts-dashboard .kpi-swap-menu.is-open {
+  z-index: 40;
+}
+
+.accounts-dashboard .kpi-swap-trigger {
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 0.45rem;
+  border: 1px solid rgba(15, 23, 42, 0.16);
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--colport-heading);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+
+.accounts-dashboard .kpi-swap-menu.is-open .kpi-swap-trigger,
+.accounts-dashboard .kpi-swap-trigger:hover {
+  background: color-mix(in srgb, var(--brand-500) 8%, transparent);
+  border-color: color-mix(in srgb, var(--brand-500) 35%, transparent);
+  color: var(--colport-blue);
+}
+
+.accounts-dashboard .kpi-swap-options {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 0.35rem);
+  min-width: 168px;
+  max-width: 208px;
+  max-height: min(260px, 45vh);
+  padding: 0.35rem;
+  border: 1px solid var(--colport-border);
+  border-radius: 0.55rem;
+  background: #fff;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  display: grid;
+  gap: 0.2rem;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 60;
+}
+
+.accounts-dashboard .kpi-swap-option {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: var(--colport-heading);
+  border-radius: 0.4rem;
+  padding: 0.35rem 0.45rem;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.2;
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.accounts-dashboard .kpi-swap-option:hover {
+  background: color-mix(in srgb, var(--brand-500) 8%, transparent);
+}
+
+.accounts-dashboard .kpi-swap-option.is-active {
+  background: color-mix(in srgb, var(--brand-500) 14%, transparent);
+  color: var(--colport-blue);
+}
+
+.accounts-dashboard .kpi-swap-option-icon {
+  width: 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  flex-shrink: 0;
+}
+
+.accounts-dashboard .kpi-swap-option-text {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accounts-dashboard .stat-card-value {
+  align-items: flex-end;
+}
+
+.accounts-dashboard .stat-card-value-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.accounts-dashboard .stat-card-value-action {
+  align-self: flex-end;
+}
+
+.accounts-dashboard .stat-card {
+  position: relative;
+  overflow: visible;
+  z-index: 1;
+}
+
+.accounts-dashboard .stat-card.kpi-menu-open {
+  z-index: 120;
+}
+
+.accounts-dashboard .kpi-swap-trigger:focus-visible {
+  outline: none;
+  border-color: var(--colport-blue);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--brand-500) 18%, transparent);
+}
+
+/* Action Center - COMPACT */
+.action-center {
+  background: var(--colport-surface);
+  border: 1px solid var(--colport-border);
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 1rem;
+}
+
+.approval-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem;
+  border-bottom: 1px solid var(--colport-border-soft);
+  transition: background 0.2s ease;
+}
+
+.approval-item:last-child {
+  border-bottom: none;
+}
+
+.approval-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.approval-student {
+  font-weight: 600;
+  color: var(--colport-heading);
+  margin-bottom: 0.125rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.approval-details {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.6875rem;
+  color: var(--colport-muted);
+}
+
+.approval-details span {
+  display: inline-flex;
+  align-items: center;
+}
+
+.approval-amount {
+  font-weight: 600;
+  color: var(--colport-green);
+}
+
+.approval-method,
+.approval-time {
+  padding: 0.125rem 0.25rem;
+  background: var(--colport-surface-alt);
+  border-radius: 3px;
+  font-size: 0.625rem;
+}
+
+.approval-actions {
+  display: flex;
+  gap: 0.25rem;
+  flex-shrink: 0;
+}
+
+/* Quick Actions - COMPACT */
+.quick-actions {
+  background: var(--colport-surface-alt);
+  border-radius: 8px;
+  padding: 0.875rem;
+}
+
+.action-buttons {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 0.375rem;
+}
+
+.action-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  background: var(--colport-surface);
+  border: 1px solid var(--colport-border);
+  border-radius: 6px;
+  padding: 0.5rem 0.625rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--colport-muted);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-align: center;
+  min-height: 36px;
+}
+
+.action-btn:hover {
+  border-color: var(--colport-blue);
+  color: var(--colport-blue);
+}
+
+/* Recent Activity - COMPACT */
+.recent-activity {
+  background: var(--colport-surface);
+  border: 1px solid var(--colport-border);
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.transactions-container {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.transactions-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 400px;
+}
+
+.transactions-table th {
+  text-align: left;
+  padding: 0.625rem 0.75rem;
+  background: var(--colport-surface-alt);
+  font-size: 0.625rem;
+  font-weight: 600;
+  color: var(--colport-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  border-bottom: 1px solid var(--colport-border);
+}
+
+.transactions-table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--colport-border-soft);
+  font-size: 0.6875rem;
+  color: var(--colport-muted);
+}
+
+.transactions-table tr:last-child td {
+  border-bottom: none;
+}
+
+.transactions-table tr:hover {
+  background: #fafafa;
+}
+
+.transaction-student {
+  display: flex;
+  flex-direction: column;
+  gap: 0.125rem;
+}
+
+.student-name {
+  font-weight: 600;
+  color: var(--colport-heading);
+  font-size: 0.75rem;
+}
+
+.transaction-details {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+  color: var(--colport-muted);
+}
+
+.method {
+  padding: 0.125rem 0.25rem;
+  background: var(--colport-surface-alt);
+  border-radius: 3px;
+}
+
+.amount {
+  font-weight: 600;
+  color: var(--colport-heading);
+  font-size: 0.75rem;
+}
+
+.status-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.status-icon {
+  font-size: 0.75rem;
+}
+
+.status-icon.verified {
+  color: var(--colport-green);
+}
+
+.status-icon.pending {
+  color: var(--colport-amber);
+}
+
+.status-icon.failed {
+  color: var(--colport-red);
+}
+
+.status-label {
+  font-weight: 500;
+  font-size: 0.5625rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: 3px;
+  white-space: nowrap;
+}
+
+.status-label.verified {
+  background: #e8f5e9;
+  color: var(--colport-green);
+}
+
+.status-label.pending {
+  background: #fff3e0;
+  color: var(--colport-amber);
+}
+
+.status-label.failed {
+  background: #ffebee;
+  color: var(--colport-red);
+}
+
+/* Buttons - COMPACT */
+.accounts-dashboard .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 5px;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  min-height: 30px;
+}
+
+.accounts-dashboard .btn-primary {
+  background: var(--colport-blue);
+  color: white;
+}
+
+.accounts-dashboard .btn-secondary {
+  background: var(--colport-surface);
+  border-color: var(--colport-border);
+  color: var(--colport-muted);
+}
+
+.accounts-dashboard .btn-success {
+  background: var(--colport-green);
+  color: white;
+}
+
+.accounts-dashboard .btn-outline {
+  background: transparent;
+  border-color: var(--colport-border);
+  color: var(--colport-muted);
+}
+
+.accounts-dashboard .btn-sm {
+  padding: 0.25rem 0.5rem;
+  font-size: 0.625rem;
+  min-height: 26px;
+}
+
+/* ========== MOBILE RESPONSIVE ========== */
+@media (max-width: 1024px) {
+  .dashboard-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  
+  .cards.total {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 768px) {
+  .container.accounts-dashboard {
+    padding: 0.125rem;
+  }
+  
+  .cards.total {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1rem;
+  }
+  
+  .section-title {
+    font-size: 0.875rem;
+  }
+  
+  .section-subtitle {
+    font-size: 0.75rem;
+  }
+  
+  .approval-item {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0.5rem;
+    padding: 0.625rem;
+  }
+  
+  .approval-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+  
+  .approval-details {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.125rem;
+  }
+  
+  .action-buttons {
+    grid-template-columns: 1fr;
+  }
+  
+  .action-btn {
+    justify-content: flex-start;
+    padding: 0.5rem 0.75rem;
+  }
+  
+  .transactions-table {
+    min-width: 350px;
+  }
+  
+  .transactions-table th,
+  .transactions-table td {
+    padding: 0.5rem;
+  }
+  
+  .accounts-dashboard .page-header {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  
+  .accounts-dashboard .page-header-actions {
+    width: 100%;
+    justify-content: space-between;
+  }
+  
+  .accounts-dashboard .page-header-actions .btn {
+    flex: 1;
+    justify-content: center;
+    font-size: 0.625rem;
+    padding: 0.375rem 0.5rem;
+  }
+
+  .accounts-dashboard .kpi-swap-trigger {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+
+  .accounts-dashboard .kpi-swap-options {
+    min-width: 154px;
+    max-width: 188px;
+  }
+}
+
+@media (max-width: 480px) {
+  .cards.total {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  
+  .accounts-dashboard .stat-card {
+    padding: 0.5rem;
+    min-height: 80px;
+  }
+  
+  .accounts-dashboard .stat-card-value {
+    font-size: 1rem;
+  }
+  
+  .accounts-dashboard .stat-card-title {
+    font-size: 0.5625rem;
+  }
+  
+  .accounts-dashboard .section-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+  
+  .accounts-dashboard .view-all {
+    align-self: flex-end;
+    font-size: 0.625rem;
+  }
+  
+  .accounts-dashboard .btn {
+    font-size: 0.625rem;
+    padding: 0.3125rem 0.625rem;
+  }
+  
+  .action-btn {
+    font-size: 0.625rem;
+    padding: 0.4375rem 0.625rem;
+  }
+
+  .accounts-dashboard .kpi-swap-trigger {
+    width: 1.42rem;
+    height: 1.42rem;
+    border-radius: 0.38rem;
+  }
+
+  .accounts-dashboard .kpi-swap-options {
+    min-width: 142px;
+    max-width: 172px;
+  }
+
+  .accounts-dashboard .kpi-swap-option {
+    font-size: 0.5625rem;
+  }
+}
+/* Accounts_Dashboard.css - Add Chart Layout Styles */
+
+/* ========== CHARTS LAYOUT ========== */
+.accounts-dashboard .chart-row {
+  margin-bottom: 1rem;
+}
+
+.accounts-dashboard .chart-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.accounts-dashboard .chart-column {
+  display: flex;
+  flex-direction: column;
+}
+
+.accounts-dashboard .chart-info {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.accounts-dashboard .info-badge {
+  background: var(--colport-green);
+  color: white;
+  padding: 0.125rem 0.375rem;
+  border-radius: 3px;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.accounts-dashboard .info-text {
+  font-size: 0.6875rem;
+  color: var(--colport-muted);
+}
+
+/* Make sure charts section has proper spacing */
+.dashboard-section:nth-child(2) {
+  margin-top: 1.5rem;
+}
+
+/* ========== RESPONSIVE CHARTS ========== */
+@media (max-width: 1024px) {
+  .accounts-dashboard .chart-grid {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+}
+
+@media (max-width: 768px) {
+  .accounts-dashboard .chart-grid {
+    gap: 0.75rem;
+  }
+  
+  .accounts-dashboard .chart-info {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+}
+
+.accounts-dashboard-v2 .activity-skeleton-grid {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.accounts-dashboard-v2 .activity-skeleton-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+}

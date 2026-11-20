@@ -83,7 +83,7 @@ export default function Gallery() {
   const visible = albums.find((a) => a.name === album)?.photos || [];
 
   return (
-    <PageLayout title="Gallery" lead="Life at Foso College of Education, in pictures.">
+    <PageLayout title="Gallery" description="Life at Foso College of Education, in pictures.">
       {loading && <Loading rows={6} />}
       {error && <ErrorState error={error} />}
 

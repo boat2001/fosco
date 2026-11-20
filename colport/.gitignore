@@ -1,0 +1,50 @@
+# Dependencies
+node_modules/
+
+# Build output
+dist/
+build/
+*.tsbuildinfo
+
+# Env files (real secrets/config) - keep only .env.example / .env.production.example tracked
+.env
+.env.local
+.env.*.local
+.env.production
+**/.env
+**/.env.local
+**/.env.*.local
+**/.env.production
+!.env.example
+!.env.production.example
+!**/.env.example
+!**/.env.production.example
+
+# Test coverage
+coverage/
+backend/coverage/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+
+# Third-party AI tool scratch dirs
+.qodo/
+**/.qodo/
+
+# Data files that may contain real student/applicant PII - never commit
+imports/
+**/imports/
+*.xlsx
+*.xls
+*.csv
+
+# Prisma
+backend/prisma/dev.db
+
+# Expo
+**/.expo/

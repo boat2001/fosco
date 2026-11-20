@@ -6,7 +6,7 @@ import { Icon } from './Icons.jsx';
  * Interior page title band: a deep navy surface lit by two slow-moving glows
  * over a faint grid, closed off by the kente stripe that runs through the site.
  */
-export function PageBanner({ title, lead, crumbs = [] }) {
+export function PageBanner({ title, crumbs = [] }) {
   return (
     <section className="page-banner">
       <span className="aurora" aria-hidden="true">
@@ -24,7 +24,6 @@ export function PageBanner({ title, lead, crumbs = [] }) {
           ))}
         </nav>
         <h1>{title}</h1>
-        {lead && <p className="page-banner__lead">{lead}</p>}
       </div>
       <span className="kente-edge" aria-hidden="true" />
     </section>
@@ -117,13 +116,14 @@ export function Lightbox({ items, index, onClose, onNavigate }) {
   );
 }
 
-export function NewsCard({ post }) {
-  const d = post.date ? new Date(post.date) : null;
-  const valid = d && !Number.isNaN(d.getTime());
-
+/**
+ * A news story: photo, a category/date line, the headline and a short excerpt.
+ * `featured` lays it out larger, for the lead story.
+ */
+export function NewsCard({ post, featured = false }) {
   return (
-    <article className="card">
-      <div className="card__media">
+    <article className={`news-card${featured ? ' news-card--featured' : ''}`}>
+      <div className="news-card__media">
         <img
           src={post.image || '/media/2022/07/99A5086-scaled.jpg'}
           alt=""
@@ -131,23 +131,20 @@ export function NewsCard({ post }) {
           width="640"
           height="400"
         />
-        {valid && (
-          <div className="card__date" aria-hidden="true">
-            <b>{d.getDate()}</b>
-            <span>{d.toLocaleDateString('en-GB', { month: 'short' })}</span>
-          </div>
-        )}
       </div>
-      <div className="card__body">
-        {post.categories?.length > 0 && <span className="chip">{post.categories[0]}</span>}
-        <h3 className="card__title">
+      <div className="news-card__body">
+        <p className="news-card__meta">
+          {post.categories?.length > 0 && <span className="news-card__cat">{post.categories[0]}</span>}
+          <time dateTime={post.date}>{formatDate(post.date)}</time>
+        </p>
+        <h3 className="news-card__title">
+          {/* The link's ::after stretches over the card so the whole card is clickable. */}
           <Link to={`/news/${post.slug}`}>{post.title}</Link>
         </h3>
-        {post.excerpt && <p className="card__text">{post.excerpt}…</p>}
-        <div className="card__meta">
-          <Icon name="calendar" size={15} />
-          <time dateTime={post.date}>{formatDate(post.date)}</time>
-        </div>
+        {post.excerpt && <p className="news-card__text">{post.excerpt}…</p>}
+        <span className="news-card__more" aria-hidden="true">
+          Read story <Icon name="arrowRight" size={15} />
+        </span>
       </div>
     </article>
   );
