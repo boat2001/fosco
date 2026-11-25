@@ -5,10 +5,12 @@ import { Icon } from './Icons.jsx';
 /**
  * Interior page title band: a deep navy surface lit by two slow-moving glows
  * over a faint grid, closed off by the kente stripe that runs through the site.
+ * Titles stay on one line on desktop; `wrap` lets long titles (news headlines)
+ * wrap instead of being cut short.
  */
-export function PageBanner({ title, crumbs = [] }) {
+export function PageBanner({ title, crumbs = [], children, wrap = false }) {
   return (
-    <section className="page-banner">
+    <section className={`page-banner${wrap ? ' page-banner--wrap' : ''}`}>
       <span className="aurora" aria-hidden="true">
         <i />
         <i />
@@ -23,7 +25,8 @@ export function PageBanner({ title, crumbs = [] }) {
             </span>
           ))}
         </nav>
-        <h1>{title}</h1>
+        <h1 title={wrap ? undefined : title}>{title}</h1>
+        {children}
       </div>
       <span className="kente-edge" aria-hidden="true" />
     </section>

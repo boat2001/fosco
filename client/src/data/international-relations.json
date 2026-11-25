@@ -1,0 +1,513 @@
+{
+  "meta": {
+    "sample": true,
+    "sampleNote": "SAMPLE DATA. Every partner, achievement, project and photo below is a placeholder for previewing the page, except the University of Cape Coast affiliation (whose start year still needs confirming). Replace with the real list from the Principal's office, then set \"sample\" to false.",
+    "title": "International Relations",
+    "mission": "Connecting Foso College of Education to institutions in Ghana and around the world to prepare excellent, globally minded teachers.",
+    "intro": {
+      "title": "What We Do",
+      "image": "/media/2022/07/99A5267-scaled-e1658947990259.jpg",
+      "imageAlt": "FOSCO student teachers working together on a classroom project",
+      "quote": [
+        "International Relations at Foso College of Education is about building lasting links with universities, colleges, schools and organisations in Ghana and around the world. Through these partnerships, our lecturers and student teachers learn from other education systems, share their own expertise, and bring new ideas back to classrooms in Assin Foso and beyond.",
+        "Every partnership we form is guided by one goal: preparing excellent, globally minded teachers for Ghana's schools."
+      ],
+      "quoteBy": {
+        "name": "Professor Dandy George Dampson",
+        "role": "Principal, Foso College of Education",
+        "photo": "/media/2022/07/Professor-George-Dandy-Dampson.jpg"
+      },
+      "quoteNote": "PLACEHOLDER WORDING written for the preview: the Principal must approve or rewrite this quote before the page goes live."
+    },
+    "home": {
+      "name": "Foso College of Education",
+      "city": "Assin Foso",
+      "region": "Central",
+      "country": "Ghana",
+      "lat": 5.7,
+      "lng": -1.27
+    }
+  },
+  "partners": [
+    {
+      "sample": true,
+      "id": "ucc",
+      "name": "University of Cape Coast",
+      "type": "academic",
+      "scope": "national",
+      "city": "Cape Coast",
+      "country": "Ghana",
+      "continent": "Africa",
+      "region": "Central",
+      "lat": 5.1036,
+      "lng": -1.2825,
+      "since": 2018,
+      "sinceIsPlaceholder": true,
+      "featured": true,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-ucc/800/500",
+      "summary": "Foso College of Education is affiliated to the University of Cape Coast, which validates our programmes, moderates examinations and awards our Bachelor of Education degrees.",
+      "outcomes": [
+        "B.Ed. Primary and JHS Education programmes awarded by UCC",
+        "Joint moderation of examinations and teaching practice",
+        "Access to UCC professional development for lecturers"
+      ],
+      "link": "https://ucc.edu.gh"
+    },
+    {
+      "sample": true,
+      "scope": "national",
+      "country": "Ghana",
+      "continent": "Africa",
+      "sinceIsPlaceholder": false,
+      "featured": false,
+      "logo": "",
+      "link": "",
+      "id": "central-partner-schools",
+      "name": "Central Region Partner Schools Network",
+      "type": "community",
+      "city": "Assin Foso",
+      "region": "Central",
+      "lat": 5.69,
+      "lng": -1.29,
+      "since": 2019,
+      "image": "https://picsum.photos/seed/fosco-cpsn/800/500",
+      "summary": "Basic schools across the Central Region host our student teachers for supported teaching practice and mentoring.",
+      "outcomes": [
+        "Supported teaching practice placements for every final-year student",
+        "Mentor training for partner-school teachers",
+        "Reading and numeracy clubs run by student teachers"
+      ]
+    },
+    {
+      "sample": true,
+      "scope": "national",
+      "country": "Ghana",
+      "continent": "Africa",
+      "sinceIsPlaceholder": false,
+      "featured": false,
+      "logo": "",
+      "link": "",
+      "id": "kumasi-stem-centre",
+      "name": "Ashanti STEM Teacher Development Centre",
+      "type": "research",
+      "city": "Kumasi",
+      "region": "Ashanti",
+      "lat": 6.69,
+      "lng": -1.62,
+      "since": 2022,
+      "image": "https://picsum.photos/seed/fosco-astdc/800/500",
+      "summary": "A joint programme on hands-on science and mathematics teaching for junior high schools.",
+      "outcomes": [
+        "Low-cost science kits designed with lecturers",
+        "Classroom research on practical STEM lessons",
+        "Workshops for Mathematics & ICT and Science lecturers"
+      ]
+    },
+    {
+      "sample": true,
+      "id": "cape-science",
+      "name": "Cape Peninsula Science Education Centre",
+      "type": "research",
+      "scope": "global",
+      "city": "Cape Town",
+      "country": "South Africa",
+      "continent": "Africa",
+      "region": "",
+      "lat": -33.9249,
+      "lng": 18.4241,
+      "since": 2019,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-cpsec/800/500",
+      "summary": "A shared research programme on hands-on science teaching in basic schools, using low-cost materials.",
+      "outcomes": [
+        "Low-cost science kit trialled in 12 partner schools",
+        "Two jointly authored conference papers"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "nordic-fund",
+      "name": "Nordic Teacher Development Fund",
+      "type": "development",
+      "scope": "global",
+      "city": "Helsinki",
+      "country": "Finland",
+      "continent": "Europe",
+      "region": "",
+      "lat": 60.1699,
+      "lng": 24.9384,
+      "since": 2017,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-ntdf/800/500",
+      "summary": "A development partner funding lecturer training in inclusive and gender-responsive teaching.",
+      "outcomes": [
+        "Training for 45 lecturers in inclusive pedagogy",
+        "ICT equipment for the e-learning centre"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "kigali-literacy",
+      "name": "Kigali Community Literacy Initiative",
+      "type": "community",
+      "scope": "global",
+      "city": "Kigali",
+      "country": "Rwanda",
+      "continent": "Africa",
+      "region": "",
+      "lat": -1.9441,
+      "lng": 30.0619,
+      "since": 2020,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-kcli/800/500",
+      "summary": "Student teachers and Rwandan volunteers share approaches to community reading clubs, online and through short visits.",
+      "outcomes": [
+        "Reading-club toolkit used in 8 Ghanaian communities",
+        "Storybooks exchanged between partner schools"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "sao-paulo-network",
+      "name": "São Paulo Teacher Exchange Network",
+      "type": "exchange",
+      "scope": "global",
+      "city": "São Paulo",
+      "country": "Brazil",
+      "continent": "South America",
+      "region": "",
+      "lat": -23.5505,
+      "lng": -46.6333,
+      "since": 2021,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-sptn/800/500",
+      "summary": "Short lecturer exchanges and joint online seminars on teaching in large, multilingual classes.",
+      "outcomes": [
+        "Six lecturer exchange visits each year",
+        "A shared bank of assessment items"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "bengaluru-trust",
+      "name": "Bengaluru Community Learning Trust",
+      "type": "community",
+      "scope": "global",
+      "city": "Bengaluru",
+      "country": "India",
+      "continent": "Asia",
+      "region": "",
+      "lat": 12.9716,
+      "lng": 77.5946,
+      "since": 2016,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-bclt/800/500",
+      "summary": "A community-schools partner whose outreach model shaped FOSCO's own student-led outreach placements.",
+      "outcomes": [
+        "Outreach placement model adapted for 120 student teachers a year",
+        "Mentor training resources shared with host schools"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "midlands-ite",
+      "name": "Midlands Institute of Teacher Education",
+      "type": "exchange",
+      "scope": "global",
+      "city": "Birmingham",
+      "country": "United Kingdom",
+      "continent": "Europe",
+      "region": "",
+      "lat": 52.4862,
+      "lng": -1.8904,
+      "since": 2014,
+      "featured": true,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-mite/800/500",
+      "summary": "Our longest-running international partnership, with two-way exchanges for lecturers and final-year student teachers.",
+      "outcomes": [
+        "38 lecturers and students exchanged since 2014",
+        "Co-designed module on early-grade literacy",
+        "Virtual classroom link between partner schools"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "great-lakes",
+      "name": "Great Lakes State University, College of Education",
+      "type": "research",
+      "scope": "global",
+      "city": "Chicago",
+      "country": "United States",
+      "continent": "North America",
+      "region": "",
+      "lat": 41.8781,
+      "lng": -87.6298,
+      "since": 2019,
+      "featured": true,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-glsu/800/500",
+      "summary": "A joint research project on mathematics anxiety among pre-service teachers in Ghana and the USA.",
+      "outcomes": [
+        "Comparative study with 600 pre-service teachers",
+        "Article published in a peer-reviewed journal",
+        "Research methods workshop for FOSCO lecturers"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "lakeshore",
+      "name": "Lakeshore Teachers' College",
+      "type": "exchange",
+      "scope": "global",
+      "city": "Toronto",
+      "country": "Canada",
+      "continent": "North America",
+      "region": "",
+      "lat": 43.6532,
+      "lng": -79.3832,
+      "since": 2022,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-ltc/800/500",
+      "summary": "Virtual exchange and a summer visit programme focused on inclusive classrooms.",
+      "outcomes": [
+        "Online seminars every semester",
+        "Summer visit by 10 Canadian student teachers"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "rhine-foundation",
+      "name": "Rhine Foundation for Education Development",
+      "type": "development",
+      "scope": "global",
+      "city": "Bonn",
+      "country": "Germany",
+      "continent": "Europe",
+      "region": "",
+      "lat": 50.7374,
+      "lng": 7.0982,
+      "since": 2017,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-rfed/800/500",
+      "summary": "A development partner funding the college's science laboratory upgrade and a vocational skills workshop.",
+      "outcomes": [
+        "Refurbished integrated science laboratory",
+        "Vocational skills workshop equipped",
+        "Scholarships for 20 female student teachers"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "lagos-ecs",
+      "name": "Lagos Centre for Early Childhood Studies",
+      "type": "research",
+      "scope": "global",
+      "city": "Lagos",
+      "country": "Nigeria",
+      "continent": "Africa",
+      "region": "",
+      "lat": 6.5244,
+      "lng": 3.3792,
+      "since": 2021,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-lces/800/500",
+      "summary": "A West African research collaboration on play-based learning in early-grade classrooms.",
+      "outcomes": [
+        "Shared classroom observation tool",
+        "Joint presentation at a regional conference"
+      ],
+      "link": ""
+    },
+    {
+      "sample": true,
+      "id": "pan-african-forum",
+      "name": "Pan-African Teacher Educators Forum",
+      "type": "academic",
+      "scope": "global",
+      "city": "Nairobi",
+      "country": "Kenya",
+      "continent": "Africa",
+      "region": "",
+      "lat": -1.2921,
+      "lng": 36.8219,
+      "since": 2023,
+      "featured": false,
+      "logo": "",
+      "image": "https://picsum.photos/seed/fosco-patef/800/500",
+      "summary": "Institutional membership of a continental network of teacher-education institutions.",
+      "outcomes": [
+        "FOSCO lecturers serving on two working groups",
+        "Access to shared quality-assurance frameworks"
+      ],
+      "link": ""
+    }
+  ],
+  "achievements": [
+    {
+      "sample": true,
+      "id": "ach-2025-cert",
+      "year": 2025,
+      "category": "certification",
+      "title": "Quality assurance certification renewed",
+      "description": "The college's internal quality assurance system was reviewed and certified for a further five years.",
+      "partnerId": ""
+    },
+    {
+      "sample": true,
+      "id": "ach-2024-delegation",
+      "year": 2024,
+      "category": "delegation",
+      "title": "Hosted a delegation from Birmingham",
+      "description": "Eight lecturers and student teachers spent two weeks teaching alongside FOSCO students in Assin Foso partner schools.",
+      "partnerId": "midlands-ite"
+    },
+    {
+      "sample": true,
+      "id": "ach-2023-conference",
+      "year": 2023,
+      "category": "conference",
+      "title": "Paper presented at an international teacher-education conference",
+      "description": "Lecturers presented findings from the joint mathematics-anxiety study in Chicago.",
+      "partnerId": "great-lakes"
+    },
+    {
+      "sample": true,
+      "id": "ach-2022-award",
+      "year": 2022,
+      "category": "award",
+      "title": "Award for cross-border community outreach",
+      "description": "Recognised for the student-led reading clubs developed with a partner in Rwanda.",
+      "partnerId": "kigali-literacy"
+    },
+    {
+      "sample": true,
+      "id": "ach-2019-recognition",
+      "year": 2019,
+      "category": "recognition",
+      "title": "Recognised for inclusive teaching practice",
+      "description": "A development partner named FOSCO a model college for gender-responsive teaching.",
+      "partnerId": "nordic-fund"
+    }
+  ],
+  "projects": [
+    {
+      "sample": true,
+      "id": "proj-exchange",
+      "kind": "Exchange programme",
+      "title": "Birmingham–Foso teacher exchange",
+      "period": "2014 – present",
+      "image": "https://picsum.photos/seed/fosco-proj-exchange/800/500",
+      "description": "Final-year student teachers and lecturers spend two to three weeks at the partner institution, observing and co-teaching in local schools.",
+      "partnerIds": [
+        "midlands-ite"
+      ]
+    },
+    {
+      "sample": true,
+      "id": "proj-research",
+      "kind": "Research",
+      "title": "Mathematics anxiety in pre-service teachers",
+      "period": "2019 – 2023",
+      "image": "https://picsum.photos/seed/fosco-proj-research/800/500",
+      "description": "A comparative study of how confidence in mathematics shapes the way new teachers teach it, with recommendations for teacher-education curricula.",
+      "partnerIds": [
+        "great-lakes"
+      ]
+    },
+    {
+      "sample": true,
+      "id": "proj-workshop",
+      "kind": "Workshop",
+      "title": "Low-cost science kits for basic schools",
+      "period": "2021",
+      "image": "https://picsum.photos/seed/fosco-proj-workshop/800/500",
+      "description": "Hands-on workshops where lecturers and student teachers built science teaching kits from locally available materials.",
+      "partnerIds": [
+        "cape-science",
+        "rhine-foundation"
+      ]
+    },
+    {
+      "sample": true,
+      "id": "proj-joint",
+      "kind": "Joint project",
+      "title": "Play-based learning in early grades",
+      "period": "2022 – present",
+      "image": "https://picsum.photos/seed/fosco-proj-joint/800/500",
+      "description": "An African project developing play-based activities for KG and lower primary, piloted by FOSCO student teachers on placement.",
+      "partnerIds": [
+        "lagos-ecs",
+        "kigali-literacy"
+      ]
+    }
+  ],
+  "gallery": [
+    {
+      "sample": true,
+      "id": "gal-1",
+      "src": "https://picsum.photos/seed/fosco-gal-1/1200/800",
+      "thumb": "https://picsum.photos/seed/fosco-gal-1/600/400",
+      "caption": "Signing of the memorandum of understanding with a UK partner",
+      "year": 2014
+    },
+    {
+      "sample": true,
+      "id": "gal-2",
+      "src": "https://picsum.photos/seed/fosco-gal-2/1200/800",
+      "thumb": "https://picsum.photos/seed/fosco-gal-2/600/400",
+      "caption": "Visiting delegation tours the e-learning centre",
+      "year": 2024
+    },
+    {
+      "sample": true,
+      "id": "gal-3",
+      "src": "https://picsum.photos/seed/fosco-gal-3/1200/800",
+      "thumb": "https://picsum.photos/seed/fosco-gal-3/600/400",
+      "caption": "Lecturers at the science-kit workshop",
+      "year": 2021
+    },
+    {
+      "sample": true,
+      "id": "gal-4",
+      "src": "https://picsum.photos/seed/fosco-gal-4/1200/800",
+      "thumb": "https://picsum.photos/seed/fosco-gal-4/600/400",
+      "caption": "Opening of the refurbished science laboratory",
+      "year": 2018
+    },
+    {
+      "sample": true,
+      "id": "gal-5",
+      "src": "https://picsum.photos/seed/fosco-gal-5/1200/800",
+      "thumb": "https://picsum.photos/seed/fosco-gal-5/600/400",
+      "caption": "Exchange students co-teaching in a partner school",
+      "year": 2023
+    },
+    {
+      "sample": true,
+      "id": "gal-6",
+      "src": "https://picsum.photos/seed/fosco-gal-6/1200/800",
+      "thumb": "https://picsum.photos/seed/fosco-gal-6/600/400",
+      "caption": "Community reading club led by student teachers",
+      "year": 2022
+    }
+  ]
+}

@@ -98,6 +98,7 @@ export const api = {
     request(`/notices?limit=${limit}&offset=${offset}${category ? `&category=${encodeURIComponent(category)}` : ''}`),
 
   contact: (data) => request('/contact', { method: 'POST', body: JSON.stringify(data) }),
+  concern: (data) => request('/concerns', { method: 'POST', body: JSON.stringify(data) }),
 
   admin: {
     me: () => request('/admin/me'),

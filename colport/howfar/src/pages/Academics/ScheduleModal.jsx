@@ -140,12 +140,12 @@ export default function ScheduleModal({
                     />
                   </div>
                   <div className="form-group schedule-field">
-                    <label className="schedule-label">Tutor</label>
+                    <label className="schedule-label">Lecturer</label>
                     <input
                       className="form-control schedule-input"
                       value={form.instructor || ""}
                       onChange={(event) => handleChange("instructor", event.target.value)}
-                      placeholder="Tutor name"
+                      placeholder="Lecturer name"
                     />
                   </div>
                 </div>

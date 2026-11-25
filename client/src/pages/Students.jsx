@@ -7,7 +7,7 @@ import { Img } from '../components/Img.jsx';
 import { PeopleGrid } from '../components/People.jsx';
 import { CONTACT } from '../data/site.js';
 import {
-  CLUBS, CONCERN_TYPES, COUNSELLING, DOWNLOADS, FEES, HALLS, SRC, USEFUL_LINKS,
+  CLUBS, CONCERN_PLACES, CONCERN_TYPES, CONCERN_WORD_LIMIT, COUNSELLING, DOWNLOADS, FEES, HALLS, SRC, USEFUL_LINKS,
 } from '../data/students.js';
 
 const fmt = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', options);
@@ -17,8 +17,10 @@ function FeatureGrid({ items }) {
     <div className="features">
       {items.map((f) => (
         <article key={f.title} className="feature">
-          <span className="feature__icon"><Icon name={f.icon} size={20} /></span>
-          <h3>{f.title}</h3>
+          <div className="card-head">
+            <span className="feature__icon"><Icon name={f.icon} size={20} /></span>
+            <h3>{f.title}</h3>
+          </div>
           <p>{f.text}</p>
         </article>
       ))}
@@ -26,9 +28,36 @@ function FeatureGrid({ items }) {
   );
 }
 
+function HallModal({ hall, onClose }) {
+  if (!hall) return null;
+  return (
+    <div className="hall-modal" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
+      <section className="hall-modal__panel" role="dialog" aria-modal="true" aria-labelledby="hall-modal-title">
+        <button type="button" className="hall-modal__close" onClick={onClose} aria-label="Close hall information"><Icon name="close" size={18} /></button>
+        <span className="hall__crest" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }} aria-hidden="true">{hall.name[0]}</span>
+        <span className="eyebrow">{hall.colours}</span>
+        <h2 id="hall-modal-title">{hall.name} Hall</h2>
+        <p>{hall.info}</p>
+        <div className="hall-modal__officers">
+          {[
+            ['Hall President', hall.president],
+            ['Hall Lecturer', hall.lecturer],
+          ].map(([role, person]) => (
+            <article key={role} className="hall-officer">
+              {person?.image ? <Img src={person.image} alt="" loading="lazy" /> : <span className="hall-officer__placeholder"><Icon name="user" size={24} /></span>}
+              <div><small>{role}</small><strong>{person?.name || 'Details to be confirmed'}</strong>{person?.phone && <a href={`tel:${person.phone.replace(/[^+\d]/g, '')}`}>{person.phone}</a>}</div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}
+
 /* Halls ------------------------------------------------------------------------ */
 
 export function Halls() {
+  const [selectedHall, setSelectedHall] = useState(null);
   return (
     <PageLayout title="Halls of Residence" description="A fully residential campus, where every student lives in one of the College’s four halls.">
       <Block>
@@ -51,16 +80,20 @@ export function Halls() {
         </div>
       </Block>
 
-      <Block eyebrow="The four halls" title="Obiri, Aboabo, Quayson and Essah" text="Each hall has its own colours and a shared place in campus life.">
+      <Block eyebrow="The four halls" title="Obiri Yeboah, Aboabo, Quayson and Essah" text="Each hall has its own colours and a shared place in campus life.">
         <ul className="halls">
           {HALLS.halls.map((hall) => (
             <li key={hall.name} className="hall" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }}>
-              <span className="hall__crest" aria-hidden="true">{hall.name[0]}</span>
-              <strong>{hall.name} Hall</strong>
-              <span>{hall.colours}</span>
+              <button type="button" className="hall__open" onClick={() => setSelectedHall(hall)}>
+                <span className="hall__crest" aria-hidden="true">{hall.name[0]}</span>
+                <strong>{hall.name} Hall</strong>
+                <span>{hall.colours}</span>
+                <span className="hall__more">View hall information <Icon name="arrowRight" size={14} /></span>
+              </button>
             </li>
           ))}
         </ul>
+        <HallModal hall={selectedHall} onClose={() => setSelectedHall(null)} />
       </Block>
 
       <Block eyebrow="Facilities" title="Everything close at hand">
@@ -100,7 +133,7 @@ export function StudentCouncil() {
           </div>
           <div className="src-hero__contact">
             <h3 className="mini-head">Students’ Affairs</h3>
-            <PeopleGrid entries={[{ id: 'rebecca-esi-ampofo', role: 'Students’ Affairs' }]} />
+            <PeopleGrid entries={[{ id: 'george-ampem-darko', role: 'Students’ Affairs' }]} />
           </div>
         </div>
       </Block>
@@ -153,8 +186,10 @@ export function Fees() {
           {FEES.items.map((item, i) => (
             <article key={item.title} className="fee">
               <span className="fee__step">{String(i + 1).padStart(2, '0')}</span>
-              <span className="feature__icon"><Icon name={item.icon} size={20} /></span>
-              <h3>{item.title}</h3>
+              <div className="card-head">
+                <span className="feature__icon"><Icon name={item.icon} size={20} /></span>
+                <h3>{item.title}</h3>
+              </div>
               <p className={`fee__amount${item.amount ? '' : ' fee__amount--schedule'}`}>{item.amount || 'Set in the fee schedule'}</p>
               <dl>
                 <div><dt>When</dt><dd>{item.when}</dd></div>
@@ -236,8 +271,10 @@ export function Clubs() {
       <div className="clubs">
         {CLUBS.map((c, i) => (
           <article key={c.title} className="club" data-tone={i % 3}>
-            <span className="club__icon"><Icon name={c.icon} size={22} /></span>
-            <h2>{c.title}</h2>
+            <div className="card-head">
+              <span className="club__icon"><Icon name={c.icon} size={22} /></span>
+              <h2>{c.title}</h2>
+            </div>
             <p>{c.text}</p>
             <ul className="chips chips--soft">{c.examples.map((e) => <li key={e}>{e}</li>)}</ul>
           </article>
@@ -284,10 +321,10 @@ export function Counselling() {
               <span className="feature__icon"><Icon name="phone" size={20} /></span>
               <span><small>Call the College</small>{CONTACT.phone}</span>
             </a>
-            <Link to="/education-department" className="contact-stack__item">
+            <div className="contact-stack__item">
               <span className="feature__icon"><Icon name="pin" size={20} /></span>
               <span><small>Visit</small>Counselling Unit, Education Studies</span>
-            </Link>
+            </div>
             <Link to="/report-a-concern" className="contact-stack__item">
               <span className="feature__icon"><Icon name="chat" size={20} /></span>
               <span><small>Write to us</small>Report a concern</span>
@@ -300,34 +337,30 @@ export function Counselling() {
         <FeatureGrid items={COUNSELLING.areas} />
       </Block>
 
-      <Block eyebrow="Students’ Affairs" title="Welfare and student life" text="For welfare matters beyond counselling, the Students’ Affairs office is here to help.">
-        <PeopleGrid entries={[{ id: 'rebecca-esi-ampofo', role: 'Students’ Affairs' }]} />
-      </Block>
     </PageLayout>
   );
 }
 
-const EMPTY_REPORT = { type: CONCERN_TYPES[0], details: '', where: '', name: '', email: '', phone: '' };
+const EMPTY_REPORT = { type: CONCERN_TYPES[0], details: '', place: '', date: '', time: '', name: '', email: '', phone: '' };
+const countWords = (value) => value.trim() ? value.trim().split(/\s+/).length : 0;
 
 export function ReportConcern() {
   const [form, setForm] = useState(EMPTY_REPORT);
   const [status, setStatus] = useState(null);
   const [sending, setSending] = useState(false);
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }));
+  const updateDetails = (e) => {
+    const value = e.target.value;
+    if (countWords(value) <= CONCERN_WORD_LIMIT) setForm((f) => ({ ...f, details: value }));
+  };
 
   async function onSubmit(e) {
     e.preventDefault();
     setSending(true);
     setStatus(null);
     try {
-      await api.contact({
-        name: form.name.trim() || 'Name withheld',
-        email: form.email,
-        phone: form.phone,
-        subject: `Concern: ${form.type}`,
-        message: [form.where && `Where / when: ${form.where}`, form.details].filter(Boolean).join('\n\n'),
-      });
-      setStatus({ ok: true, text: 'Thank you. Your concern has been received and will be passed to the right office.' });
+      const response = await api.concern(form);
+      setStatus({ ok: true, text: response.message });
       setForm(EMPTY_REPORT);
     } catch (err) {
       setStatus({ ok: false, text: `${err.message} You can also call the College on ${CONTACT.phone}.` });
@@ -348,11 +381,25 @@ export function ReportConcern() {
           </div>
           <div className="field">
             <label htmlFor="details">What happened? *</label>
-            <textarea id="details" required value={form.details} onChange={update('details')} placeholder="Describe the concern in your own words." />
+            <textarea id="details" required value={form.details} onChange={updateDetails} placeholder="Describe the concern in your own words." aria-describedby="details-limit" />
+            <small id="details-limit" className="word-count">{countWords(form.details)} / {CONCERN_WORD_LIMIT} words</small>
           </div>
-          <div className="field">
-            <label htmlFor="where">Where and when</label>
-            <input id="where" value={form.where} onChange={update('where')} placeholder="For example: women’s block, Tuesday evening" />
+          <div className="grid grid--3 report__incident">
+            <div className="field">
+              <label htmlFor="place">Where? *</label>
+              <select id="place" required value={form.place} onChange={update('place')}>
+                <option value="">Select a place</option>
+                {CONCERN_PLACES.map((place) => <option key={place}>{place}</option>)}
+              </select>
+            </div>
+            <div className="field">
+              <label htmlFor="date">Date *</label>
+              <input id="date" type="date" required value={form.date} onChange={update('date')} />
+            </div>
+            <div className="field">
+              <label htmlFor="time">Time *</label>
+              <input id="time" type="time" required value={form.time} onChange={update('time')} />
+            </div>
           </div>
           <div className="grid grid--2 report__who">
             <div className="field">
@@ -360,13 +407,13 @@ export function ReportConcern() {
               <input id="name" value={form.name} onChange={update('name')} autoComplete="name" />
             </div>
             <div className="field">
-              <label htmlFor="email">Email for a reply *</label>
-              <input id="email" type="email" required value={form.email} onChange={update('email')} autoComplete="email" />
+              <label htmlFor="email">Email for a reply <span className="optional">(optional)</span></label>
+              <input id="email" type="email" value={form.email} onChange={update('email')} autoComplete="email" />
             </div>
           </div>
           <div className="field">
-            <label htmlFor="phone">Phone <span className="optional">(optional)</span></label>
-            <input id="phone" type="tel" value={form.phone} onChange={update('phone')} autoComplete="tel" />
+            <label htmlFor="phone">Phone *</label>
+            <input id="phone" type="tel" required value={form.phone} onChange={update('phone')} autoComplete="tel" />
           </div>
 
           {status && <p className={`form-status form-status--${status.ok ? 'ok' : 'error'}`} role="status">{status.text}</p>}
@@ -385,9 +432,9 @@ export function ReportConcern() {
           <ol className="next-steps">
             <li>Your report goes to the College office, who pass it to the right person.</li>
             <li>Only the staff who need to know will see it.</li>
-            <li>You will hear back at the email you gave, if a reply is needed.</li>
+            <li>You will hear back by phone or email, if a reply is needed.</li>
           </ol>
-          <p className="report__privacy">Your name is optional. We ask for an email only so that we can reply.</p>
+          <p className="report__privacy">Your name and email are optional. A phone number is required so the counsellor can follow up safely.</p>
           <Link to="/counselling" className="report__link">Need to talk to someone instead? <strong>Guidance & counselling</strong> <Icon name="arrowRight" size={14} /></Link>
         </aside>
       </div>
@@ -404,11 +451,11 @@ export function Downloads() {
         <ul className="downloads">
           {DOWNLOADS.map((d) => (
             <li key={d.href}>
-              <a href={d.href} target="_blank" rel="noreferrer">
+              <Link to={d.href}>
                 <span className="downloads__type">PDF</span>
                 <span className="downloads__text"><strong>{d.title}</strong><small>{d.text}</small></span>
                 <Icon name="download" size={18} />
-              </a>
+              </Link>
             </li>
           ))}
         </ul>

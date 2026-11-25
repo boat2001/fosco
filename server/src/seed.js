@@ -8,6 +8,7 @@ import bcrypt from 'bcryptjs';
 import { query, one, transaction, createSchema, pool, NOW } from './db.js';
 import { syncPages } from './page-content.js';
 import { replaceSampleNotices } from './sample-notices.js';
+import { createLibrarySchema } from './library-db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
@@ -159,6 +160,8 @@ async function seedNotices() {
 }
 
 await createSchema();
+// The library site keeps its own tables; npm run seed:library fills them.
+await createLibrarySchema();
 const mediaIndex = await buildMediaIndex();
 const pages = await seedPages();
 const news = await seedNews(mediaIndex);

@@ -1,12 +1,57 @@
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
-import { parseSqlTime } from '../time.js';
+import { parseSqlTime, startOfDay, relativeTime, daysUntil, countdownLabel } from '../time.js';
+import { NOTICE_CATEGORIES } from '../data/site.js';
 import { Icon } from '../components/Icons.jsx';
 import { PageBanner, Loading, ErrorState } from '../components/common.jsx';
 
-const longDate = (d) =>
-  d ? d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }) : '';
+const DAY = 86400000;
+const SPLIT_QUERY = '(min-width: 1024px)';
+
+const shortDate = (d) =>
+  d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
+
+const fullDate = (d) =>
+  d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+
+/** "Today", "Yesterday", or a full date — the label a reader can place fastest. */
+function dayLabel(date, now) {
+  if (!date) return 'Undated';
+  const diff = Math.round((startOfDay(now) - startOfDay(date)) / DAY);
+  if (diff === 0) return 'Today';
+  if (diff === 1) return 'Yesterday';
+  return date.toLocaleDateString('en-GB', {
+    weekday: 'long', day: 'numeric', month: 'long',
+    year: date.getFullYear() === now.getFullYear() ? undefined : 'numeric',
+  });
+}
+
+/** Deadline facts shared by the list row and the preview. */
+function dueInfo(n, now) {
+  const due = parseSqlTime(n.due_at);
+  if (!due) return null;
+  const left = daysUntil(due, now);
+  return {
+    date: due,
+    passed: left < 0,
+    soon: left >= 0 && left <= 3,
+    label: left < 0 ? 'Passed' : countdownLabel(left) + (left > 1 ? ' left' : ''),
+  };
+}
+
+function useMediaQuery(query) {
+  const get = () => typeof window !== 'undefined' && window.matchMedia(query).matches;
+  const [matches, setMatches] = useState(get);
+  useEffect(() => {
+    const mql = window.matchMedia(query);
+    const onChange = () => setMatches(mql.matches);
+    onChange();
+    mql.addEventListener('change', onChange);
+    return () => mql.removeEventListener('change', onChange);
+  }, [query]);
+  return matches;
+}
 
 export default function Notices() {
   useDocumentMeta(
@@ -15,69 +60,266 @@ export default function Notices() {
   );
 
   const [category, setCategory] = useState('All');
-  const { data, loading, error } = useAsync(() => api.notices({ limit: 100, category }), [category]);
+  const [query, setQuery] = useState('');
+  const [selectedId, setSelectedId] = useState(null);
+  const split = useMediaQuery(SPLIT_QUERY);
 
-  const items = data?.items || [];
+  // One request for the whole live board; filtering happens instantly on the client.
+  const { data, loading, error } = useAsync(() => api.notices({ limit: 100 }), []);
+  const now = useMemo(() => new Date(), [data]);
+  const all = useMemo(() => data?.items || [], [data]);
 
-  // Grouped by the day they were posted, so the archive reads as a diary.
-  const groups = items.reduce((acc, notice) => {
-    const posted = parseSqlTime(notice.created_at);
-    const key = posted ? posted.toDateString() : 'Undated';
-    (acc[key] = acc[key] || { label: longDate(posted) || 'Undated', items: [] }).items.push(notice);
-    return acc;
-  }, {});
+  const counts = useMemo(() => {
+    const c = { All: all.length };
+    all.forEach((n) => { c[n.category] = (c[n.category] || 0) + 1; });
+    return c;
+  }, [all]);
+
+  const categories = ['All', ...NOTICE_CATEGORIES.filter((c) => counts[c])];
+
+  const q = query.trim().toLowerCase();
+  const visible = all.filter((n) =>
+    (category === 'All' || n.category === category) &&
+    (!q || [n.title, n.body, n.source, n.category, n.audience].some((v) => v && v.toLowerCase().includes(q)))
+  );
+
+  const pinned = visible.filter((n) => n.pinned);
+  const groups = [];
+  if (pinned.length) groups.push({ key: 'pinned', label: 'Pinned', pinned: true, items: pinned });
+  visible.filter((n) => !n.pinned).forEach((n) => {
+    const posted = parseSqlTime(n.created_at);
+    const key = posted ? posted.toDateString() : 'undated';
+    let g = groups[groups.length - 1];
+    if (!g || g.key !== key) groups.push((g = { key, label: dayLabel(posted, now), items: [] }));
+    g.items.push(n);
+  });
+
+  // Desktop always shows something in the preview pane; smaller screens only when tapped.
+  const chosen = visible.find((n) => n.id === selectedId);
+  const previewed = chosen || (split ? visible[0] : null);
+
+  const filtered = category !== 'All' || q;
+  const reset = () => { setCategory('All'); setQuery(''); };
 
   return (
     <>
-      <PageBanner
-        title="Notices"
-        crumbs={[{ label: 'Notices' }]}
-      />
+      <PageBanner title="Notices" crumbs={[{ label: 'Notices' }]} />
 
-      <section className="section">
-        <div className="container container--narrow">
-          <div className="filter-bar">
-            {['All', 'Academic', 'Examinations', 'Fees', 'Health', 'Hostel', 'SRC', 'Sports', 'General'].map((c) => (
-              <button key={c} aria-pressed={category === c} onClick={() => setCategory(c)}>
-                {c}
-              </button>
-            ))}
-          </div>
+      <section className="section nb">
+        <div className="container nb-layout">
+          <div className="nb-main">
+            <div className="nb-toolbar">
+              <label className="nb-search">
+                <Icon name="search" size={18} />
+                <span className="sr-only">Search notices</span>
+                <input
+                  type="search"
+                  placeholder="Search notices"
+                  value={query}
+                  onChange={(e) => setQuery(e.target.value)}
+                />
+              </label>
 
-          {loading && <Loading rows={6} />}
-          {error && <ErrorState error={error} />}
-
-          {!loading && !error && items.length === 0 && (
-            <div className="empty-state">
-              <p>No notices under {category === 'All' ? 'the noticeboard' : category} at the moment.</p>
-            </div>
-          )}
-
-          {!loading && !error && Object.entries(groups).map(([key, group]) => (
-            <div className="notice-day" key={key}>
-              <h2 className="notice-day__label">{group.label}</h2>
-              <div className="today-feed">
-                {group.items.map((n) => (
-                  <article className="noticeboard" key={n.id} data-urgent={n.urgent || undefined}>
-                    <div className="noticeboard__meta">
-                      <span className="noticeboard__cat" data-cat={n.category}>{n.category}</span>
-                      {n.source && <span className="noticeboard__source">{n.source}</span>}
-                      {n.audience && n.audience !== 'Everyone' && (
-                        <span className="noticeboard__audience">{n.audience}</span>
-                      )}
-                    </div>
-                    <h3 className="noticeboard__title">
-                      {n.urgent && <Icon name="alert" size={16} />}
-                      {n.title}
-                    </h3>
-                    {n.body && <p className="noticeboard__body">{n.body}</p>}
-                  </article>
+              <div className="nb-chips" role="group" aria-label="Filter by category">
+                {categories.map((c) => (
+                  <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>
+                    {c}
+                    {!loading && <span className="nb-chips__count">{counts[c] || 0}</span>}
+                  </button>
                 ))}
               </div>
             </div>
-          ))}
+
+            {loading && <Loading rows={6} />}
+            {error && <ErrorState error={error} />}
+
+            {!loading && !error && (
+              <>
+                <p className="nb-summary" aria-live="polite">
+                  {visible.length === 0
+                    ? 'No notices found'
+                    : `${visible.length} notice${visible.length === 1 ? '' : 's'}`}
+                  {category !== 'All' && <> in <strong>{category}</strong></>}
+                  {q && <> matching “<strong>{query.trim()}</strong>”</>}
+                  {filtered && (
+                    <button type="button" className="nb-summary__clear" onClick={reset}>Clear</button>
+                  )}
+                </p>
+
+                {visible.length === 0 && (
+                  <div className="nb-empty">
+                    <Icon name="megaphone" size={28} />
+                    <p>
+                      {filtered
+                        ? 'Nothing matches that filter. Try another category or a different word.'
+                        : 'The noticeboard is clear at the moment. Check back soon.'}
+                    </p>
+                  </div>
+                )}
+
+                {groups.map((g) => (
+                  <div className="nb-group" key={g.key}>
+                    <h2 className="nb-group__label">
+                      {g.pinned && <Icon name="pin" size={15} />}
+                      {g.label}
+                    </h2>
+                    <ul className="nb-list">
+                      {g.items.map((n) => (
+                        <li key={n.id}>
+                          <NoticeRow
+                            notice={n}
+                            now={now}
+                            active={previewed?.id === n.id}
+                            onSelect={() => setSelectedId(n.id)}
+                          />
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </>
+            )}
+          </div>
+
+          {split && (
+            <aside className="nb-aside" aria-label="Notice preview">
+              {previewed ? (
+                <NoticeDetail notice={previewed} now={now} />
+              ) : (
+                !loading && (
+                  <div className="nb-aside__empty">
+                    <Icon name="bell" size={28} />
+                    <p>Select a notice to read it here.</p>
+                  </div>
+                )
+              )}
+            </aside>
+          )}
         </div>
       </section>
+
+      {!split && previewed && (
+        <NoticeModal onClose={() => setSelectedId(null)}>
+          <NoticeDetail notice={previewed} now={now} />
+        </NoticeModal>
+      )}
     </>
+  );
+}
+
+/* Compact list row: just enough to recognise a notice and decide to open it. */
+function NoticeRow({ notice: n, now, active, onSelect }) {
+  const posted = parseSqlTime(n.created_at);
+  const due = dueInfo(n, now);
+
+  return (
+    <button
+      type="button"
+      className="nb-row"
+      aria-current={active || undefined}
+      data-urgent={n.urgent || undefined}
+      onClick={onSelect}
+    >
+      <span className="nb-row__meta">
+        <span className="nb-tag" data-cat={n.category}>{n.category}</span>
+        {n.urgent && <span className="nb-tag nb-tag--urgent"><Icon name="alert" size={12} /> Urgent</span>}
+        {posted && <span className="nb-row__time">{relativeTime(posted, now)}</span>}
+      </span>
+      <span className="nb-row__title">{n.title}</span>
+      {n.body && <span className="nb-row__snippet">{n.body}</span>}
+      {(n.source || due) && (
+        <span className="nb-row__foot">
+          {n.source && <span>{n.source}</span>}
+          {due && (
+            <span className="nb-due" data-soon={due.soon || undefined} data-passed={due.passed || undefined}>
+              <Icon name="calendar" size={14} />
+              {shortDate(due.date)}
+              <em>{due.label}</em>
+            </span>
+          )}
+        </span>
+      )}
+    </button>
+  );
+}
+
+/* The full notice — rendered in the side pane on desktop and in the modal elsewhere. */
+function NoticeDetail({ notice: n, now }) {
+  const posted = parseSqlTime(n.created_at);
+  const due = dueInfo(n, now);
+
+  return (
+    <article className="nb-detail" data-urgent={n.urgent || undefined}>
+      <div className="nb-detail__meta">
+        <span className="nb-tag" data-cat={n.category}>{n.category}</span>
+        {n.urgent && <span className="nb-tag nb-tag--urgent"><Icon name="alert" size={12} /> Urgent</span>}
+        {n.pinned && <span className="nb-tag nb-tag--pinned"><Icon name="pin" size={12} /> Pinned</span>}
+      </div>
+
+      <h2 className="nb-detail__title" id={`notice-${n.id}-title`}>{n.title}</h2>
+
+      {posted && (
+        <p className="nb-detail__posted">
+          Posted <time dateTime={posted.toISOString()}>{fullDate(posted)}</time>
+        </p>
+      )}
+
+      {due && (
+        <div className="nb-detail__due" data-soon={due.soon || undefined} data-passed={due.passed || undefined}>
+          <Icon name="calendar" size={18} />
+          <div>
+            <strong>Due {fullDate(due.date)}</strong>
+            <span>{due.label}</span>
+          </div>
+        </div>
+      )}
+
+      {n.body && <p className="nb-detail__body">{n.body}</p>}
+
+      {(n.source || n.audience) && (
+        <dl className="nb-detail__facts">
+          {n.source && (
+            <div><dt><Icon name="building" size={15} /> From</dt><dd>{n.source}</dd></div>
+          )}
+          {n.audience && (
+            <div><dt><Icon name="users" size={15} /> For</dt><dd>{n.audience}</dd></div>
+          )}
+        </dl>
+      )}
+    </article>
+  );
+}
+
+function NoticeModal({ onClose, children }) {
+  const closeRef = useRef(null);
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
+
+  useEffect(() => {
+    const prevFocus = document.activeElement;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    closeRef.current?.focus();
+    const onKey = (e) => { if (e.key === 'Escape') onCloseRef.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKey);
+      prevFocus?.focus?.();
+    };
+  }, []);
+
+  return (
+    <div className="nb-modal" onClick={onClose}>
+      <div className="nb-modal__sheet" role="dialog" aria-modal="true" aria-label="Notice" onClick={(e) => e.stopPropagation()}>
+        <div className="nb-modal__bar">
+          <span className="nb-modal__grip" aria-hidden="true" />
+          <button ref={closeRef} type="button" className="nb-modal__close" onClick={onClose} aria-label="Close notice">
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+        <div className="nb-modal__body">{children}</div>
+      </div>
+    </div>
   );
 }

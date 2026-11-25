@@ -37,14 +37,6 @@ export function Footer() {
               <img src={SITE.logo} alt="" width="190" height="72" />
             </Link>
             <p className="footer__motto">{SITE.motto.split(', ').join(' · ')}</p>
-            <div className="footer__social">
-              {CONTACT.social.map((s) => (
-                <a key={s.label} href={s.href} target="_blank" rel="noreferrer" aria-label={s.label}>
-                  <Icon name={s.icon} size={16} />
-                </a>
-              ))}
-              <span className="footer__est">Est. {SITE.established}</span>
-            </div>
           </div>
 
           {FOOTER_GROUPS.map((group) => (
@@ -64,10 +56,30 @@ export function Footer() {
             <a href={`mailto:${CONTACT.email}`} className="footer__chip"><Icon name="mail" size={15} />{CONTACT.email}</a>
             <Link to="/contact-us" className="footer__chip"><Icon name="pin" size={15} />{CONTACT.address[1]}</Link>
           </div>
+
+          <div className="footer__follow">
+            <h3>Follow us</h3>
+            <ul className="footer__social">
+              {CONTACT.social.map((s) => (
+                <li key={s.label}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noreferrer"
+                    className={`footer__social-link footer__social-link--${s.icon}`}
+                    aria-label={`${s.label} (opens in a new tab)`}
+                  >
+                    <span className="footer__social-icon"><Icon name={s.icon} size={15} /></span>
+                    <span className="footer__social-name">{s.label.replace(/\s*\(.*\)$/, '')}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
 
         <div className="footer__bottom">
-          <span>© {new Date().getFullYear()} {SITE.name}</span>
+          <span>© {new Date().getFullYear()} {SITE.name} · Est. {SITE.established}</span>
           <span className="footer__legal">
             <Link to="/policies">Policies</Link>
             <Link to="/downloads">Downloads</Link>

@@ -4,7 +4,7 @@ import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
 import {
   admissionsOpen, HERO_SLIDES, DEPARTMENTS, STUDENT_GUIDE, STATS, SITE, CAMPUS_HIGHLIGHTS,
-  MOSAIC, PRINCIPAL, ADMISSIONS,
+  MOSAIC, WELCOME_MESSAGES, ADMISSIONS,
 } from '../data/site.js';
 import { Icon } from '../components/Icons.jsx';
 import { Stamp } from '../components/Stamp.jsx';
@@ -198,7 +198,7 @@ function Hero() {
             <span>
               <small>{ADMISSIONS.academicYear} admissions</small>
               <strong>
-                {left > 1 ? `${left} days left to apply` : left === 1 ? 'Last day to apply' : 'Applications closed'}
+                {left > 1 ? `${left} days left to apply` : left === 1 ? 'Last day to apply' : 'Admissions closed'}
               </strong>
             </span>
             <Icon name="arrowRight" size={16} className="hero__card-go" />
@@ -411,32 +411,132 @@ function CampusLife() {
   );
 }
 
-function Principal() {
+const WELCOME_MS = 9000;
+
+/**
+ * Welcome messages from the Principal, the Council Chair and the
+ * Vice-Chancellor. They rotate on a timer that pauses on hover, focus or the
+ * pause button (and never starts for reduced-motion users); a swipe on touch
+ * screens or the tabs below move between them. Every slide is stacked in one
+ * grid cell, so the section keeps the height of the longest message. Slides
+ * move sideways: forward slides in from the right, back from the left.
+ */
+function Welcome() {
+  const [index, setIndex] = useState(0);
+  const [dir, setDir] = useState(1); // 1: moving forward (enter from the right), -1: back
+  const [prev, setPrev] = useState(null); // the slide on its way out
+  const [paused, setPaused] = useState(false);
+  const [held, setHeld] = useState(false); // hover or keyboard focus inside
+  const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const swipe = useRef(null);
+  const count = WELCOME_MESSAGES.length;
+  const running = !paused && !held && !reduced;
+  // Park the waiting slides on the side the next one enters from first, then move,
+  // so a change of direction never slides in from the wrong side.
+  const show = (target, direction) => {
+    if (target === index) return;
+    setDir(direction);
+    requestAnimationFrame(() => requestAnimationFrame(() => { setPrev(index); setIndex(target); }));
+  };
+  const go = (by) => show((index + by + count) % count, by > 0 ? 1 : -1);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    const timer = setTimeout(() => go(1), WELCOME_MS);
+    return () => clearTimeout(timer);
+  }, [running, index]);
+
+  const onPointerDown = (e) => { if (e.pointerType !== 'mouse') swipe.current = e.clientX; };
+  const onPointerUp = (e) => {
+    if (swipe.current === null) return;
+    const dx = e.clientX - swipe.current;
+    swipe.current = null;
+    if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1);
+  };
+
   return (
-    <section className="section">
-      <div className="container split split--media-first">
-        <Reveal variant="left" className="framed">
-          {/* Source is landscape (1000x866); forcing a portrait ratio crops the cap. */}
-          <img src={PRINCIPAL.image} alt={PRINCIPAL.name} loading="lazy" />
-          <Stamp label="The Principal" className="stamp--corner" />
-        </Reveal>
-        <Reveal variant="right" delay={120}>
-          <SectionHead eyebrow="Welcome" title="Message from the Principal" />
-          <figure className="quote-panel">
-            <blockquote>{PRINCIPAL.quote}</blockquote>
-            <figcaption>
-              <strong>{PRINCIPAL.name}</strong>
-              {PRINCIPAL.role}
-              <p style={{ marginTop: 'var(--space-2)', color: 'var(--muted)' }}>{PRINCIPAL.detail}</p>
-              {/* The Principal's own signature, from the original site; it writes itself in on reveal. */}
-              <img className="signature" src="/media/2021/12/sign.png" alt="" width="220" height="50" loading="lazy" />
-            </figcaption>
-          </figure>
-          <Link to="/principal" className="btn btn--primary" style={{ marginTop: 'var(--space-6)' }}>
-            Read the full message
-          </Link>
-        </Reveal>
-      </div>
+    <section className="section welcome" aria-roledescription="carousel" aria-label="Welcome messages">
+      <Reveal
+        className="container"
+        onMouseEnter={() => setHeld(true)}
+        onMouseLeave={() => setHeld(false)}
+        onFocus={() => setHeld(true)}
+        onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
+      >
+        <div className="welcome__track" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null; }}>
+          {WELCOME_MESSAGES.map((m, i) => {
+            const current = i === index;
+            // Where a slide sits when it isn't showing: the one leaving goes out the far side,
+            // the rest wait on the side the next slide will come from.
+            const pos = current ? 'current' : i === prev ? (dir > 0 ? 'before' : 'after') : (dir > 0 ? 'after' : 'before');
+            return (
+              <article
+                key={m.id}
+                className="welcome__slide split split--media-first"
+                data-current={current || undefined}
+                data-pos={pos}
+                data-leaving={i === prev || undefined}
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${count}: ${m.title}`}
+                aria-hidden={!current}
+                inert={current ? undefined : ''}
+              >
+                <div className="framed welcome__media">
+                  {m.image ? (
+                    // Source is landscape (1000x866); forcing a portrait ratio crops the cap.
+                    <img src={m.image} alt={m.name} loading="lazy" />
+                  ) : (
+                    <div className="welcome__placeholder">
+                      <img src="/media/2021/12/fosco-crest.png" alt="" loading="lazy" />
+                      <span>Photograph to follow</span>
+                    </div>
+                  )}
+                  <Stamp label={m.stamp} className="stamp--corner" />
+                </div>
+                <div>
+                  <SectionHead eyebrow="Welcome" title={m.title} />
+                  <figure className="quote-panel">
+                    <blockquote>{m.quote}</blockquote>
+                    <figcaption>
+                      <strong>{m.name}</strong>
+                      {m.role}
+                      <p style={{ marginTop: 'var(--space-2)', color: 'var(--muted)' }}>{m.detail}</p>
+                      {/* The Principal's own signature, from the original site; it writes itself in on reveal. */}
+                      {m.signature && <img className="signature" src={m.signature} alt="" width="220" height="50" loading="lazy" />}
+                    </figcaption>
+                  </figure>
+                  <Link to={m.href} className="btn btn--primary" style={{ marginTop: 'var(--space-6)' }}>
+                    Read the full message
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+
+        <div className="welcome__controls">
+          <div className="welcome__tabs" role="group" aria-label="Choose a message">
+            {WELCOME_MESSAGES.map((m, i) => (
+              <button key={m.id} type="button" aria-pressed={i === index} aria-label={m.stamp} onClick={() => show(i, i > index ? 1 : -1)}>
+                <span className="welcome__tab-full" aria-hidden="true">{m.stamp}</span>
+                <span className="welcome__tab-short" aria-hidden="true">{m.short || m.stamp}</span>
+                {/* Fills over one slide's time; restarts whenever the slide changes. */}
+                {i === index && running && <i key={index} className="welcome__timer" style={{ animationDuration: `${WELCOME_MS}ms` }} aria-hidden="true" />}
+              </button>
+            ))}
+          </div>
+          {!reduced && (
+            <button
+              type="button"
+              className="welcome__pause"
+              onClick={() => setPaused((p) => !p)}
+              aria-label={paused ? 'Resume rotating messages' : 'Pause rotating messages'}
+            >
+              <Icon name={paused ? 'play' : 'pause'} size={16} />
+            </button>
+          )}
+        </div>
+      </Reveal>
     </section>
   );
 }
@@ -488,10 +588,12 @@ function StudentGuide() {
           {STUDENT_GUIDE.map((g, i) => (
             <Reveal key={g.href} delay={i * 110}>
               <Link to={g.href} className="tile tile--lift">
-                <span className="tile__icon">
-                  <Icon name={g.icon} size={24} />
-                </span>
-                <h3>{g.title}</h3>
+                <div className="card-head">
+                  <span className="tile__icon">
+                    <Icon name={g.icon} size={24} />
+                  </span>
+                  <h3>{g.title}</h3>
+                </div>
                 <p>{g.text}</p>
                 <span className="btn btn--ghost" style={{ marginTop: 'auto' }}>
                   Learn more <Icon name="arrowRight" size={15} />
@@ -509,7 +611,7 @@ function CallToAction() {
   const closed = !admissionsOpen();
   return (
     <section className="cta">
-      <img src="/media/2022/07/99A5038-scaled-e1658783648572.jpg" alt="" loading="lazy" />
+      <img src="/media/2022/07/99A5038-1-scaled.jpg" alt="" loading="lazy" />
       <div className="container container--narrow" style={{ textAlign: 'center', position: 'relative' }}>
         <Reveal>
           <span className="hero__eyebrow">{ADMISSIONS.academicYear} admissions{closed ? " information" : " are open"}</span>
@@ -545,7 +647,7 @@ export default function Home() {
       <Stats />
       <Departments />
       <CampusLife />
-      <Principal />
+      <Welcome />
       <LatestNews />
       <StudentGuide />
       <CallToAction />

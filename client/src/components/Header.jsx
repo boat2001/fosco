@@ -23,16 +23,20 @@ function TopBar() {
             <a href={CONTACT.phoneHref}><Icon name="phone" size={14} />{CONTACT.phone}</a>
           </li>
           <li>
-            <a href={`mailto:${CONTACT.email}`}><Icon name="mail" size={14} />{CONTACT.email}</a>
+            <a href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}><Icon name="mail" size={14} /><span className="topbar__email">{CONTACT.email}</span></a>
           </li>
         </ul>
         <div className="topbar__aside">
           <span className="topbar__place"><Icon name="pin" size={14} />Assin Fosu, Central Region</span>
-          {CONTACT.social.map((item) => (
-            <a key={item.label} href={item.href} target="_blank" rel="noreferrer" aria-label={item.label}>
-              <Icon name={item.icon} size={14} />
-            </a>
-          ))}
+          <ul className="topbar__social" aria-label="Follow the College">
+            {CONTACT.social.map((item) => (
+              <li key={item.label}>
+                <a href={item.href} target="_blank" rel="noreferrer" aria-label={`${item.label} (opens in a new tab)`} title={item.label}>
+                  <Icon name={item.icon} size={14} />
+                </a>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </div>
@@ -115,7 +119,6 @@ function MobileItems({ items, onNavigate }) {
 function MobileNav({ onNavigate, scrolled }) {
   return <nav id="mobile-menu" className="mobile-nav" data-scrolled={scrolled} aria-label="Mobile"><div className="container">
     <MobileItems items={NAV} onNavigate={onNavigate} />
-    <Link to="/portal" className="btn btn--outline btn--block" onClick={onNavigate} style={{ marginTop: 'var(--space-5)' }}>Portal</Link>
   </div></nav>;
 }
 
@@ -225,6 +228,7 @@ export function Header() {
               aria-current={onPortal ? 'page' : undefined}
             >
               <Icon name="user" size={20} />
+              <span className="header__label" aria-hidden="true">Portal</span>
             </Link>
             <button
               className="burger"
@@ -234,9 +238,12 @@ export function Header() {
               aria-label={menuOpen ? 'Close menu' : 'Open menu'}
               onClick={() => setMenuOpen((v) => !v)}
             >
-              <span />
-              <span />
-              <span />
+              <span className="burger__bars" aria-hidden="true">
+                <span />
+                <span />
+                <span />
+              </span>
+              <span className="header__label" aria-hidden="true">{menuOpen ? 'Close' : 'Menu'}</span>
             </button>
           </div>
         </div>

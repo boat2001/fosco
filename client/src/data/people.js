@@ -2,39 +2,35 @@
 //
 // Every person is listed once in PEOPLE, keyed by a stable id that is also the
 // profile's deep link (?profile=<id>). The lists further down only say where a
-// person appears and in what role, so someone who is both a tutor and an
+// person appears and in what role, so someone who is both a lecturer and an
 // officer has one profile showing every role they hold.
 //
 // Names, roles and photographs come from the original fosco.edu.gh staff and
-// department pages. `bio`, `qualifications` and `email` are optional — only the
-// Principal's profile was published on the old site, so fill these in as the
-// College supplies them and the profile modal will show them.
+// department pages. `bio`, `qualifications` and `email` are optional — fill
+// these in as the College supplies them and the profile modal will show them.
 
 export const PEOPLE = {
-  'anthony-baabereyir': {
-    name: 'Dr. Anthony Baabereyir',
-    image: '/media/2021/12/99A6097.jpg',
+  // Principal from 1 November 2026. TODO: photograph, profile and qualifications still to be supplied by the College.
+  'dandy-george-dampson': { name: 'Prof. Dandy George Dampson' },
+  // Governing Council chair. TODO: name, photograph and profile still to be supplied by the College.
+  'council-chair': {
+    name: 'Name to be confirmed',
     bio: [
-      'Before becoming Principal of Foso College of Education, Dr. Baabereyir served as a faculty member at the University of Education, Winneba, from 2000 to 2018, teaching and supervising undergraduate and graduate research.',
-      'At Winneba he led three academic units — the Department of Business Education, the Department of Geography Education and the Centre for African Studies. He has authored books and published widely in academic journals, and assumed office as Principal on 1 November 2018.',
-    ],
-    qualifications: [
-      'PhD in Geography — University of Nottingham, United Kingdom',
-      'MPhil in Geography — Trondheim, Norway',
-      'B.A. Geography — University of Ghana',
+      'The Chairperson leads the Governing Council of Foso College of Education, the body responsible under the Colleges of Education Act, 2012 (Act 847) for setting the College’s policies, approving its budget and overseeing its governance.',
+      'Council works alongside the Principal and College management to safeguard academic standards, sound financial management and the welfare of lecturers, staff and student teachers.',
     ],
   },
   'regina-sally-maison': { name: 'Dr. Regina Sally Maison', image: '/media/2021/12/99A4949.jpg' },
   'kwabena-kyereme': { name: 'Mr. Kwabena A. Kyereme', image: '/media/2021/12/99A4837-e1687962486564.jpg' },
   'ebenezer-takyi-danquah': { name: 'Mr. Ebenezer Takyi-Danquah', image: '/media/2021/12/99A4828.jpg' },
   'rebecca-esi-ampofo': { name: 'Ms. Rebecca Esi Ampofo', image: '/media/2022/06/99A4869.jpg' },
-  'jonathan-agbamey': { name: 'Mr. Jonathan Agbamey', image: '/media/2021/12/99A5131-Recovered-e1658665962213.jpg' },
-  'emmanuel-enninful': { name: 'Mr. Emmanuel A. Enninful', image: '/media/2022/07/99A4936-e1658679266627.jpg' },
   'michael-brewu-mensah': { name: 'Mr. Michael Brewu Mensah', image: '/media/2021/12/99A4841.jpg' },
   'eddie-essel-dadzie': { name: 'Mr. Eddie Essel-Dadzie', image: '/media/2022/05/99A4810.jpg' },
-  'frederick-idan': { name: 'Mr. Frederick Idan', image: '/media/2022/05/99A4818.jpg' },
   'jonathan-lord-sam': { name: 'Mr. Jonathan Lord-Sam', image: '/media/2022/05/99A4942.jpg' },
   'emmanuel-boateng': { name: 'Mr. Emmanuel Boateng', image: '/media/2022/07/99A4823-e1658938144711.jpg' },
+  // TODO: photographs still to be supplied by the College.
+  'dzifa-amedzome': { name: 'Mrs. Dzifa Amedzome' },
+  'prosper-avea': { name: 'Mr. Prosper Avea' },
 
   // Languages
   'richard-morrison': { name: 'Mr. Richard Morrison', image: '/media/2022/05/99A5140-Recovered.jpg' },
@@ -77,34 +73,64 @@ export const PEOPLE = {
   // Vocational Skills
   'comfort-arthur': { name: 'Ms. Comfort Arthur', image: '/media/2022/05/99A5152-Recovered-Recovered-e1658680557136.jpg' },
   'edger-stephen-boadi': { name: 'Mr. Edger Stephen Boadi', image: '/media/2022/07/99A4861-e1658680848407.jpg' },
+  // TODO: full name and photograph still to be supplied by the College.
+  komasi: { name: 'Mr. Komasi' },
 
   // Education Studies
   'kennedy-boe-doe': { name: 'Mr. Kennedy Boe-Doe', image: '/media/2022/07/99A5160.jpg' },
   'mabel-anane': { name: 'Ms. Mabel Anane', image: '/media/2022/07/99A4896-e1658676026172.jpg' },
-  'sylvester-tenkorang': { name: 'Mr. Sylvester Tenkorang', image: '/media/2022/07/99A4867-e1658676352675.jpg' },
+  'sylvester-tenkorang': { name: 'Dr. Sylvester Tenkorang', image: '/media/2022/07/99A4867-e1658676352675.jpg' },
 };
 
 /** A list entry: who, in what role, and (optionally) which unit or department. */
 const at = (id, role, unit) => ({ id, role, unit });
 
+/** The current Principal, whose profile leads the Principal Officers page. */
+export const PRINCIPAL_ID = 'dandy-george-dampson';
+
 export const MANAGEMENT = [
-  at('anthony-baabereyir', 'Principal'),
+  at(PRINCIPAL_ID, 'Principal'),
   at('regina-sally-maison', 'Vice Principal'),
   at('kwabena-kyereme', 'Finance Officer'),
   at('ebenezer-takyi-danquah', 'Internal Auditor'),
-  at('rebecca-esi-ampofo', 'Students’ Affairs'),
-  at('jonathan-agbamey', 'Ag. College Librarian'),
-  at('emmanuel-enninful', 'Quality Assurance'),
+  at('george-ampem-darko', 'Students’ Affairs'),
+  at('dzifa-amedzome', 'College Librarian'),
+  at('assafuah-drokow', 'Quality Assurance'),
+  at('prosper-avea', 'Deputy, Quality Assurance'),
 ];
+
+/**
+ * Governing Council seats. Names are still to be supplied by the College:
+ * give each seat an `id` from PEOPLE (or a `name`) as members are confirmed.
+ */
+const seat = (key, role, name = 'Name to be confirmed') => ({ id: `council-${key}`, name, role });
+export const COUNCIL = [
+  { id: 'council-chair', role: 'Chairperson' },
+  at(PRINCIPAL_ID, 'Principal (Member)'),
+  seat('university', 'Representative, University of Cape Coast'),
+  seat('gtec', 'Representative, Ghana Tertiary Education Commission'),
+  seat('lecturers', 'Representative, College Lecturers'),
+  seat('staff', 'Representative, Non-Teaching Staff'),
+  seat('alumni', 'Representative, Alumni Association'),
+  seat('students', 'Representative, Students’ Representative Council'),
+];
+
+/** A head of unit whose name the College has yet to confirm. */
+const unitHead = (key, role) => ({ id: `unit-${key}`, name: 'Name to be confirmed', role });
 
 export const OFFICERS = [
   at('kwabena-kyereme', 'Finance Officer'),
   at('ebenezer-takyi-danquah', 'Internal Auditor'),
   at('michael-brewu-mensah', 'Procurement Officer'),
   at('eddie-essel-dadzie', 'IT Officer'),
-  at('frederick-idan', 'Estate Officer'),
   at('jonathan-lord-sam', 'Stores Officer'),
   at('emmanuel-boateng', 'Assessment Officer'),
+  // TODO: names and photographs of these heads of unit still to be supplied by the College.
+  unitHead('hr', 'Human Resource Officer'),
+  unitHead('maintenance', 'Head of Maintenance'),
+  unitHead('security', 'Head of Security'),
+  unitHead('grounds', 'Head of Grounds'),
+  unitHead('kitchen', 'Head of Kitchen'),
 ];
 
 /** Teaching staff by department, Head of Department first. Education Studies leads the page. */
@@ -113,144 +139,117 @@ export const TEACHING_STAFF = [
     department: 'Education Studies Department',
     href: '/education-department',
     members: [
-      at('kennedy-boe-doe', 'Head of Department'),
-      at('regina-sally-maison', 'Tutor, Education Studies'),
-      at('mabel-anane', 'Tutor, Education Studies'),
-      at('sylvester-tenkorang', 'Tutor, Education Studies'),
+      at('sylvester-tenkorang', 'Head of Department'),
+      at('regina-sally-maison', 'Lecturer, Education Studies'),
+      at('kennedy-boe-doe', 'Lecturer, Education Studies'),
+      at('mabel-anane', 'Lecturer, Education Studies'),
     ],
   },
   {
     department: 'Languages Department',
     href: '/languages-department',
     members: [
-      at('richard-morrison', 'Head of Department'),
-      at('leticia-asamoah', 'Tutor, Languages'),
-      at('fiifi-kennedy', 'Tutor, Languages'),
-      at('ruby-jecty', 'Tutor, Languages'),
-      at('jerome-nketsiah', 'Tutor, Languages'),
-      at('faustina-nana-taylor', 'Tutor, Languages'),
-      at('emmanuel-boateng', 'Tutor, Languages'),
+      at('jerome-nketsiah', 'Head of Department'),
+      at('leticia-asamoah', 'Lecturer, Languages'),
+      at('fiifi-kennedy', 'Lecturer, Languages'),
+      at('ruby-jecty', 'Lecturer, Languages'),
+      at('faustina-nana-taylor', 'Lecturer, Languages'),
+      at('emmanuel-boateng', 'Lecturer, Languages'),
     ],
   },
   {
     department: 'Creative Arts Department',
     href: '/creative-arts-department',
     members: [
-      at('bismark-johns-ntsiful', 'Head of Department'),
-      at('anthony-yawson', 'Tutor, Visual Arts'),
+      at('robert-mensah', 'Head of Department'),
+      at('anthony-yawson', 'Lecturer, Visual Arts'),
     ],
   },
   {
     department: 'Social Sciences Department',
     href: '/social-sciences-department',
     members: [
-      at('george-ampem-darko', 'Head of Department'),
-      at('john-paul-annan', 'Tutor, Social Sciences'),
-      at('rebecca-esi-ampofo', 'Tutor, Social Sciences'),
-      at('robert-mensah', 'Tutor, Social Sciences'),
-      at('juliana-ekuban', 'Tutor, Social Sciences'),
-      at('ibrahim-inusah', 'Tutor, Social Sciences'),
+      at('john-paul-annan', 'Head of Department'),
+      at('george-ampem-darko', 'Lecturer, Social Sciences'),
+      at('rebecca-esi-ampofo', 'Lecturer, Social Sciences'),
+      at('ibrahim-inusah', 'Lecturer, Social Sciences'),
     ],
   },
   {
     department: 'Mathematics & ICT Department',
     href: '/mathematics-ict',
     members: [
-      at('george-yeboah-mensah', 'Head of Department'),
-      at('john-mensah', 'Tutor, Mathematics'),
-      at('doris-baah', 'Tutor, Mathematics'),
-      at('charles-yankson', 'Tutor, Mathematics'),
-      at('mary-acquah', 'Tutor, Mathematics'),
-      at('michael-biney-quansah', 'Tutor, ICT'),
-      at('gabriel-ansah', 'Tutor, ICT'),
+      at('gabriel-ansah', 'Head of Department'),
+      at('george-yeboah-mensah', 'Lecturer, Mathematics'),
+      at('john-mensah', 'Lecturer, Mathematics'),
+      at('doris-baah', 'Lecturer, Mathematics'),
+      at('charles-yankson', 'Lecturer, Mathematics'),
+      at('mary-acquah', 'Lecturer, Mathematics'),
+      at('michael-biney-quansah', 'Lecturer, ICT'),
     ],
   },
   {
     department: 'Science Department',
     href: '/science-department',
     members: [
-      at('judith-asabil', 'Head of Department'),
-      at('francis-quansah', 'Tutor, Science'),
-      at('assafuah-drokow', 'Tutor, Science'),
-      at('michael-kofi-annan', 'Tutor, Science'),
-      at('victoria-adu-abrefa', 'Tutor, Science'),
-      at('solomon-essel-sam', 'Tutor, Science'),
-      at('charles-appiah', 'Tutor, Science'),
-      at('isaac-asare', 'Tutor, Science'),
+      at('francis-quansah', 'Head of Department'),
+      at('judith-asabil', 'Lecturer, Science'),
+      at('assafuah-drokow', 'Lecturer, Science'),
+      at('michael-kofi-annan', 'Lecturer, Science'),
+      at('victoria-adu-abrefa', 'Lecturer, Science'),
+      at('solomon-essel-sam', 'Lecturer, Science'),
+      at('charles-appiah', 'Lecturer, Science'),
+      at('isaac-asare', 'Lecturer, Science'),
     ],
   },
   {
     department: 'Vocational Skills Department',
     href: '/vocational-skills-department',
     members: [
-      at('comfort-arthur', 'Head of Department'),
-      at('edger-stephen-boadi', 'Tutor, Vocational Skills'),
+      at('komasi', 'Head of Department'),
+      at('comfort-arthur', 'Lecturer, Vocational Skills'),
+      at('edger-stephen-boadi', 'Lecturer, Vocational Skills'),
     ],
   },
 ];
 
 /**
- * Non-teaching staff by department. A department with no members yet still
- * appears on the page, marked as awaiting profiles — add people to PEOPLE
- * above, then list them here with at(id, role).
+ * Non-teaching staff by unit, Head of Unit first, laid out like the teaching
+ * staff. A unit with no members yet still appears, marked as awaiting
+ * profiles — add people to PEOPLE above, then list them here with at(id, role).
  */
+const HEAD = 'Head of Unit';
 export const NON_TEACHING_STAFF = [
-  {
-    department: 'Finance & Audit',
-    text: 'Fees, payments, budgeting and the College’s internal controls.',
-    members: [at('kwabena-kyereme', 'Finance Officer'), at('ebenezer-takyi-danquah', 'Internal Auditor')],
-  },
-  {
-    department: 'Procurement & Stores',
-    text: 'Purchasing, supplies and the management of College stores.',
-    members: [at('michael-brewu-mensah', 'Procurement Officer'), at('jonathan-lord-sam', 'Stores Officer')],
-  },
-  {
-    department: 'Estates',
-    text: 'Buildings, grounds and halls of residence across the campus.',
-    members: [at('frederick-idan', 'Estate Officer')],
-  },
-  {
-    department: 'ICT',
-    text: 'The College’s computers, network and information systems.',
-    members: [at('eddie-essel-dadzie', 'IT Officer')],
-  },
-  {
-    department: 'Library',
-    text: 'The College library and e-learning resources.',
-    members: [at('jonathan-agbamey', 'Ag. College Librarian')],
-  },
-  {
-    department: 'Kitchen & Catering',
-    text: 'Prepares and serves meals for students in the dining hall.',
-    members: [],
-  },
-  {
-    department: 'Security',
-    text: 'Keeps the campus, halls of residence and College property safe, day and night.',
-    members: [],
-  },
-  {
-    department: 'Carpentry',
-    text: 'Builds and repairs furniture, doors, roofing and fittings across campus.',
-    members: [],
-  },
-  {
-    department: 'Electrical',
-    text: 'Maintains the College’s power supply, lighting and electrical installations.',
-    members: [],
-  },
-  {
-    department: 'Transport',
-    text: 'Drives and maintains the College’s vehicles.',
-    members: [],
-  },
-  {
-    department: 'Grounds & Sanitation',
-    text: 'Keeps the compound, lawns and shared facilities clean and well kept.',
-    members: [],
-  },
+  { department: 'Finance', members: [at('kwabena-kyereme', HEAD)] },
+  { department: 'Audit', members: [at('ebenezer-takyi-danquah', HEAD)] },
+  { department: 'Procurement', members: [at('michael-brewu-mensah', HEAD)] },
+  { department: 'Stores', members: [at('jonathan-lord-sam', HEAD)] },
+  { department: 'Human Resource', members: [unitHead('hr', HEAD)] },
+  { department: 'ICT', members: [at('eddie-essel-dadzie', HEAD)] },
+  { department: 'Library', members: [at('dzifa-amedzome', HEAD)] },
+  { department: 'Maintenance', members: [unitHead('maintenance', HEAD)] },
+  { department: 'Kitchen & Catering', members: [unitHead('kitchen', HEAD)] },
+  { department: 'Security', members: [unitHead('security', HEAD)] },
+  { department: 'Transport', members: [] },
+  { department: 'Grounds & Sanitation', members: [unitHead('grounds', HEAD)] },
 ];
+
+/**
+ * Staff the College remembers: those who have passed on, and those who have
+ * retired. Each list shows on its staff page only once it has someone in it.
+ */
+export const TEACHING_MEMORIAL = {
+  inMemoriam: [at('richard-morrison', 'Former Head of Department, Languages')],
+  retired: [
+    at('bismark-johns-ntsiful', 'Former Head of Department, Creative Arts'),
+    at('juliana-ekuban', 'Lecturer, Social Sciences'),
+  ],
+};
+
+export const NON_TEACHING_MEMORIAL = {
+  inMemoriam: [],
+  retired: [],
+};
 
 /** Past heads of the College, earliest first. */
 export const PAST_PRINCIPALS = [
@@ -262,13 +261,19 @@ export const PAST_PRINCIPALS = [
   { name: 'Mr. J. S. Ocran', years: '1996 – 1999' },
   { name: 'Mr. J. B. K. Mensah', years: '1999 – 2010' },
   { name: 'Dr. Nana Kwaku Asiedu', years: '2011 – 2018' },
+  { name: 'Dr. Anthony Baabereyir', years: '2018 – 2026' },
 ];
 
 const SECTIONS = [
-  { label: 'Management', href: '/management', entries: MANAGEMENT },
-  { label: 'Officers', href: '/officers', entries: OFFICERS },
+  { label: 'Key Officers', href: '/management', entries: MANAGEMENT },
+  { label: 'Governing Council', href: '/governing-council', entries: COUNCIL },
+  { label: 'Head of Units', href: '/officers', entries: OFFICERS },
   ...TEACHING_STAFF.map((group) => ({ label: group.department, href: group.href, entries: group.members })),
   ...NON_TEACHING_STAFF.map((group) => ({ label: group.department, href: '/non-teaching-staff', entries: group.members })),
+  { label: 'In Memoriam', href: '/teaching-staff#in-memoriam', entries: TEACHING_MEMORIAL.inMemoriam },
+  { label: 'Retired Staff', href: '/teaching-staff#retired', entries: TEACHING_MEMORIAL.retired },
+  { label: 'In Memoriam', href: '/non-teaching-staff#in-memoriam', entries: NON_TEACHING_MEMORIAL.inMemoriam },
+  { label: 'Retired Staff', href: '/non-teaching-staff#retired', entries: NON_TEACHING_MEMORIAL.retired },
 ];
 
 /** Every role a person holds across the directory, each with the page it belongs to. */

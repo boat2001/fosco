@@ -229,3 +229,80 @@ export const DEPARTMENT_INFO = {
     courses: ['Basic Design', 'Meal Measurement', 'Sociology of the Family', 'Family Resource Management'],
   },
 };
+
+/* Supported Teaching in Schools ------------------------------------------------ */
+
+/*
+ * Supported Teaching in Schools (STS) is the school-based strand of the
+ * four-year B.Ed. Structure follows the national B.Ed. curriculum framework;
+ * confirm local details (placement weeks, partner schools, contacts) with the
+ * College's STS coordinator before publishing changes.
+ */
+export const STS = {
+  intro:
+    'Supported Teaching in Schools (STS) is where student teachers learn to teach by teaching. From the first year to the last, every FOSCO student spends time in partner basic schools, guided by an experienced classroom mentor and a College link lecturer, so that theory from the lecture room is tested in real classrooms.',
+  facts: [
+    { label: 'Runs through', value: 'All 4 years' },
+    { label: 'Placed in', value: 'Partner basic schools' },
+    { label: 'Supported by', value: 'Mentor + link lecturer' },
+    { label: 'Evidence', value: 'Teaching portfolio' },
+  ],
+  years: [
+    {
+      year: 'Year 1',
+      title: 'Beginning teaching',
+      focus: 'Observe and understand',
+      text: 'Short visits to partner schools to observe how pupils learn, how classrooms are organised and how experienced teachers plan and manage lessons.',
+      tasks: ['Structured classroom observation', 'Reflective journal', 'Getting to know the school community'],
+    },
+    {
+      year: 'Year 2',
+      title: 'Developing teaching',
+      focus: 'Assist and co-teach',
+      text: 'Students begin to plan and teach parts of lessons and small groups alongside their mentor, trying out strategies learned at College.',
+      tasks: ['Co-planning with a mentor', 'Teaching small groups and lesson segments', 'Feedback after observed lessons'],
+    },
+    {
+      year: 'Year 3',
+      title: 'Embedding teaching',
+      focus: 'Teach with support',
+      text: 'Students take responsibility for planning, teaching and assessing whole lessons in their subject or phase, with regular mentor and lecturer observation.',
+      tasks: ['Full lessons, planned and assessed', 'Inclusive and differentiated practice', 'Building the teaching portfolio'],
+    },
+    {
+      year: 'Year 4',
+      title: 'Extended teaching',
+      focus: 'Teach as a professional',
+      text: 'An extended placement in one partner school, teaching a class much as a newly qualified teacher would, and completing a classroom-based action research project.',
+      tasks: ['Extended school placement', 'Action research project', 'Final portfolio and assessment'],
+    },
+  ],
+  roles: [
+    {
+      icon: 'cap',
+      title: 'Student teacher',
+      text: 'Plans, teaches, reflects and keeps a professional portfolio of lessons, feedback and evidence of growth.',
+    },
+    {
+      icon: 'users',
+      title: 'Mentor',
+      text: 'An experienced teacher in the partner school who models practice, observes lessons and gives day-to-day feedback.',
+    },
+    {
+      icon: 'book',
+      title: 'Link lecturer',
+      text: 'A College lecturer who visits the school, connects coursework to classroom practice and moderates assessment.',
+    },
+    {
+      icon: 'building',
+      title: 'Partner school',
+      text: 'Hosts student teachers, releases mentors for training and works with the College on pupils’ learning.',
+    },
+  ],
+  assessment: [
+    'Lesson observations by the mentor and link lecturer, with written feedback.',
+    'A professional teaching portfolio built up across all four years.',
+    'Reflective journals linking classroom experience to College courses.',
+    'A Year 4 action research project on a real classroom question.',
+  ],
+};

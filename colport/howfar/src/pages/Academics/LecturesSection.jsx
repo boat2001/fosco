@@ -205,7 +205,7 @@ function LectureCard({
   const lectureId = lecture?.id || lecture?._id || index;
   const titleText = lecture?.courseTitle || lecture?.courseName || "Lecture";
   const locationText = lecture?.venue || lecture?.location || "Lecture hall not set";
-  const instructorText = lecture?.instructor || "Tutor not set";
+  const instructorText = lecture?.instructor || "Lecturer not set";
   const timeText = lecture?.timeRange
     ? formatTimeRangeWithMeridiem(lecture.timeRange)
     : "Time TBA";

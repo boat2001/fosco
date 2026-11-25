@@ -43,8 +43,15 @@ export const CONTACT = {
   phoneHref: 'tel:+233303981273',
   email: 'info@fosco.edu.gh',
   address: ['Assin Fosu–Kumasi Road', 'P.O. Box 87, Assin Fosu', 'Central Region, Ghana'],
+  // Facebook is the College's confirmed page. The other handles follow the same
+  // name and still need confirming with the College before launch.
   social: [
     { label: 'Facebook', href: 'https://www.facebook.com/fosocollegeofficial/', icon: 'facebook' },
+    { label: 'X (Twitter)', href: 'https://x.com/fosocollegeofficial', icon: 'x' },
+    { label: 'Instagram', href: 'https://www.instagram.com/fosocollegeofficial/', icon: 'instagram' },
+    { label: 'LinkedIn', href: 'https://www.linkedin.com/school/fosocollegeofficial/', icon: 'linkedin' },
+    { label: 'YouTube', href: 'https://www.youtube.com/@fosocollegeofficial', icon: 'youtube' },
+    { label: 'TikTok', href: 'https://www.tiktok.com/@fosocollegeofficial', icon: 'tiktok' },
   ],
 };
 
@@ -67,16 +74,18 @@ export const admissionsOpen = (now = Date.now()) => now <= Date.parse(`${ADMISSI
  */
 const env = import.meta.env || {};
 export const COLPORT = {
-  api: import.meta.env.VITE_COLPORT_API_URL || '/api/colport/api',
+  api: env.VITE_COLPORT_API_URL || '/api/colport/api',
   college: env.VITE_COLPORT_COLLEGE || 'foso',
   apps: {
-    howfar: { name: 'Howfar', tagline: 'Student portal', url: import.meta.env.VITE_HOWFAR_URL || '/howfar', signIn: '/login' },
-    adboard: { name: 'Adboard', tagline: 'Staff portal', url: import.meta.env.VITE_ADBOARD_URL || '/adboard', signIn: '/' },
+    howfar: { name: 'Howfar', tagline: 'Student portal', url: env.VITE_HOWFAR_URL || '/howfar', signIn: '/login' },
+    adboard: { name: 'Adboard', tagline: 'Staff portal', url: env.VITE_ADBOARD_URL || '/adboard', signIn: '/' },
   },
 };
 
-// Library lives on its own subdomain, so it is marked external and opens in a new tab.
-export const LIBRARY_URL = 'https://library.fosco.edu.gh';
+// The library is a site of its own. It is served at /library here and, once DNS points
+// there, at library.fosco.edu.gh; set VITE_LIBRARY_URL to link to the subdomain instead.
+export const LIBRARY_URL = env.VITE_LIBRARY_URL || '/library';
+const LIBRARY_EXTERNAL = /^https?:/.test(LIBRARY_URL);
 
 export const NAV = [
   { label: 'Home', href: '/' },
@@ -85,16 +94,17 @@ export const NAV = [
     children: [
       { label: 'About Us', href: '/about-us' },
       { label: 'Mission & Vision', href: '/mission-vision' },
-      { label: 'Principal', href: '/principal' },
-      { label: 'Management', href: '/management' },
-      { label: 'Officers', href: '/officers' },
+      { label: 'Principal Officers', href: '/principal' },
+      { label: 'Governing Council', href: '/governing-council' },
+      { label: 'Key Officers', href: '/management' },
+      { label: 'Head of Units', href: '/officers' },
       { label: 'Accreditation', href: '/accreditation' },
     ],
   },
   {
     label: 'Academics',
     children: [
-      { label: 'Library', href: LIBRARY_URL, external: true },
+      { label: 'Library', href: LIBRARY_URL, external: LIBRARY_EXTERNAL },
       { label: 'Admission', href: '/admission-to-foso-college-of-education' },
       {
         label: 'Departments',
@@ -118,6 +128,7 @@ export const NAV = [
           { label: 'JHS Education', href: '/jhs-education' },
         ],
       },
+      { label: 'Supported Teaching in Schools', href: '/supported-teaching-in-schools' },
     ],
   },
   {
@@ -143,9 +154,10 @@ export const NAV = [
           { label: 'FAQs', href: '/faqs' },
         ],
       },
-      { label: 'Alumni', href: '/alumni' },
     ],
   },
+  { label: 'Alumni', href: '/alumni' },
+  { label: "Int'l Relations", href: '/international-relations' },
   {
     label: 'Resources',
     children: [
@@ -213,7 +225,7 @@ export const HERO_SLIDES = [
     lead: 'Well equipped halls of residence, a modern library and an e-learning centre supporting every student on campus.',
   },
   {
-    image: '/media/2022/07/99A5038-scaled-e1658783648572.jpg',
+    image: '/media/2022/07/99A5267-2-scaled.jpg',
     eyebrow: 'Welcoming & diverse',
     title: 'Become a skilled teacher who inspires young learners',
     accent: 'skilled teacher',
@@ -268,7 +280,7 @@ export const DEPARTMENTS = [
   {
     name: 'Education Studies Department',
     href: '/education-department',
-    image: '/media/2022/07/99A5038-scaled-e1658783648572.jpg',
+    image: '/media/2022/07/99A5208-1.jpg',
     summary:
       'Grounding trainees in the principles of education, child development, assessment and professional teaching practice.',
   },
@@ -344,6 +356,11 @@ export const TIMELINE = [
     text: 'A roadmap for institutional growth and academic excellence, launched at the College in February 2025.',
   },
   {
+    year: '2026',
+    title: 'Prof. Dandy George Dampson becomes Principal',
+    text: 'Assumed office as Principal of the College on 1 November 2026, succeeding Dr. Anthony Baabereyir.',
+  },
+  {
     year: 'Today',
     title: 'A four-year Bachelor of Education',
     text: 'Affiliated to the University of Cape Coast, running the Bachelor of Education (JHS) and the Diploma in Basic Education for 1,185 students.',
@@ -362,15 +379,63 @@ export const MOSAIC = [
   '/media/2022/07/99A4987-scaled.jpg',
 ];
 
+/**
+ * The current Principal. TODO: photograph, signature and the Principal's own
+ * welcome message are still to be supplied; the quote below is a draft
+ * awaiting approval.
+ */
 export const PRINCIPAL = {
-  name: 'Dr. Anthony Baabereyir',
+  name: 'Prof. Dandy George Dampson',
   role: 'Principal, Foso College of Education',
-  image: '/media/2022/08/99A6098-e1659698517746.jpg',
+  image: null,
   quote:
-    'At Foso College of Education, we are immensely passionate about shaping the next generation of teachers for Ghana’s basic schools.',
-  detail:
-    'PhD in Geography (Nottingham), MPhil (Trondheim). He assumed the role of Principal on 1 November 2018.',
+    'Welcome to Foso College of Education. For more than sixty years this College has prepared teachers of character, wisdom and knowledge for Ghana’s basic schools, and we remain committed to that mission.',
+  detail: 'Assumed office as Principal on 1 November 2026.',
 };
+
+/**
+ * Home-page welcome messages, shown in turn. The Principal's is from the
+ * original site. TODO: the Council Chair's and Vice-Chancellor's names,
+ * photographs and messages are drafts awaiting the College's approved text.
+ */
+export const WELCOME_MESSAGES = [
+  {
+    id: 'principal',
+    stamp: 'The Principal',
+    short: 'Principal',
+    title: 'Message from the Principal',
+    name: PRINCIPAL.name,
+    role: PRINCIPAL.role,
+    image: PRINCIPAL.image,
+    quote: PRINCIPAL.quote,
+    detail: PRINCIPAL.detail,
+    href: '/principal#principal',
+  },
+  {
+    id: 'council-chair',
+    stamp: 'Council Chair',
+    short: 'Chair',
+    title: 'Message from the Council Chair',
+    name: 'Name to be confirmed',
+    role: 'Chairperson, Governing Council',
+    quote:
+      'On behalf of the Governing Council, welcome to Foso College of Education. Council is committed to sound governance and to giving our lecturers and student teachers what they need to excel, so that every teacher who leaves Foso serves Ghana’s schools with character, skill and dedication.',
+    detail: 'The Governing Council sets the College’s policies and oversees its governance and finances.',
+    href: '/principal#council-chair',
+  },
+  {
+    id: 'vice-chancellor',
+    stamp: 'Vice-Chancellor',
+    short: 'Vice-Chancellor',
+    title: 'Message from the Vice-Chancellor',
+    name: 'Name to be confirmed',
+    role: 'Vice-Chancellor, University of Cape Coast',
+    quote:
+      'The University of Cape Coast is proud of its affiliation with Foso College of Education. Together we are raising the standard of teacher education through the four-year Bachelor of Education programme, careful quality assurance and a shared commitment to reflective, competent teachers.',
+    detail: 'Foso College of Education is an affiliate college of the University of Cape Coast, which awards its degrees.',
+    href: '/accreditation',
+  },
+];
 
 /** The three words of the College motto, expanded. */
 export const MOTTO_PILLARS = [

@@ -53,7 +53,7 @@ export const rolesTitles = {
   hall_master: "Hall Master",
   src: "SRC President",
 
-  // tutors
+  // lecturers
   lecturer: "Lecturer",
 };
 

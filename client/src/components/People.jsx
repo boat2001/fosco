@@ -153,7 +153,7 @@ function ProfileDialog({ people, index, onClose, onStep }) {
  * URL (?profile=<id>), so a profile can be shared, and the phone back button
  * closes it rather than leaving the page.
  */
-export function PeopleGrid({ entries, compact = false }) {
+export function PeopleGrid({ entries, compact = false, variant }) {
   const people = entries.map(resolve);
   const [params, setParams] = useSearchParams();
   const navigate = useNavigate();
@@ -180,7 +180,7 @@ export function PeopleGrid({ entries, compact = false }) {
 
   return (
     <>
-      <ul className={`people-grid${compact ? ' people-grid--compact' : ''}`}>
+      <ul className={`people-grid${compact ? ' people-grid--compact' : ''}${variant ? ` people-grid--${variant}` : ''}`}>
         {people.map((person) => (
           <li key={person.key}>
             <button type="button" className="person-card" onClick={() => open(person.key)} aria-haspopup="dialog">

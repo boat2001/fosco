@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 import { router as contentRouter } from './routes/content.js';
 import { router as adminRouter } from './routes/admin.js';
+import { router as libraryRouter, admin as libraryAdminRouter } from './routes/library.js';
 import { UPLOAD_DIR } from './paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -33,7 +34,8 @@ app.use(
         // handful of style attributes that need this.
         styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
-        imgSrc: ["'self'", 'data:'],
+        // Catalogue covers are looked up by ISBN from Open Library.
+        imgSrc: ["'self'", 'data:', 'https://covers.openlibrary.org'],
         connectSrc: ["'self'"],
         // The contact page embeds an OpenStreetMap view.
         frameSrc: ["'self'", 'https://www.openstreetmap.org'],
@@ -54,6 +56,9 @@ app.use(cookieParser());
 // ---- API -------------------------------------------------------------------
 
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+// The library site (library.fosco.edu.gh) shares this API and its sign-in.
+app.use('/api/library/admin', libraryAdminRouter);
+app.use('/api/library', libraryRouter);
 app.use('/api', contentRouter);
 app.use('/api/admin', adminRouter);
 

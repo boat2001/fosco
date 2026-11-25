@@ -11,33 +11,26 @@ import News from './pages/News.jsx';
 import Article from './pages/Article.jsx';
 import Events from './pages/Events.jsx';
 import Gallery from './pages/Gallery.jsx';
+import Alumni from './pages/Alumni.jsx';
+import InternationalRelations from './pages/InternationalRelations.jsx';
 import Contact from './pages/Contact.jsx';
 import ContentPage from './pages/ContentPage.jsx';
 import {
-  AboutUs, MissionVision, Principal, Management, Officers, TeachingStaff, NonTeachingStaff, Accreditation,
+  AboutUs, MissionVision, Principal, GoverningCouncil, Management, Officers, TeachingStaff, NonTeachingStaff, Accreditation,
 } from './pages/About.jsx';
 import {
-  Admission, Departments, Department, AcademicCalendar, Programmes, Programme,
+  Admission, Departments, Department, AcademicCalendar, Programmes, Programme, SupportedTeaching,
 } from './pages/Academics.jsx';
 import {
   Halls, StudentCouncil, Fees, Clubs, Counselling, ReportConcern, Downloads,
 } from './pages/Students.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { DEPARTMENT_INFO } from './data/academics.js';
-import { LIBRARY_URL } from './data/site.js';
 
 // The admin console is only needed by staff — keep it out of the public bundle.
 const Admin = lazy(() => import('./pages/Admin.jsx'));
-
-/** The library moved to its own subdomain; old links land there. */
-function LibraryRedirect() {
-  useEffect(() => { window.location.replace(LIBRARY_URL); }, []);
-  return (
-    <div className="container section">
-      <p>The library has moved to <a href={LIBRARY_URL}>{LIBRARY_URL.replace('https://', '')}</a>.</p>
-    </div>
-  );
-}
+// The library is a site of its own (its own menu, footer and dashboard), loaded on demand.
+const LibraryApp = lazy(() => import('./library/LibraryApp.jsx'));
 
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
@@ -81,6 +74,16 @@ export default function App() {
           }
         />
 
+        {/* The library site, also served on its own at library.fosco.edu.gh. */}
+        <Route
+          path="/library/*"
+          element={
+            <Suspense fallback={<div className="lib-admin-loading" />}>
+              <LibraryApp />
+            </Suspense>
+          }
+        />
+
         {/* The portal is a standalone sign-in screen, outside the public chrome. */}
         <Route path="/portal" element={<Portal />} />
 
@@ -93,12 +96,15 @@ export default function App() {
           <Route path="news/:slug" element={<Article />} />
           <Route path="events" element={<Events />} />
           <Route path="gallery" element={<Gallery />} />
+          <Route path="alumni" element={<Alumni />} />
+          <Route path="international-relations" element={<InternationalRelations />} />
           <Route path="contact-us" element={<Contact />} />
 
           {/* About the College: purpose-built pages that share a section layout. */}
           <Route path="about-us" element={<AboutUs />} />
           <Route path="mission-vision" element={<MissionVision />} />
           <Route path="principal" element={<Principal />} />
+          <Route path="governing-council" element={<GoverningCouncil />} />
           <Route path="management" element={<Management />} />
           <Route path="officers" element={<Officers />} />
           {/* Staff has no landing page of its own; send old links to the first directory. */}
@@ -108,7 +114,8 @@ export default function App() {
           <Route path="accreditation" element={<Accreditation />} />
 
           {/* Academics */}
-          <Route path="library" element={<LibraryRedirect />} />
+          {/* The archived policy page now lives inside the library site. */}
+          <Route path="library-policy" element={<Navigate to="/library/policy" replace />} />
           <Route path="admission-to-foso-college-of-education" element={<Admission />} />
           <Route path="departments" element={<Departments />} />
           {Object.keys(DEPARTMENT_INFO).map((path) => (
@@ -119,6 +126,7 @@ export default function App() {
           <Route path="academic-programmes" element={<Programmes />} />
           <Route path="primary-education" element={<Programme />} />
           <Route path="jhs-education" element={<Programme />} />
+          <Route path="supported-teaching-in-schools" element={<SupportedTeaching />} />
 
           {/* Students and resources */}
           <Route path="halls" element={<Halls />} />

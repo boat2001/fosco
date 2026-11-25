@@ -8,7 +8,7 @@ import { ADMISSIONS, CONTACT, DEPARTMENTS, admissionsOpen } from '../data/site.j
 import { PEOPLE, TEACHING_STAFF } from '../data/people.js';
 import {
   ADMISSION_NOTES, ADMISSION_REQUIREMENTS, ADMISSION_STEPS, CALENDAR, CALENDAR_TYPES,
-  DEPARTMENT_INFO, PROGRAMMES, PROGRAMME_GOALS, PROSPECTUS_URL,
+  DEPARTMENT_INFO, PROGRAMMES, PROGRAMME_GOALS, PROSPECTUS_URL, STS,
 } from '../data/academics.js';
 import NotFound from './NotFound.jsx';
 
@@ -28,7 +28,7 @@ export function Admission() {
     >
       <div className={`admit-status${closed ? ' admit-status--closed' : ''}`}>
         <div>
-          <span className="admit-status__pill">{closed ? 'Applications closed' : 'Applications open'}</span>
+          <span className="admit-status__pill">{closed ? 'Admissions closed' : 'Applications open'}</span>
           <h2>{ADMISSIONS.academicYear} admissions</h2>
           <p>
             {closed
@@ -131,7 +131,7 @@ export function Departments() {
                     <Img src={head.image} alt="" loading="lazy" />
                     <span><small>Head of Department</small>{head.name}</span>
                   </span>
-                  <span className="dept-tile__count">{group.members.length} tutors</span>
+                  <span className="dept-tile__count">{group.members.length} lecturers</span>
                 </span>
               </span>
             </Link>
@@ -375,6 +375,87 @@ export function Programme() {
           items={[
             { label: other.name, href: other.href, icon: 'cap', text: other.summary },
             { label: 'Admission', href: '/admission-to-foso-college-of-education', icon: 'file', text: 'Entry requirements and how to apply.' },
+          ]}
+        />
+      </Block>
+    </PageLayout>
+  );
+}
+
+/* Supported Teaching in Schools ---------------------------------------------- */
+
+export function SupportedTeaching() {
+  return (
+    <PageLayout
+      title="Supported Teaching in Schools"
+      description="How FOSCO student teachers learn to teach in partner basic schools across all four years of the B.Ed., with mentors and link lecturers."
+    >
+      <Block>
+        <div className="about-intro">
+          <div>
+            <span className="eyebrow">STS</span>
+            <h2>Learning to teach, in real classrooms</h2>
+            <p className="about-lead">{STS.intro}</p>
+          </div>
+          <div className="framed">
+            <Img src={PROGRAMMES[0].image} alt="" loading="lazy" />
+          </div>
+        </div>
+        <dl className="about-facts">
+          {STS.facts.map((f) => <div key={f.label}><dt>{f.label}</dt><dd>{f.value}</dd></div>)}
+        </dl>
+      </Block>
+
+      <Block eyebrow="Year by year" title="From observing to leading a class">
+        <ol className="sts-years">
+          {STS.years.map((y, i) => (
+            <li className="sts-year" key={y.year}>
+              <div className="sts-year__head">
+                <span className="sts-year__num">{i + 1}</span>
+                <div>
+                  <span className="sts-year__label">{y.year} · {y.focus}</span>
+                  <h3>{y.title}</h3>
+                </div>
+              </div>
+              <p>{y.text}</p>
+              <ul>
+                {y.tasks.map((t) => <li key={t}><Icon name="check" size={15} />{t}</li>)}
+              </ul>
+            </li>
+          ))}
+        </ol>
+      </Block>
+
+      <Block eyebrow="Who is involved" title="A team around every student teacher">
+        <ul className="sts-roles">
+          {STS.roles.map((r) => (
+            <li key={r.title}>
+              <div className="sts-roles__head">
+                <span className="sts-roles__icon"><Icon name={r.icon} size={20} /></span>
+                <h3>{r.title}</h3>
+              </div>
+              <p>{r.text}</p>
+            </li>
+          ))}
+        </ul>
+      </Block>
+
+      <Block eyebrow="Assessment" title="How STS is assessed">
+        <ol className="goals goals--4">
+          {STS.assessment.map((g, i) => <li key={g}><span>{String(i + 1).padStart(2, '0')}</span><p>{g}</p></li>)}
+        </ol>
+      </Block>
+
+      <Note title="Become a partner school">
+        Head teachers who would like to host FOSCO student teachers can contact the College at{' '}
+        <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a> or {CONTACT.phone}.
+      </Note>
+
+      <Block>
+        <LinkCards
+          items={[
+            { label: 'Academic Programmes', href: '/academic-programmes', icon: 'cap', text: 'The two B.Ed. degrees STS is part of.' },
+            { label: 'Academic Calendar', href: '/academic-calendar', icon: 'calendar', text: 'When placements fall in the year.' },
           ]}
         />
       </Block>

@@ -147,3 +147,27 @@ router.post('/contact', handle(async (req, res) => {
 
   res.status(201).json({ ok: true, message: 'Thank you — your message has been received.' });
 }));
+
+router.post('/concerns', handle(async (req, res) => {
+  const { type, details, place, date, time, name = '', email = '', phone } = req.body || {};
+  if (!type?.trim() || !details?.trim() || !place?.trim() || !date?.trim() || !time?.trim() || !phone?.trim()) {
+    return res.status(400).json({ error: 'Concern type, details, place, date, time and phone are required.' });
+  }
+  if (details.trim().split(/\s+/).length > 300) {
+    return res.status(400).json({ error: 'What happened must be 300 words or fewer.' });
+  }
+  if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) {
+    return res.status(400).json({ error: 'Please provide a valid email address or leave it blank.' });
+  }
+  const message = [
+    `Where: ${place.trim()}`,
+    `When: ${date.trim()} at ${time.trim()}`,
+    '',
+    details.trim(),
+  ].join('\n');
+  await query(
+    'INSERT INTO messages (name, email, phone, subject, message) VALUES (?, ?, ?, ?, ?)',
+    [name.trim() || 'Name withheld', email.trim(), phone.trim(), `Concern: ${type.trim()}`, message]
+  );
+  res.status(201).json({ ok: true, message: 'Thank you — your concern has been received confidentially.' });
+}));

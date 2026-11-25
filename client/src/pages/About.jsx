@@ -7,8 +7,8 @@ import { PeopleGrid } from '../components/People.jsx';
 import { Stamp } from '../components/Stamp.jsx';
 import { MOTTO_PILLARS, PRINCIPAL, SITE, TIMELINE } from '../data/site.js';
 import {
-  MANAGEMENT, NON_TEACHING_STAFF, OFFICERS, PAST_PRINCIPALS, PEOPLE, TEACHING_STAFF,
-  countTeaching,
+  COUNCIL, MANAGEMENT, NON_TEACHING_MEMORIAL, NON_TEACHING_STAFF, OFFICERS, PAST_PRINCIPALS, PEOPLE, PRINCIPAL_ID,
+  TEACHING_MEMORIAL, TEACHING_STAFF, countTeaching,
 } from '../data/people.js';
 
 const HISTORIC_PROGRAMMES = [
@@ -110,9 +110,9 @@ export function AboutUs() {
         <LinkCards
           items={[
             { label: 'Mission & Vision', href: '/mission-vision', icon: 'shield', text: 'What we stand for and where we are going.' },
-            { label: 'The Principal', href: '/principal', icon: 'user', text: 'Profile of Dr. Anthony Baabereyir.' },
+            { label: 'The Principal', href: '/principal', icon: 'user', text: `Profile of ${PRINCIPAL.name}.` },
             { label: 'Management', href: '/management', icon: 'users', text: 'The team leading the College.' },
-            { label: 'Teaching staff', href: '/teaching-staff', icon: 'cap', text: 'Tutors across our seven academic departments.' },
+            { label: 'Teaching staff', href: '/teaching-staff', icon: 'cap', text: 'Lecturers across our seven academic departments.' },
           ]}
         />
       </Block>
@@ -128,18 +128,24 @@ export function MissionVision() {
       <Block>
         <div className="about-statements">
           <article className="about-statement">
-            <span className="about-statement__icon"><Icon name="shield" size={22} /></span>
-            <h2>Mission</h2>
+            <div className="card-head">
+              <span className="about-statement__icon"><Icon name="shield" size={22} /></span>
+              <h2>Mission</h2>
+            </div>
             <p>The College was established as a Teacher Training Institution to train teachers for the Basic School in Ghana.</p>
           </article>
           <article className="about-statement about-statement--feature">
-            <span className="about-statement__icon"><Icon name="eye" size={22} /></span>
-            <h2>Vision</h2>
+            <div className="card-head">
+              <span className="about-statement__icon"><Icon name="eye" size={22} /></span>
+              <h2>Vision</h2>
+            </div>
             <p>To become a centre of excellence for training quality teachers whose orientation is holistic and consistent with the College’s motto.</p>
           </article>
           <article className="about-statement">
-            <span className="about-statement__icon"><Icon name="cap" size={22} /></span>
-            <h2>Motto</h2>
+            <div className="card-head">
+              <span className="about-statement__icon"><Icon name="cap" size={22} /></span>
+              <h2>Motto</h2>
+            </div>
             <p><strong>{SITE.motto}</strong> — the College’s vision for academic excellence.</p>
           </article>
         </div>
@@ -183,40 +189,89 @@ export function MissionVision() {
   );
 }
 
-/* Principal ------------------------------------------------------------------ */
+/* Principal Officers --------------------------------------------------------- */
 
 export function Principal() {
-  const principal = PEOPLE['anthony-baabereyir'];
+  const principal = PEOPLE[PRINCIPAL_ID];
+  const chair = PEOPLE['council-chair'];
   return (
-    <AboutLayout title="The Principal" description="Dr. Anthony Baabereyir has led Foso College of Education since November 2018.">
+    <AboutLayout
+      title="Principal Officers"
+      description="The Principal and the Chairperson of the Governing Council of Foso College of Education."
+    >
       <Block>
+        <ul className="officer-jump" aria-label="On this page">
+          <li><a href="#principal"><Icon name="user" size={16} />The Principal</a></li>
+          <li><a href="#council-chair"><Icon name="shield" size={16} />Council Chairperson</a></li>
+        </ul>
+      </Block>
+
+      <Block id="principal">
         <div className="about-intro about-intro--media-first">
           <div className="framed">
-            <Img src={PRINCIPAL.image} alt={principal.name} loading="lazy" width="1000" height="865" />
+            {PRINCIPAL.image ? (
+              <Img src={PRINCIPAL.image} alt={principal.name} loading="lazy" width="1000" height="865" />
+            ) : (
+              <div className="welcome__placeholder">
+                <img src="/media/2021/12/fosco-crest.png" alt="" loading="lazy" />
+                <span>Photograph to follow</span>
+              </div>
+            )}
             <Stamp label="The Principal" className="stamp--corner" />
           </div>
           <div>
             <span className="eyebrow">Principal’s profile</span>
-            <h2>{principal.name}</h2>
+            <h2 id="principal-title">{principal.name}</h2>
             <p className="about-role">Principal, Foso College of Education</p>
             <figure className="about-quote about-quote--inline">
               <blockquote>{PRINCIPAL.quote}</blockquote>
             </figure>
-            <img className="about-signature" src="/media/2021/12/sign.png" alt="" width="220" height="50" loading="lazy" />
+            <p>{PRINCIPAL.detail}</p>
           </div>
         </div>
       </Block>
 
-      <Block eyebrow="Background" title="Academic and professional career">
-        <div className="about-columns">
-          <div className="rich-text">
-            {principal.bio.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+      {(principal.bio || principal.qualifications) && (
+        <Block eyebrow="Background" title="Academic and professional career">
+          <div className="about-columns">
+            <div className="rich-text">
+              {principal.bio?.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+            </div>
+            {principal.qualifications && (
+              <div className="about-card">
+                <h3>Qualifications</h3>
+                <ul className="about-quals">
+                  {principal.qualifications.map((q) => <li key={q}><Icon name="cap" size={18} />{q}</li>)}
+                </ul>
+              </div>
+            )}
           </div>
-          <div className="about-card">
-            <h3>Qualifications</h3>
-            <ul className="about-quals">
-              {principal.qualifications.map((q) => <li key={q}><Icon name="cap" size={18} />{q}</li>)}
-            </ul>
+        </Block>
+      )}
+
+      <Block id="council-chair">
+        <div className="about-intro about-intro--media-first">
+          <div className="framed">
+            {chair.image ? (
+              <Img src={chair.image} alt={chair.name} loading="lazy" width="1000" height="865" />
+            ) : (
+              <div className="welcome__placeholder">
+                <img src="/media/2021/12/fosco-crest.png" alt="" loading="lazy" />
+                <span>Photograph to follow</span>
+              </div>
+            )}
+            <Stamp label="Council Chair" className="stamp--corner" />
+          </div>
+          <div>
+            <span className="eyebrow">Council Chairperson’s profile</span>
+            <h2 id="council-chair-title">{chair.name}</h2>
+            <p className="about-role">Chairperson, Governing Council of Foso College of Education</p>
+            <div className="rich-text">
+              {chair.bio.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+            </div>
+            <Link to="/governing-council" className="btn btn--outline" style={{ marginTop: '1.5rem' }}>
+              Meet the Governing Council <Icon name="arrowRight" size={16} />
+            </Link>
           </div>
         </div>
       </Block>
@@ -233,7 +288,7 @@ export function Principal() {
           <li className="principals__current">
             <span className="principals__n">{String(PAST_PRINCIPALS.length + 1).padStart(2, '0')}</span>
             <strong>{principal.name}</strong>
-            <span>2018 – present</span>
+            <span>2026 – present</span>
           </li>
         </ol>
       </Block>
@@ -241,22 +296,48 @@ export function Principal() {
   );
 }
 
-/* Management & Officers ----------------------------------------------------- */
+/* Key Officers & Head of Units ----------------------------------------------- */
 
 export function Management() {
   return (
     <AboutLayout
-      title="Management"
+      title="Key Officers"
+      description="The key officers who lead Foso College of Education."
     >
-      <Block eyebrow="College management" title="College Management" text="Select a member of management to view their profile.">
+      <Block id="key-officers" eyebrow="College leadership" title="Key Officers" text="Select an officer to view their profile.">
         <PeopleGrid entries={MANAGEMENT} />
       </Block>
       <Block>
         <LinkCards
           items={[
-            { label: 'College Officers', href: '/officers', icon: 'shield', text: 'Finance, audit, procurement, IT, estates and more.' },
-            { label: 'Teaching staff', href: '/teaching-staff', icon: 'cap', text: 'Tutors across our seven academic departments.' },
-            { label: 'Non-teaching staff', href: '/non-teaching-staff', icon: 'building', text: 'Support departments, from finance to the kitchen.' },
+            { label: 'Principal Officers', href: '/principal', icon: 'user', text: 'The Principal and the Council Chairperson.' },
+            { label: 'Governing Council', href: '/governing-council', icon: 'shield', text: 'The body that oversees the College’s governance.' },
+            { label: 'Head of Units', href: '/officers', icon: 'shield', text: 'Finance, audit, procurement, HR, maintenance and more.' },
+          ]}
+        />
+      </Block>
+    </AboutLayout>
+  );
+}
+
+export function GoverningCouncil() {
+  return (
+    <AboutLayout
+      title="Governing Council"
+      description="The Governing Council of Foso College of Education, which sets the College’s policies and oversees its governance and finances."
+    >
+      <Block
+        eyebrow="Governance"
+        title="Members of Council"
+        text="Under the Colleges of Education Act, 2012 (Act 847), the Council sets the College’s policies, approves its budget and oversees its governance. Select a member to view their profile."
+      >
+        <PeopleGrid entries={COUNCIL} />
+      </Block>
+      <Block>
+        <LinkCards
+          items={[
+            { label: 'Principal Officers', href: '/principal', icon: 'user', text: 'The Principal and the Council Chairperson.' },
+            { label: 'Key Officers', href: '/management', icon: 'users', text: 'The College leadership team.' },
           ]}
         />
       </Block>
@@ -267,15 +348,16 @@ export function Management() {
 export function Officers() {
   return (
     <AboutLayout
-      title="College Officers"
+      title="Head of Units"
+      description="The officers who head the administrative units of Foso College of Education."
     >
-      <Block eyebrow="College officers" title="Our officers" text="Select an officer to view their profile.">
+      <Block eyebrow="Administration" title="Head of Units" text="Select a head of unit to view their profile.">
         <PeopleGrid entries={OFFICERS} />
       </Block>
       <Block>
         <LinkCards
           items={[
-            { label: 'Management', href: '/management', icon: 'users', text: 'The College leadership team.' },
+            { label: 'Key Officers', href: '/management', icon: 'users', text: 'The College leadership team.' },
             { label: 'Non-teaching staff', href: '/non-teaching-staff', icon: 'building', text: 'Support departments, from finance to the kitchen.' },
           ]}
         />
@@ -298,7 +380,7 @@ function useStaffFilter(groups) {
       .map((g) => ({
         ...g,
         members: g.members.filter((m) =>
-          [PEOPLE[m.id].name, m.role, g.department].some((field) => field.toLowerCase().includes(q))),
+          [PEOPLE[m.id]?.name ?? m.name, m.role, g.department].some((field) => field.toLowerCase().includes(q))),
       }))
       .filter((g) => g.members.length);
   }, [groups, query]);
@@ -316,6 +398,24 @@ function StaffSearch({ query, setQuery, label, results }) {
   );
 }
 
+/** Remembered staff at the foot of a staff page: those who have passed on, then retirees. */
+function Commemoration({ memorial }) {
+  return (
+    <>
+      {memorial.inMemoriam.length > 0 && (
+        <Block id="in-memoriam" title="In Memoriam" className="staff-memorial">
+          <PeopleGrid entries={memorial.inMemoriam} variant="memoriam" />
+        </Block>
+      )}
+      {memorial.retired.length > 0 && (
+        <Block id="retired" title="Retired Staff" className="staff-memorial">
+          <PeopleGrid entries={memorial.retired} />
+        </Block>
+      )}
+    </>
+  );
+}
+
 export function TeachingStaff() {
   const { query, setQuery, filtered } = useStaffFilter(TEACHING_STAFF);
   const results = filtered.reduce((n, g) => n + g.members.length, 0);
@@ -323,10 +423,10 @@ export function TeachingStaff() {
   return (
     <AboutLayout
       title="Teaching Staff"
-      description={`${countTeaching()} tutors across ${TEACHING_STAFF.length} academic departments.`}
+      description={`${countTeaching()} lecturers across ${TEACHING_STAFF.length} academic departments.`}
     >
       <div className="staff-toolbar">
-        <StaffSearch query={query} setQuery={setQuery} label="Search tutors or departments" results={results} />
+        <StaffSearch query={query} setQuery={setQuery} label="Search lecturers or departments" results={results} />
       </div>
 
       {filtered.map((g) => (
@@ -335,7 +435,8 @@ export function TeachingStaff() {
           <Link to={g.href} className="staff-group__link">About the {g.department} <Icon name="arrowRight" size={14} /></Link>
         </Block>
       ))}
-      {!filtered.length && <p className="empty-state">No tutors match “{query}”.</p>}
+      {!filtered.length && <p className="empty-state">No lecturers match “{query}”.</p>}
+      {!query && <Commemoration memorial={TEACHING_MEMORIAL} />}
     </AboutLayout>
   );
 }
@@ -353,13 +454,16 @@ export function NonTeachingStaff() {
         <StaffSearch query={query} setQuery={setQuery} label="Search staff or departments" results={results} />
       </div>
       {filtered.map((g) => (
-        <Block key={g.department} id={anchor(g.department)} title={g.department} text={g.text}>
-          {g.members.length ? <PeopleGrid entries={g.members} /> : (
-            <p className="staff-pending"><Icon name="users" size={18} />Staff profiles for this department will be added soon.</p>
+        <Block key={g.department} id={anchor(g.department)} title={g.department}>
+          {g.members.length ? (
+            <PeopleGrid entries={g.members} />
+          ) : (
+            <p className="staff-pending"><Icon name="users" size={18} />Staff profiles for this unit will be added soon.</p>
           )}
         </Block>
       ))}
       {!filtered.length && <p className="empty-state">No staff match “{query}”.</p>}
+      {!query && <Commemoration memorial={NON_TEACHING_MEMORIAL} />}
     </AboutLayout>
   );
 }

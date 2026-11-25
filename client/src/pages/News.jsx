@@ -44,7 +44,7 @@ export default function News() {
         <>
           <header className="masthead">
             <span>{today.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span>
-            <strong>The FOSCO Bulletin</strong>
+            <strong>FOSCO Bulletin</strong>
             <span>{posts.length} stories · Since {year(posts.at(-1))}</span>
           </header>
 

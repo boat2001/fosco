@@ -311,7 +311,7 @@ const QUICK_LINKS = [
       { label: 'Calendar', href: '/academic-calendar', icon: 'calendar' },
       { label: 'Programmes', href: '/academic-programmes', icon: 'cap' },
       { label: 'Departments', href: '/departments', icon: 'grid' },
-      { label: 'Library', href: LIBRARY_URL, icon: 'book', external: true },
+      { label: 'Library', href: LIBRARY_URL, icon: 'book', external: /^https?:/.test(LIBRARY_URL) },
     ],
   },
   {

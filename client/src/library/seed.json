@@ -1,0 +1,571 @@
+{
+  "_comment": "Starting content for the library site. The server seed loads it into Postgres (npm run seed:library); the client falls back to it when the API is unreachable. Facts come from the archived Library and Library Policy pages (except the claim that the library is named after Sir John Rodger, which is not true: it is the FOSCO Library). Do not add holdings figures or subscriptions the College has not confirmed.",
+  "settings": {
+    "schedule": "regular",
+    "hours": {
+      "regular": [
+        {
+          "day": 0,
+          "open": "",
+          "close": ""
+        },
+        {
+          "day": 1,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 2,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 3,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 4,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 5,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 6,
+          "open": "",
+          "close": ""
+        }
+      ],
+      "exam": [
+        {
+          "day": 0,
+          "open": "",
+          "close": ""
+        },
+        {
+          "day": 1,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 2,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 3,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 4,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 5,
+          "open": "09:00",
+          "close": "21:00"
+        },
+        {
+          "day": 6,
+          "open": "",
+          "close": ""
+        }
+      ],
+      "vacation": [
+        {
+          "day": 0,
+          "open": "",
+          "close": ""
+        },
+        {
+          "day": 1,
+          "open": "09:00",
+          "close": "16:00"
+        },
+        {
+          "day": 2,
+          "open": "09:00",
+          "close": "16:00"
+        },
+        {
+          "day": 3,
+          "open": "09:00",
+          "close": "16:00"
+        },
+        {
+          "day": 4,
+          "open": "09:00",
+          "close": "16:00"
+        },
+        {
+          "day": 5,
+          "open": "09:00",
+          "close": "16:00"
+        },
+        {
+          "day": 6,
+          "open": "",
+          "close": ""
+        }
+      ]
+    },
+    "closures": [],
+    "alert": {
+      "active": false,
+      "tone": "info",
+      "text": "",
+      "link": ""
+    },
+    "contact": {
+      "phone": "+233 303-981-273",
+      "email": "info@fosco.edu.gh",
+      "whatsapp": "",
+      "location": "Fosco Library, Foso College of Education"
+    },
+    "catalogueNote": "The catalogue is being built up title by title. If you cannot find a book here, ask at the circulation desk: it may be on the shelves but not yet listed.",
+    "elibrary": {
+      "intro": "The E-Library is the computer room in the College Library. Students and lecturers use it to search the catalogue, read online resources, research their courses and project work, and type assignments.",
+      "facilities": "Desktop computers with internet access\nThe library catalogue and Online Resources\nWord processing for assignments and project work\nA quiet space for research",
+      "who": "Students and lecturers of Foso College of Education. Bring your College ID card.",
+      "access": "Come to the E-Library while the library is open and bring your College ID card.\nSign the register at the desk with your name, index or staff number and the time.\nThe staff on duty will show you to a free computer.\nWhen you finish, save your work, log off and sign out at the desk.",
+      "time": "Computers are given out first come, first served. When people are waiting, staff may limit how long each person can use one.",
+      "rules": "No food or drinks near the computers.\nDo not install software or change computer settings.\nSave your work to your own storage or email. Computers may be cleared.\nUse the computers for academic work.\nReport any fault to the staff on duty.",
+      "hoursNote": "The E-Library is open whenever the library is open.",
+      "image": "/media/2022/07/99A5104-scaled.jpg",
+      "imageAlt": "A Foso College of Education student working at a computer in a room of computers."
+    }
+  },
+  "resources": [
+    {
+      "name": "ERIC",
+      "category": "Databases & journals",
+      "subject": "Education research",
+      "description": "The Education Resources Information Center: journal articles, reports and teaching guides, many in full text.",
+      "url": "https://eric.ed.gov/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/eric.png"
+    },
+    {
+      "name": "Google Scholar",
+      "category": "Databases & journals",
+      "subject": "Multi-disciplinary",
+      "description": "Search scholarly literature across disciplines, with links to free versions where they exist.",
+      "url": "https://scholar.google.com/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/google-scholar.png"
+    },
+    {
+      "name": "DOAJ",
+      "category": "Databases & journals",
+      "subject": "Open-access journals",
+      "description": "The Directory of Open Access Journals: peer-reviewed journals that are free to read.",
+      "url": "https://doaj.org/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/doaj.png"
+    },
+    {
+      "name": "African Journals Online (AJOL)",
+      "category": "Databases & journals",
+      "subject": "African research",
+      "description": "Peer-reviewed journals published in Africa, including education journals from Ghana.",
+      "url": "https://www.ajol.info/",
+      "access": "Open access",
+      "featured": false,
+      "logo": "/media/library/logos/ajol.jpg"
+    },
+    {
+      "name": "DOAB",
+      "category": "E-books",
+      "subject": "Open-access books",
+      "description": "The Directory of Open Access Books: academic books free to read and download.",
+      "url": "https://www.doabooks.org/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/doab.png"
+    },
+    {
+      "name": "Open Library",
+      "category": "E-books",
+      "subject": "General reading",
+      "description": "Millions of books to borrow or read online, from the Internet Archive.",
+      "url": "https://openlibrary.org/",
+      "access": "Free account",
+      "featured": false,
+      "logo": "/media/library/logos/open-library.png"
+    },
+    {
+      "name": "Project Gutenberg",
+      "category": "E-books",
+      "subject": "Classic literature",
+      "description": "Over 70,000 free e-books of literature whose copyright has expired.",
+      "url": "https://www.gutenberg.org/",
+      "access": "Open access",
+      "featured": false,
+      "logo": "/media/library/logos/gutenberg.png"
+    },
+    {
+      "name": "OER Commons",
+      "category": "Teaching resources",
+      "subject": "Lesson plans",
+      "description": "Open educational resources such as lesson plans and course materials for every level.",
+      "url": "https://oercommons.org/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/oer-commons.png"
+    },
+    {
+      "name": "NaCCA",
+      "category": "Teaching resources",
+      "subject": "Ghana curriculum",
+      "description": "The National Council for Curriculum and Assessment: the basic school curricula you will teach.",
+      "url": "https://nacca.gov.gh/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/nacca.jpg"
+    },
+    {
+      "name": "UNESCO Digital Library",
+      "category": "Teaching resources",
+      "subject": "Education policy",
+      "description": "UNESCO publications on education, teacher training and development.",
+      "url": "https://unesdoc.unesco.org/",
+      "access": "Open access",
+      "featured": false,
+      "logo": "/media/library/logos/unesco.png"
+    },
+    {
+      "name": "UCC Institutional Repository",
+      "category": "Repositories & theses",
+      "subject": "Theses & research",
+      "description": "Research from the University of Cape Coast, the College’s affiliate university.",
+      "url": "https://ir.ucc.edu.gh/",
+      "access": "Open access",
+      "featured": true,
+      "logo": "/media/library/logos/ucc.png"
+    },
+    {
+      "name": "Zotero",
+      "category": "Research tools",
+      "subject": "Reference manager",
+      "description": "Free software to collect, organise and cite your sources, and build a bibliography in any style.",
+      "url": "https://www.zotero.org/",
+      "access": "Free account",
+      "featured": false,
+      "logo": "/media/library/logos/zotero.png"
+    },
+    {
+      "name": "Mendeley",
+      "category": "Research tools",
+      "subject": "Reference manager",
+      "description": "Reference manager and PDF reader with citation plug-ins for Word.",
+      "url": "https://www.mendeley.com/",
+      "access": "Free account",
+      "featured": false,
+      "logo": "/media/library/logos/mendeley.png"
+    },
+    {
+      "name": "ORCID",
+      "category": "Research tools",
+      "subject": "Researcher ID",
+      "description": "A free, persistent identifier that links lecturers and researchers to their work.",
+      "url": "https://orcid.org/",
+      "access": "Free account",
+      "featured": false,
+      "logo": "/media/library/logos/orcid.png"
+    }
+  ],
+  "faqs": [
+    {
+      "category": "Borrowing",
+      "question": "How many books can I borrow?",
+      "answer": "Students may borrow two books at a time. Teaching and administrative staff, research fellows and visiting scholars may borrow three."
+    },
+    {
+      "category": "Borrowing",
+      "question": "How long can I keep a book?",
+      "answer": "Books generally circulate for one week and are due on the date written for you. Staff may keep books longer, but an item can be recalled if someone else needs it."
+    },
+    {
+      "category": "Borrowing",
+      "question": "How do I renew a book?",
+      "answer": "Bring the book to the library in person. It can be renewed if no one else has requested it and it has not been recalled."
+    },
+    {
+      "category": "Borrowing",
+      "question": "What happens if I lose or damage a book?",
+      "answer": "A lost book is paid for at full cost, or replaced with a new copy of equal or greater value. Damage to library materials is charged at full replacement cost. Overdue books attract a fine."
+    },
+    {
+      "category": "Using the library",
+      "question": "Do I need my ID card?",
+      "answer": "Yes. Your College ID card is required to enter the library, use its resources and borrow books."
+    },
+    {
+      "category": "Using the library",
+      "question": "Where can we study as a group?",
+      "answer": "Use the Discussion Room, so the reading areas can stay quiet. You can request it through Ask a Librarian."
+    },
+    {
+      "category": "Using the library",
+      "question": "Can visitors use the library?",
+      "answer": "Visitors need the Librarian’s permission and a recognised form of identification. Alumni and other visitors may read in the library but cannot borrow for now."
+    },
+    {
+      "category": "Using the library",
+      "question": "Why do I need library clearance?",
+      "answer": "Clearance confirms you have no outstanding books or fines. It is required to register for a new semester and to collect certificates or transcripts."
+    },
+    {
+      "category": "Finding material",
+      "question": "The book I need is not in the catalogue. What can I do?",
+      "answer": "Ask at the circulation desk, since the catalogue is still being built up and the book may be on the shelf. You can also suggest a purchase through Ask a Librarian."
+    },
+    {
+      "category": "Finding material",
+      "question": "Can I use online resources off campus?",
+      "answer": "Yes. Every database listed on our Online Resources page is open access or needs only a free account, so it works from any device with an internet connection."
+    }
+  ],
+  "staff": [
+    {
+      "name": "Mrs. Dzifa Amedzome",
+      "title": "College Librarian",
+      "photo": "",
+      "bio": "Leads the library’s services, collection and staff."
+    }
+  ],
+  "posts": [
+    {
+      "title": "Welcome to the new library website",
+      "category": "Announcement",
+      "excerpt": "Search the catalogue, past questions, project works and free online resources in one place.",
+      "body": "The FOSCO Library has a new website.\n\nSearch the catalogue, find past questions and project works, and browse free online resources for teacher education.\n\nNeed help? Use Ask a Librarian.",
+      "pinned": true
+    }
+  ],
+  "demoBooks": [
+    {
+      "title": "Pedagogy of the Oppressed",
+      "authors": "Paulo Freire",
+      "publisher": "Continuum",
+      "year": "2000",
+      "edition": "30th anniversary ed.",
+      "isbn": "9780826412768",
+      "subject": "Philosophy of education",
+      "call_number": "LC196 .F73 2000",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 3,
+      "available": 2
+    },
+    {
+      "title": "Democracy and Education",
+      "authors": "John Dewey",
+      "publisher": "Macmillan",
+      "year": "1916",
+      "subject": "Philosophy of education",
+      "call_number": "LB875 .D5",
+      "format": "Book",
+      "collection": "Reference",
+      "copies": 1,
+      "available": 1
+    },
+    {
+      "title": "Visible Learning",
+      "subtitle": "A synthesis of over 800 meta-analyses relating to achievement",
+      "authors": "John Hattie",
+      "publisher": "Routledge",
+      "year": "2009",
+      "isbn": "9780415476188",
+      "subject": "Teaching methods",
+      "call_number": "LB1060 .H388 2009",
+      "format": "Book",
+      "collection": "Reserve Shelf",
+      "copies": 2,
+      "available": 0
+    },
+    {
+      "title": "Teaching to Transgress",
+      "subtitle": "Education as the practice of freedom",
+      "authors": "bell hooks",
+      "publisher": "Routledge",
+      "year": "1994",
+      "isbn": "9780415908085",
+      "subject": "Teaching methods",
+      "call_number": "LB1027.23 .H66 1994",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 2,
+      "available": 2
+    },
+    {
+      "title": "Mind in Society",
+      "subtitle": "The development of higher psychological processes",
+      "authors": "L. S. Vygotsky",
+      "publisher": "Harvard University Press",
+      "year": "1978",
+      "isbn": "9780674576292",
+      "subject": "Educational psychology",
+      "call_number": "BF311 .V93 1978",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 2,
+      "available": 1
+    },
+    {
+      "title": "The Courage to Teach",
+      "authors": "Parker J. Palmer",
+      "publisher": "Jossey-Bass",
+      "year": "1998",
+      "subject": "Teaching profession",
+      "call_number": "LB1775 .P25 1998",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 1,
+      "available": 1
+    },
+    {
+      "title": "Research Methods in Education",
+      "authors": "Louis Cohen, Lawrence Manion, Keith Morrison",
+      "publisher": "Routledge",
+      "year": "2018",
+      "edition": "8th ed.",
+      "subject": "Educational research",
+      "call_number": "LB1028 .C572 2018",
+      "format": "Book",
+      "collection": "Reserve Shelf",
+      "copies": 4,
+      "available": 3
+    },
+    {
+      "title": "Understanding by Design",
+      "authors": "Grant Wiggins, Jay McTighe",
+      "publisher": "ASCD",
+      "year": "2005",
+      "edition": "Expanded 2nd ed.",
+      "subject": "Curriculum planning",
+      "call_number": "LB2806.15 .W54 2005",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 2,
+      "available": 2
+    },
+    {
+      "title": "Child Development",
+      "authors": "Laura E. Berk",
+      "publisher": "Pearson",
+      "year": "2013",
+      "edition": "9th ed.",
+      "subject": "Educational psychology",
+      "call_number": "BF721 .B45 2013",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 3,
+      "available": 1
+    },
+    {
+      "title": "Things Fall Apart",
+      "authors": "Chinua Achebe",
+      "publisher": "Heinemann",
+      "year": "1958",
+      "subject": "African literature",
+      "call_number": "PR9387.9.A3 T5",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 5,
+      "available": 4
+    },
+    {
+      "title": "The Beautyful Ones Are Not Yet Born",
+      "authors": "Ayi Kwei Armah",
+      "publisher": "Heinemann",
+      "year": "1968",
+      "subject": "African literature",
+      "call_number": "PR9379.9.A7 B4",
+      "format": "Book",
+      "collection": "General Shelf",
+      "copies": 2,
+      "available": 2
+    },
+    {
+      "title": "Democracy and Education (e-book)",
+      "authors": "John Dewey",
+      "publisher": "Project Gutenberg",
+      "year": "1916",
+      "subject": "Philosophy of education",
+      "format": "E-book",
+      "collection": "Online",
+      "copies": 0,
+      "available": 0,
+      "url": "https://www.gutenberg.org/ebooks/852"
+    }
+  ],
+  "demoPastQuestions": [
+    {
+      "course_code": "SAMPLE 111",
+      "course_title": "Sample: Child and Adolescent Development",
+      "programme": "Primary Education",
+      "level": "100",
+      "semester": "First semester",
+      "year": "2024/2025"
+    },
+    {
+      "course_code": "SAMPLE 111",
+      "course_title": "Sample: Child and Adolescent Development",
+      "programme": "Primary Education",
+      "level": "100",
+      "semester": "First semester",
+      "year": "2023/2024"
+    },
+    {
+      "course_code": "SAMPLE 214",
+      "course_title": "Sample: Teaching Mathematics in the Basic School",
+      "programme": "JHS Education",
+      "level": "200",
+      "semester": "Second semester",
+      "year": "2024/2025"
+    },
+    {
+      "course_code": "SAMPLE 321",
+      "course_title": "Sample: Educational Research Methods",
+      "programme": "Primary Education",
+      "level": "300",
+      "semester": "First semester",
+      "year": "2024/2025",
+      "exam_type": "Mid-semester"
+    }
+  ],
+  "demoProjects": [
+    {
+      "title": "Sample project: Using play to teach early-grade numeracy",
+      "authors": "Sample Student A, Sample Student B",
+      "supervisor": "Sample Supervisor",
+      "department": "Mathematics & ICT",
+      "programme": "Primary Education",
+      "year": "2025",
+      "abstract": "This sample record shows how a project work appears in the library. Replace it with real project works from the dashboard.",
+      "keywords": "numeracy, play-based learning",
+      "call_number": "PW 2025/001"
+    },
+    {
+      "title": "Sample project: Reading habits of upper primary pupils",
+      "authors": "Sample Student C",
+      "supervisor": "Sample Supervisor",
+      "department": "Languages",
+      "programme": "Primary Education",
+      "year": "2024",
+      "abstract": "This sample record shows how a project work appears in the library. Replace it with real project works from the dashboard.",
+      "keywords": "reading, literacy",
+      "call_number": "PW 2024/014"
+    }
+  ]
+}

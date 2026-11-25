@@ -39,6 +39,7 @@ export default function Article() {
   return (
     <>
       <PageBanner
+        wrap
         title={data.title}
         crumbs={[{ label: 'News', href: '/news' }, { label: data.title }]}
       />

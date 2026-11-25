@@ -220,6 +220,10 @@
 .person-card__body { display: flex; flex-direction: column; gap: .2rem; flex: 1; padding: 1rem 1.1rem 1.1rem; }
 .person-card__name { font-family: var(--font-head); font-size: 1.025rem; line-height: 1.35; color: var(--heading); }
 .person-card__role { font-size: .85rem; color: var(--muted); line-height: 1.45; }
+/* Remembered staff: set apart by a rule, and those who have passed on shown in greyscale. */
+.staff-memorial { padding-top: 2.5rem; border-top: 1px solid var(--border); }
+.people-grid--memoriam .person-card__photo { filter: grayscale(1); }
+.people-grid--memoriam .person-card:hover .person-card__photo { filter: grayscale(.6); }
 .person-card__more { display: inline-flex; align-items: center; gap: .35rem; margin-top: auto; padding-top: .75rem; font-size: .8rem; font-weight: 700; color: var(--green-700); }
 
 /* Profile modal -------------------------------------------------------------------- */

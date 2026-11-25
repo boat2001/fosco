@@ -2,10 +2,10 @@
 
 /* A single line of plain text: date, phone and email, with the place and social links at the far end. */
 .topbar {
-  background: var(--surface-alt);
+  background: #f7faf8;
   border-bottom: 1px solid var(--border);
-  color: var(--muted);
-  font-size: 0.8125rem;
+  color: var(--heading);
+  font-size: 0.85rem;
   line-height: 1.4;
 }
 
@@ -48,14 +48,15 @@
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
+  font-weight: 600;
 }
 
 /* Each icon sits in a small soft-green disc, which fills solid when its link is hovered. */
 .topbar svg {
   flex-shrink: 0;
   box-sizing: content-box;
-  width: 12px;
-  height: 12px;
+  width: 13px;
+  height: 13px;
   padding: 5px;
   border-radius: 50%;
   background: var(--green-50);
@@ -82,10 +83,31 @@
   white-space: nowrap;
 }
 
+/* Social links: a tight row of icon discs, set off from the place by a rule. */
+.topbar__social {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0 0 0 0.9rem;
+  list-style: none;
+  border-left: 1px solid var(--border-strong);
+}
 
+.topbar__social svg {
+  width: 13px;
+  height: 13px;
+  padding: 6px;
+}
 
-@media (max-width: 1000px) {
+@media (max-width: 1180px) {
   .topbar__place { display: none; }
+  .topbar__social { padding-left: 0; border-left: 0; }
+}
+
+/* Phone and email need the room on tablets; the footer keeps the social links. */
+@media (max-width: 960px) {
+  .topbar__aside { display: none; }
 }
 
 @media (max-width: 760px) {
@@ -104,6 +126,14 @@
 
 @media (max-width: 370px) {
   .topbar__date svg { display: none; }
+}
+
+/*
+ * Small phones: date, phone and email don't fit on one line, and the overflow
+ * widened the whole page. The email keeps its (tappable) icon and drops the address.
+ */
+@media (max-width: 400px) {
+  .topbar__email { display: none; }
 }
 
 /* Header ------------------------------------------------------------------- */
@@ -223,16 +253,23 @@
   color: var(--green-600);
 }
 
-/* A short run of kente under the current section, drawn in from the left. */
-.nav > .nav__item > .nav__link[aria-current='page']::after,
-.nav > .nav__item[data-active] > .nav__row > .nav__link:first-child::after {
+/* Every main item has a quiet rule; the current section turns it into kente. */
+.nav > .nav__item > .nav__link::after,
+.nav > .nav__item > .nav__row > .nav__link:first-child::after {
   content: '';
   position: absolute;
   left: 0.65rem;
   right: 0.65rem;
-  bottom: -6px;
-  height: 3px;
+  bottom: 1px;
+  height: 1px;
   border-radius: 3px;
+  background: var(--border-strong);
+  transition: height 0.2s var(--ease), background 0.2s var(--ease);
+}
+
+.nav > .nav__item > .nav__link[aria-current='page']::after,
+.nav > .nav__item[data-active] > .nav__row > .nav__link:first-child::after {
+  height: 3px;
   background: var(--kente);
   transform-origin: left;
   animation: barIn 0.6s var(--ease-out) both;
@@ -431,7 +468,16 @@
   .burger { display: none; }
 }
 
-.burger span {
+.burger__bars {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  width: 22px;
+  flex-shrink: 0;
+}
+
+.burger__bars span {
   display: block;
   height: 2px;
   background: var(--heading);
@@ -439,9 +485,29 @@
   transition: transform 0.25s var(--ease), opacity 0.2s var(--ease);
 }
 
-.burger[aria-expanded='true'] span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-.burger[aria-expanded='true'] span:nth-child(2) { opacity: 0; }
-.burger[aria-expanded='true'] span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+.burger[aria-expanded='true'] .burger__bars span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.burger[aria-expanded='true'] .burger__bars span:nth-child(2) { opacity: 0; }
+.burger[aria-expanded='true'] .burger__bars span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+/*
+ * Tablets: there is room beside the logo, so both buttons spell out what they
+ * are. Phones keep the compact icon-only squares; desktops show the full nav.
+ */
+.header__label { display: none; }
+
+@media (min-width: 600px) and (max-width: 1099px) {
+  .header__label { display: inline; font-size: 0.95rem; font-weight: 650; line-height: 1; }
+  .header__portal,
+  .burger {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 0.55rem;
+    width: auto;
+    padding: 0 1rem 0 0.85rem;
+  }
+  .burger { color: var(--heading); }
+}
 
 .mobile-nav {
   position: fixed;
@@ -514,12 +580,10 @@
 .mobile-nav__sub a {
   padding: 0.6rem 0 0.6rem var(--space-4);
   color: var(--text);
-  border-left: 2px solid var(--border);
 }
 
 .mobile-nav__sub a:hover {
   color: var(--green-600);
-  border-left-color: var(--green-500);
 }
 
 /* Footer -------------------------------------------------------------------
@@ -574,19 +638,58 @@
 /* Main row */
 .footer__main {
   display: grid;
-  grid-template-columns: minmax(0, 1.35fr) repeat(3, minmax(0, 0.8fr)) minmax(0, 1.2fr);
-  gap: 1.5rem 2rem;
+  grid-template-columns: minmax(0, 1.4fr) repeat(3, minmax(0, 0.8fr)) minmax(0, 1.2fr);
+  gap: 1.5rem 2.25rem;
   padding-block: 2.25rem 1.75rem;
 }
 .footer__logo { display: inline-block; padding: 0.75rem 1.1rem; border-radius: 14px; background: #fff; }
 .footer__logo img { display: block; width: 220px; max-width: 100%; height: auto; }
 .footer__motto { margin-top: 0.85rem; font-size: 0.8rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; color: var(--gold-500); }
-.footer__social { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.9rem; }
-.footer__social a { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: rgba(255, 255, 255, 0.08); }
-.footer__social a:hover { background: var(--green-500); }
-.footer__est { padding: 0.2rem 0.6rem; border: 1px solid rgba(255, 255, 255, 0.15); border-radius: var(--radius-pill); font-size: 0.75rem; color: #aab6c7; }
 
-.footer__group h3 { margin-bottom: 0.7rem; font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
+/* Follow us: named buttons in a tidy grid; each takes its network's colour on hover. */
+/* A full-width strip under the link columns; the six buttons stay on one line on desktop. */
+.footer__follow { grid-column: 1 / -1; display: flex; align-items: center; gap: 0.75rem 1.5rem; padding-top: 1.25rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+.footer__follow h3 { margin: 0 !important; flex-shrink: 0; }
+.footer__social { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: nowrap; gap: 0.5rem; }
+.footer__social-link {
+  --brand: var(--green-500);
+  display: flex; align-items: center; gap: 0.55rem;
+  padding: 0.4rem 0.75rem 0.4rem 0.4rem;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  font-size: 0.84rem; font-weight: 600; color: #dde4ee !important;
+  transition: background 0.2s var(--ease), border-color 0.2s var(--ease), transform 0.2s var(--ease), box-shadow 0.2s var(--ease);
+}
+.footer__social-icon {
+  display: grid; place-items: center; flex-shrink: 0;
+  width: 28px; height: 28px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.1); color: #fff;
+  transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.footer__social-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.footer__social-link:hover, .footer__social-link:focus-visible {
+  background: color-mix(in srgb, var(--brand) 18%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+  color: #fff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px -8px var(--brand);
+}
+.footer__social-link:hover .footer__social-icon, .footer__social-link:focus-visible .footer__social-icon { background: var(--brand); }
+.footer__social-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.footer__social-link--facebook { --brand: #1877f2; }
+.footer__social-link--x { --brand: #8b98a5; }
+.footer__social-link--instagram { --brand: #e1306c; }
+.footer__social-link--instagram:hover .footer__social-icon, .footer__social-link--instagram:focus-visible .footer__social-icon { background: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7); }
+.footer__social-link--linkedin { --brand: #0a66c2; }
+.footer__social-link--youtube { --brand: #ff0000; }
+.footer__social-link--tiktok { --brand: #25f4ee; }
+.footer__social-link--tiktok:hover .footer__social-icon, .footer__social-link--tiktok:focus-visible .footer__social-icon { background: #000; color: #fff; box-shadow: -2px -2px 0 #25f4ee inset, 2px 2px 0 #fe2c55 inset; }
+@media (prefers-reduced-motion: reduce) {
+  .footer__social-link:hover, .footer__social-link:focus-visible { transform: none; }
+}
+
+.footer__group h3, .footer__follow h3 { margin-bottom: 0.7rem; font-family: var(--font-body); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: #fff; }
 .footer__group ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.45rem; }
 /* A short green rule grows in from the left on hover. */
 .footer__group ul a { position: relative; display: inline-block; padding-left: 0; transition: color 0.2s var(--ease), padding 0.2s var(--ease); }
@@ -608,7 +711,9 @@
 @media (max-width: 1100px) {
   .footer__main { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .footer__brand { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.25rem; }
-  .footer__motto, .footer__social { margin-top: 0; }
+  .footer__motto { margin-top: 0; }
+  .footer__follow { flex-wrap: wrap; }
+  .footer__social { flex-wrap: wrap; }
   .footer__reach { grid-column: 1 / -1; display: flex; flex-wrap: wrap; }
   .footer__reach h3 { width: 100%; }
 }
@@ -623,6 +728,9 @@
   .footer__group:nth-of-type(3) ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__logo { display: block; }
   .footer__logo img { width: 240px; margin-inline: auto; }
+  .footer__follow { display: block; }
+  .footer__follow h3 { margin-bottom: 0.7rem !important; }
+  .footer__social { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer__bottom { justify-content: center; text-align: center; padding-right: 0; padding-bottom: 5rem; }
 }
 

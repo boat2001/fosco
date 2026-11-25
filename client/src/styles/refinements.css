@@ -24,23 +24,57 @@
 .eyebrow { font-family: var(--font-body); font-size: .75rem; letter-spacing: .1em; }
 .eyebrow::before { width: 20px; height: 3px; animation: none; }
 .header__portal::after { animation: none; transform: none; }
-.brand img { width: 280px; height: auto; max-width: 100%; transform: none; }
-.brand { width: 280px; }
+.brand img { width: 236px; height: auto; max-width: 100%; transform: scale(1.1); transform-origin: left center; }
+.brand { width: 260px; }
 .header__inner { min-height: var(--header-h); }
-:root { --header-h: 112px; }
+:root { --header-h: 92px; }
 .nav__link, .nav__toggle { min-height: 44px; }
 .nav__row { display: flex; align-items: center; }
 .nav__toggle { display: grid; place-items: center; width: 30px; color: var(--heading); border-radius: 6px; }
 .nav__toggle:hover { background: var(--green-50); }
-.nav__panel { list-style: none; overflow: visible; min-width: 265px; padding: .5rem; border-radius: 10px; }
+.nav__panel { list-style: none; overflow: visible; min-width: 290px; padding: .5rem; border-radius: 10px; }
 .nav__panel::before { display: none; }
 .nav__item[data-open='true'] .nav__panel { opacity: 0; visibility: hidden; }
 .nav__item[data-open='true'] > .nav__panel { opacity: 1; visibility: visible; transform: none; }
-.nav__panel .nav__link { display: flex; flex: 1; padding: .65rem .75rem; font-size: .875rem; white-space: normal; animation: none; }
-.nav__panel .nav__link:hover, .nav__panel .nav__link[aria-current='page'] { padding-left: 1.6rem; }
+.nav__panel .nav__link {
+  display: flex;
+  flex: 1;
+  padding: .65rem .75rem;
+  border-radius: 7px;
+  font-size: 1rem; /* desktop dropdown items, same size as the top-level menu */
+  white-space: normal;
+  animation: none;
+  transition: color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease-out);
+}
+.nav__panel .nav__link:hover,
+.nav__panel .nav__link[aria-current='page'],
+.nav__panel .nav__item[data-open='true'] > .nav__row > .nav__link {
+  padding-left: .9rem;
+  color: var(--green-700);
+  background: var(--green-50);
+  box-shadow: inset 3px 0 0 var(--green-500);
+  transform: translateX(3px);
+}
+.nav__panel a::before,
+.nav__panel button.nav__link::before { display: none; }
 .nav__panel .nav__link::after { display: none; }
 .nav__panel .nav__row { justify-content: space-between; }
-.nav__item--nested > .nav__panel { left: calc(100% + 8px); top: -.5rem; min-width: 280px; }
+/* The rule sits just under the label (links are 44px tall, so the box bottom is too far). */
+.nav > .nav__item > .nav__link::after,
+.nav > .nav__item > .nav__row > .nav__link:first-child::after { bottom: 6px; }
+@media (min-width: 1100px) {
+  .header__inner {
+    max-width: none;
+    gap: var(--space-3);
+    padding-inline: clamp(.75rem, 1.5vw, 1.25rem);
+  }
+  .nav { gap: .1rem; }
+  .nav > .nav__item > .nav__link,
+  .nav > .nav__item > .nav__row > .nav__link { padding-inline: .55rem; font-size: 1rem; }
+}
+.nav__item--nested > .nav__panel { left: calc(100% + 8px); top: -.5rem; min-width: 310px; }
+/* The last top-level menu (News) sits at the right edge: open its dropdown leftwards so it stays on screen. */
+.nav > .nav__item:last-child > .nav__panel { left: auto; right: -.5rem; }
 .nav__item--nested[data-open='true']::after { top: 0; left: 100%; height: 100%; width: 10px; }
 .nav__item[data-open='true'] .nav__caret { transform: none; }
 .nav__item[data-open='true'] > .nav__row .nav__caret { color: var(--green-700); }
@@ -51,10 +85,23 @@
 .mobile-nav__row > .mobile-nav__link + .mobile-nav__toggle { flex: 0 0 44px; justify-content: center; padding-inline: 0; }
 .mobile-nav__sub { padding-left: .75rem; margin-left: .5rem; border-left: 2px solid var(--green-100); }
 .mobile-nav__sub .mobile-nav__link { display: block; padding: .65rem .5rem; font-size: .9rem; }
+/* Keep the "opens in a new tab" icon on the same line as its label. */
+.mobile-nav__sub .mobile-nav__link.nav__external { display: flex; justify-content: flex-start; }
 .mobile-nav__link[aria-current='page'] { color: var(--green-700); font-weight: 700; }
 .hero h1 { font-size: clamp(2rem, 4.2vw, 3.75rem); line-height: 1.1; }
 .hero__lead { font-size: clamp(1rem, 1.5vw, 1.125rem); line-height: 1.75; }
-.hero__frame { border-radius: 16px; transform: none; box-shadow: var(--shadow-lg); }
+.hero__copy { position: relative; isolation: isolate; }
+.hero__copy::before {
+  content: '';
+  position: absolute;
+  inset: -12% 0;
+  z-index: -1;
+  background: url('/media/2021/12/fosco-crest.png') left center / contain no-repeat;
+  opacity: .09;
+  filter: saturate(.85) brightness(1.15);
+  pointer-events: none;
+}
+.hero__frame { aspect-ratio: 10 / 7; border-radius: 16px; transform: none; box-shadow: var(--shadow-lg); }
 .hero__visual::before, .hero__seal { display: none; }
 .hero__card { border-radius: 10px; }
 .hero__w, .hero__copy > *, .hero__visual { animation: none; }
@@ -69,13 +116,17 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__w--hot { animation: none; }
 }
-.page-banner { padding-block: 2rem 2.5rem; background: var(--navy-800); }
-.page-banner h1 { font-size: clamp(1.9rem, 3.2vw, 2.75rem); line-height: 1.2; animation: none; }
+.page-banner { padding-block: 1.25rem 1.5rem; background: var(--navy-800); }
+.page-banner h1 { font-size: clamp(1.8rem, 2.8vw, 2.4rem); line-height: 1.15; animation: none; }
 .page-banner .aurora, .page-banner::before { display: none; }
-.breadcrumbs { font-family: var(--font-body); font-size: .8rem; letter-spacing: 0; text-transform: none; animation: none; }
+.breadcrumbs { margin-bottom: .75rem; font-family: var(--font-body); font-size: 1rem; letter-spacing: 0; text-transform: none; animation: none; }
 .breadcrumbs a { color: #c5cfda; }
 .breadcrumbs [aria-current='page'] { max-width: none; white-space: normal; }
 .page-banner .kente-edge { height: 3px; }
+/* Desktop: page titles stay on one line (news headlines opt out with .page-banner--wrap). */
+@media (min-width: 1024px) {
+  .page-banner:not(.page-banner--wrap) h1 { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 .rich-text--lead > p:first-child::first-letter { float: none; font: inherit; padding: 0; color: inherit; }
 .prose { font-size: 1rem; line-height: 1.8; }
 .prose > * + * { margin-top: 1.5rem; }
@@ -104,8 +155,12 @@
 .section--dots::before { display: none; }
 @media (max-width: 959px) { .hero__frame { border-radius: 12px; } }
 @media (max-width: 600px) {
-  :root { --header-h: 88px; }
-  .brand { width: clamp(180px, 56vw, 220px); }
+  :root { --header-h: 80px; }
+  .header__inner, .topbar__inner { padding-inline: .6rem; }
+  .header__inner { gap: .5rem; }
+  .breadcrumbs { display: none; }
+  .brand { width: clamp(150px, 54vw, 210px); }
+  .brand img { width: 100%; transform: none; }
   .content-images { grid-template-columns: 1fr; }
   .content-page__actions { width: 100%; }
   .content-page__actions .btn { flex: 1 1 180px; }
@@ -141,6 +196,15 @@
 
 .hero__copy > :not(h1) { animation: none; opacity: 1; transform: none; filter: none; }
 
+.word-count { display: block; margin-top: .4rem; color: var(--muted); text-align: right; }
+.contact-stack__item:not(a) { cursor: default; }
+.staff-levels { display: grid; gap: 2rem; }
+.staff-levels .mini-head { margin-bottom: 1rem; }
+
+@media (max-width: 639px) {
+  .hall-modal__officers { grid-template-columns: 1fr; }
+}
+
 /* Offset green frames sit behind the photographs, below and to the right. */
 .framed { margin-right: 16px; margin-bottom: 16px; }
 .framed::after {
@@ -175,3 +239,33 @@
 .content-images, .article__gallery, .gallery-grid, .mosaic { gap: 2rem; }
 .prose .content-images { padding-right: 16px; }
 .prose > img { max-width: min(calc(100% - 16px), 720px); }
+
+/* Cards with an icon: the icon sits on the same line as the card title. */
+.card-head { display: flex; align-items: center; gap: .85rem; }
+.card-head > :first-child { flex-shrink: 0; margin: 0; }
+.card-head > h2, .card-head > h3 { margin: 0; min-width: 0; }
+/* Fee cards: keep the title clear of the step number in the corner. */
+.fee .card-head { padding-right: 2.5rem; }
+
+/* Very small phones: tighten the header so logo + buttons fit without widening the page. */
+@media (max-width: 340px) {
+  .header__actions { gap: .5rem; }
+  .header__inner { gap: .4rem; }
+}
+
+/* Phones: bigger header buttons and menu text, easier to hit and read. */
+@media (max-width: 599px) {
+  .header__portal,
+  .burger { width: 50px; height: 50px; }
+  .header__portal svg { width: 24px; height: 24px; }
+  .burger { padding: 12px; }
+  .burger__bars { width: 26px; gap: 6px; }
+  .burger__bars span { height: 2.5px; }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(1) { transform: translateY(8.5px) rotate(45deg); }
+  .burger[aria-expanded='true'] .burger__bars span:nth-child(3) { transform: translateY(-8.5px) rotate(-45deg); }
+}
+@media (max-width: 1099px) {
+  .mobile-nav__toggle,
+  .mobile-nav__link { font-size: 1.18rem; }
+  .mobile-nav__sub .mobile-nav__link { font-size: 1.02rem; }
+}

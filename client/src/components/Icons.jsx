@@ -87,6 +87,32 @@ const ICONS = {
     </>
   ),
   facebook: <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3Z" />,
+  x: (
+    <>
+      <path d="M4 4h4.6L20 20h-4.6Z" />
+      <path d="M19.5 4 13.4 10.9M4.5 20l6.1-6.9" />
+    </>
+  ),
+  linkedin: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="3" />
+      <path d="M8 10.5V17M8 7.5v.01M12 17v-6.5M12 13.5a2.5 2.5 0 0 1 5 0V17" />
+    </>
+  ),
+  youtube: (
+    <>
+      <path d="M2.8 8.3a3 3 0 0 1 2.6-2.8C7.5 5.2 9.7 5 12 5s4.5.2 6.6.5a3 3 0 0 1 2.6 2.8c.1 1.2.2 2.5.2 3.7s-.1 2.5-.2 3.7a3 3 0 0 1-2.6 2.8c-2.1.3-4.3.5-6.6.5s-4.5-.2-6.6-.5a3 3 0 0 1-2.6-2.8C2.7 14.5 2.6 13.2 2.6 12s.1-2.5.2-3.7Z" />
+      <path d="M10 9.2v5.6l4.8-2.8Z" />
+    </>
+  ),
+  instagram: (
+    <>
+      <rect x="3" y="3" width="18" height="18" rx="5" />
+      <circle cx="12" cy="12" r="4" />
+      <path d="M17.5 6.5v.01" />
+    </>
+  ),
+  tiktok: <path d="M14 3v11.5a3.5 3.5 0 1 1-3.5-3.5M14 3c.4 2.7 2.2 4.5 5 4.7" />,
   calendar: (
     <>
       <rect x="3" y="5" width="18" height="16" rx="2" />
@@ -146,6 +172,7 @@ const ICONS = {
     </>
   ),
   plus: <path d="M12 5v14M5 12h14" />,
+  close: <path d="M6 6l12 12M18 6 6 18" />,
   arrowUp: (
     <>
       <path d="M12 19V5" />
@@ -219,6 +246,12 @@ const ICONS = {
       <path d="M12 14v4M8 21h8M9.5 18h5" />
     </>
   ),
+  monitor: (
+    <>
+      <rect x="3" y="4" width="18" height="12" rx="2" />
+      <path d="M8 20h8M12 16v4" />
+    </>
+  ),
   globe: (
     <>
       <circle cx="12" cy="12" r="9" />
@@ -244,4 +277,6 @@ const ICONS = {
       <circle cx="12" cy="13.5" r="3.5" />
     </>
   ),
+  play: <path d="M7 4.5v15l12-7.5-12-7.5Z" />,
+  pause: <path d="M8 5v14M16 5v14" />,
 };

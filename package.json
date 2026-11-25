@@ -14,11 +14,12 @@
   ],
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
-    "dev:server": "npm run dev --workspace server",
+    "dev:server": "node --watch-path=server/src --watch-path=colport/backend/src scripts/dev-server.mjs",
     "dev:client": "node scripts/dev-frontend.mjs",
     "build": "node scripts/build-frontend.mjs",
     "seed": "npm run seed --workspace server",
     "seed:notices": "npm run seed:notices --workspace server",
+    "seed:library": "npm run seed:library --workspace server --",
     "start": "npm run start --workspace server",
     "scrape:pages": "node scripts/scrape-pages.mjs",
     "scrape:images": "node scripts/scrape-images.mjs",

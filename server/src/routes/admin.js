@@ -39,6 +39,13 @@ router.get('/me', requireAuth, (req, res) => {
 // Everything below requires a valid session.
 router.use(requireAuth);
 
+// Librarian accounts manage the library site only, though they share image uploads.
+router.use((req, res, next) =>
+  req.user.role === 'librarian' && req.path !== '/upload'
+    ? res.status(403).json({ error: 'Library accounts can only manage the library site.' })
+    : next()
+);
+
 const toParagraphs = (body) =>
   JSON.stringify(Array.isArray(body) ? body : String(body).split(/\n{2,}/).filter(Boolean));
 

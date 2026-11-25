@@ -4,7 +4,7 @@
 // against its own records before relying on them.
 
 import { ADMISSIONS, LIBRARY_URL } from './site.js';
-import { CALENDAR, PROSPECTUS_URL } from './academics.js';
+import { CALENDAR } from './academics.js';
 
 /* Halls ---------------------------------------------------------------------- */
 
@@ -12,10 +12,10 @@ export const HALLS = {
   image: '/media/2022/07/99A4968-1.jpg',
   // Current hall names and colours confirmed by the College.
   halls: [
-    { name: 'Obiri', colours: 'Green and white', primary: '#15803d', secondary: '#ffffff' },
-    { name: 'Aboabo', colours: 'Yellow and black', primary: '#facc15', secondary: '#111111' },
-    { name: 'Quayson', colours: 'Red and white', primary: '#dc2626', secondary: '#ffffff' },
-    { name: 'Essah', colours: 'Blue and white', primary: '#2563eb', secondary: '#ffffff' },
+    { name: 'Obiri Yeboah', colours: 'Green and white', primary: '#15803d', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
+    { name: 'Aboabo', colours: 'Yellow and black', primary: '#facc15', secondary: '#111111', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
+    { name: 'Quayson', colours: 'Red and white', primary: '#dc2626', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
+    { name: 'Essah', colours: 'Blue and white', primary: '#2563eb', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
   ],
   facilities: [
     { icon: 'bed', title: 'Two residential blocks', text: 'Separate residential blocks for men and women, divided into the College’s four halls.' },
@@ -156,17 +156,30 @@ export const CONCERN_TYPES = [
   'Something else',
 ];
 
+export const CONCERN_WORD_LIMIT = 300;
+
+export const CONCERN_PLACES = [
+  'Aboabo Hall',
+  'Essah Hall',
+  'Obiri Yeboah Hall',
+  'Quayson Hall',
+  'Administration Block',
+  'Classroom or lecture hall',
+  'College clinic',
+  'Dining hall',
+  'Library',
+  'Sports field',
+  'Other place on campus',
+];
+
 /* Downloads & links ---------------------------------------------------------------------- */
 
 export const DOWNLOADS = [
-  { title: `Fee schedule ${FEES.year}`, text: 'Freshers and continuing students.', href: FEES.schedulePdf },
-  { title: `Academic calendar ${CALENDAR.year} — first semester`, text: 'Key dates for the first semester.', href: firstSemester.pdf },
-  { title: `Academic calendar ${CALENDAR.year} — second semester`, text: 'Key dates for the second semester.', href: secondSemester.pdf },
-  { title: 'College prospectus', text: 'For applicants who have paid the admission fee.', href: PROSPECTUS_URL },
+  { title: 'Student handbook', text: 'College life, student guidance and policies.', href: '/student_handbook' },
 ];
 
 export const USEFUL_LINKS = [
-  { title: 'College library', text: 'Catalogue and e-resources.', href: LIBRARY_URL, icon: 'book' },
+  { title: 'College library', text: 'Catalogue, past questions and online resources.', href: LIBRARY_URL, icon: 'book' },
   { title: 'Admission portal', text: 'Colleges of Education online application.', href: ADMISSIONS.portal, icon: 'cap' },
   { title: 'University of Cape Coast', text: 'The College’s affiliate university.', href: 'https://ucc.edu.gh', icon: 'globe' },
 ];
