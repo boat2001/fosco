@@ -6,6 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import bcrypt from 'bcryptjs';
 import { query, one, transaction, createSchema, pool, NOW } from './db.js';
+import { MEDIA_DIR } from './paths.js';
 import { syncPages } from './page-content.js';
 import { replaceSampleNotices } from './sample-notices.js';
 import { createLibrarySchema } from './library-db.js';
@@ -13,7 +14,7 @@ import { createLibrarySchema } from './library-db.js';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
 const CONTENT = path.join(ROOT, '.scrape', 'content');
-const MEDIA_ROOT = path.join(ROOT, 'client', 'public', 'media');
+
 
 const readJson = async (p, fallback) => (existsSync(p) ? JSON.parse(await readFile(p, 'utf8')) : fallback);
 
@@ -22,7 +23,7 @@ const isDecorative = (src = '') =>
   /shape_\d+|pagetitle|logo|site-icon|favicon|dummy|placeholder|ajax-loader|avatar|pattern/i.test(src);
 
 /** Index of every downloaded image, keyed by filename, for resolving stale references. */
-async function buildMediaIndex(dir = MEDIA_ROOT, prefix = '') {
+async function buildMediaIndex(dir = MEDIA_DIR, prefix = '') {
   const index = new Map();
   if (!existsSync(dir)) return index;
   for (const entry of await readdir(dir, { withFileTypes: true })) {
@@ -97,7 +98,7 @@ async function seedNews(mediaIndex) {
 async function seedGallery() {
   const snapshot = await readJson(path.join(ROOT, 'client/src/data/public-content.json'), { gallery: [] });
   const curated = (await readJson(path.join(CONTENT, 'gallery.json'), snapshot.gallery)).filter((g) =>
-    existsSync(path.join(MEDIA_ROOT, g.src.replace('/media/', '')))
+    existsSync(path.join(MEDIA_DIR, g.src.replace('/media/', '')))
   );
 
   // Replace wholesale so images dropped from the curation do not linger.

@@ -10,12 +10,12 @@ import { fileURLToPath } from 'node:url';
 import { router as contentRouter } from './routes/content.js';
 import { router as adminRouter } from './routes/admin.js';
 import { router as libraryRouter, admin as libraryAdminRouter } from './routes/library.js';
-import { UPLOAD_DIR } from './paths.js';
+import { MEDIA_DIR, UPLOAD_DIR } from './paths.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.join(__dirname, '..', '..');
 const CLIENT_DIST = path.join(ROOT, 'client', 'dist');
-const CLIENT_PUBLIC = path.join(ROOT, 'client', 'public');
+
 
 const app = express();
 
@@ -71,7 +71,7 @@ const YEAR = '31536000';
 // Archive media and staff uploads are content-addressed by path and effectively immutable.
 app.use(
   '/media',
-  express.static(path.join(CLIENT_PUBLIC, 'media'), { maxAge: YEAR * 1000, immutable: true, fallthrough: true })
+  express.static(MEDIA_DIR, { maxAge: YEAR * 1000, immutable: true, fallthrough: true })
 );
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: 86400000 }));
 
