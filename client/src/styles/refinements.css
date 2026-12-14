@@ -29,6 +29,7 @@
 .header__inner { min-height: var(--header-h); }
 :root { --header-h: 92px; }
 .nav__link, .nav__toggle { min-height: 44px; }
+.nav__link, .nav__panel a, .mobile-nav__link, .mobile-nav__toggle { font-weight: 700; }
 .nav__row { display: flex; align-items: center; }
 .nav__toggle { display: grid; place-items: center; width: 30px; color: var(--heading); border-radius: 6px; }
 .nav__toggle:hover { background: var(--green-50); }
@@ -41,7 +42,7 @@
   flex: 1;
   padding: .65rem .75rem;
   border-radius: 7px;
-  font-size: 1rem; /* desktop dropdown items, same size as the top-level menu */
+  font-size: 1.0625rem; /* desktop dropdown items, same size as the top-level menu */
   white-space: normal;
   animation: none;
   transition: color .2s var(--ease), background .2s var(--ease), box-shadow .2s var(--ease), transform .2s var(--ease-out);
@@ -70,7 +71,14 @@
   }
   .nav { gap: .1rem; }
   .nav > .nav__item > .nav__link,
-  .nav > .nav__item > .nav__row > .nav__link { padding-inline: .55rem; font-size: 1rem; }
+  .nav > .nav__item > .nav__row > .nav__link { padding-inline: .4rem; font-size: 1.0625rem; }
+  .nav > .nav__item > .nav__row > .nav__toggle { width: 24px; }
+}
+/* Wide screens have room for a larger menu; below this it would push the Portal button off the edge. */
+@media (min-width: 1400px) {
+  .nav > .nav__item > .nav__link,
+  .nav > .nav__item > .nav__row > .nav__link { padding-inline: .55rem; font-size: 1.125rem; }
+  .nav > .nav__item > .nav__row > .nav__toggle { width: 30px; }
 }
 .nav__item--nested > .nav__panel { left: calc(100% + 8px); top: -.5rem; min-width: 310px; }
 /* The last top-level menu (News) sits at the right edge: open its dropdown leftwards so it stays on screen. */
@@ -84,7 +92,7 @@
 .mobile-nav__row > .mobile-nav__toggle { flex: 1; }
 .mobile-nav__row > .mobile-nav__link + .mobile-nav__toggle { flex: 0 0 44px; justify-content: center; padding-inline: 0; }
 .mobile-nav__sub { padding-left: .75rem; margin-left: .5rem; border-left: 2px solid var(--green-100); }
-.mobile-nav__sub .mobile-nav__link { display: block; padding: .65rem .5rem; font-size: .9rem; }
+.mobile-nav__sub .mobile-nav__link { display: block; padding: .65rem .5rem; font-size: 1rem; }
 /* Keep the "opens in a new tab" icon on the same line as its label. */
 .mobile-nav__sub .mobile-nav__link.nav__external { display: flex; justify-content: flex-start; }
 .mobile-nav__link[aria-current='page'] { color: var(--green-700); font-weight: 700; }

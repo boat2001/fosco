@@ -37,6 +37,8 @@ function ProfileDialog({ people, index, onClose, onStep }) {
   const ref = useRef(null);
   const person = people[index];
   const many = people.length > 1;
+  const phone = person.phone?.replace(/[\s()-]/g, '');
+  const validPhone = /^(?:0\d{9}|\+233\d{9})$/.test(phone || '');
 
   useEffect(() => {
     const dialog = ref.current;
@@ -83,7 +85,7 @@ function ProfileDialog({ people, index, onClose, onStep }) {
           </div>
           <div className="profile__contact">
             <h3>Contact</h3>
-            <a href={CONTACT.phoneHref}><Icon name="phone" size={14} />{CONTACT.phone}</a>
+            <a href={validPhone ? `tel:${phone}` : CONTACT.phoneHref}><Icon name="phone" size={14} />{validPhone ? person.phone : CONTACT.phone}</a>
             <a href={`mailto:${person.email || CONTACT.email}`}><Icon name="mail" size={14} />{person.email || CONTACT.email}</a>
             {!person.email && <p>Messages for staff are passed on by the College.</p>}
           </div>
@@ -114,7 +116,7 @@ function ProfileDialog({ people, index, onClose, onStep }) {
             {person.bio && (
               <div className="profile__section profile__bio">
                 <h3>Profile</h3>
-                {person.bio.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+                {person.bio.map((p, i) => <p key={i} style={{ whiteSpace: 'pre-line' }}>{p}</p>)}
               </div>
             )}
 
