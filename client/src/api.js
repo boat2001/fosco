@@ -9,6 +9,7 @@ let publicCatalogue;
 const loadPublicContent = () => publicCatalogue ||= import('./data/public-content.json').then((module) => module.default);
 
 async function publicRequest(path, fallback) {
+  if (import.meta.env.MODE === 'public-site') return fallback(await loadPublicContent());
   try {
     return await request(path);
   } catch (error) {
@@ -88,14 +89,14 @@ export const api = {
     throw error;
   }),
 
-  events: () => request('/events'),
+  events: () => import.meta.env.MODE === 'public-site' ? Promise.resolve([]) : request('/events'),
   gallery: () => publicRequest('/gallery', ({ gallery }) => ({
     items: gallery,
     albums: [...new Set(gallery.map((photo) => photo.album))].map((album) => ({ album, c: gallery.filter((photo) => photo.album === album).length })),
   })),
   today: () => request('/today'),
   notices: ({ limit = 40, offset = 0, category = '' } = {}) =>
-    request(`/notices?limit=${limit}&offset=${offset}${category ? `&category=${encodeURIComponent(category)}` : ''}`),
+    import.meta.env.MODE === 'public-site' ? Promise.resolve({ items: [], total: 0 }) : request(`/notices?limit=${limit}&offset=${offset}${category ? `&category=${encodeURIComponent(category)}` : ''}`),
 
   contact: (data) => request('/contact', { method: 'POST', body: JSON.stringify(data) }),
   concern: (data) => request('/concerns', { method: 'POST', body: JSON.stringify(data) }),

@@ -8,6 +8,9 @@ import seed from './seed.json';
 const loadSeed = async () => seed;
 
 async function request(path, options = {}) {
+  if (import.meta.env.MODE === 'public-site') {
+    throw Object.assign(new Error('Library services are offline.'), { offline: true });
+  }
   let res;
   try {
     res = await fetch(BASE + path, {

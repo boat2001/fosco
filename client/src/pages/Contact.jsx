@@ -1,3 +1,4 @@
+import PublicContact from '../components/PublicContact.jsx';
 import { useState } from 'react';
 import { api } from '../api.js';
 import { useDocumentMeta } from '../hooks.js';
@@ -83,7 +84,7 @@ export default function Contact() {
           </div>
 
           <div>
-            <form className="panel contact-form" onSubmit={onSubmit}>
+            {import.meta.env.MODE === 'public-site' ? <PublicContact /> : <form className="panel contact-form" onSubmit={onSubmit}>
               <SectionHead eyebrow="Contact" title="Send us a message" />
 
               <div className="grid grid--2" style={{ gap: 'var(--space-4)' }}>
@@ -119,7 +120,7 @@ export default function Contact() {
               <button className="btn btn--primary" type="submit" disabled={sending} style={{ marginTop: 'var(--space-5)' }}>
                 {sending ? 'Sending…' : 'Send message'}
               </button>
-            </form>
+            </form>}
           </div>
         </div>
       </section>

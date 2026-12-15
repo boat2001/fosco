@@ -1,3 +1,4 @@
+import PublicContact from '../components/PublicContact.jsx';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api.js';
@@ -372,7 +373,7 @@ export function ReportConcern() {
   return (
     <PageLayout title="Report a Concern" description="Tell us about a problem — from a broken tap to something that made you feel unsafe.">
       <div className="report">
-        <form className="panel report__form" onSubmit={onSubmit}>
+        {import.meta.env.MODE === 'public-site' ? <PublicContact /> : <form className="panel report__form" onSubmit={onSubmit}>
           <div className="field">
             <label htmlFor="type">What is it about? *</label>
             <select id="type" value={form.type} onChange={update('type')}>
@@ -418,7 +419,7 @@ export function ReportConcern() {
 
           {status && <p className={`form-status form-status--${status.ok ? 'ok' : 'error'}`} role="status">{status.text}</p>}
           <button className="btn btn--primary" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send report'}</button>
-        </form>
+        </form>}
 
         <aside className="report__aside">
           <div className="urgent">

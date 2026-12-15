@@ -61,6 +61,17 @@ function PublicLayout() {
 }
 
 export default function App() {
+  const { pathname } = useLocation();
+  if (import.meta.env.MODE === 'public-site' &&
+      /^\/(portal|howfar|adboard|lekcha|admin|library\/admin)(\/|$)/i.test(pathname)) {
+    return (
+      <main className="container" style={{ paddingBlock: '5rem' }}>
+        <h1>Online services are temporarily unavailable</h1>
+        <p>You can still browse the college website.</p>
+        <a href="/">Return to the homepage</a>
+      </main>
+    );
+  }
   return (
     <>
       <ScrollToTop />
