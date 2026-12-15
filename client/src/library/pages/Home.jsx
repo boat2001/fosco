@@ -9,45 +9,73 @@ import { LIBRARY } from '../content.js';
 import { NewsRow, PostDialog } from '../News.jsx';
 import { LOCAL_TARGETS, SearchBox } from '../SearchBox.jsx';
 import { BookCard, ResourceCard, Skeletons } from '../ui.jsx';
+import seed from '../seed.json';
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/*
- * Words on reading and learning for the hero. Each quotation and attribution
- * is a well-established one; check any addition before it goes in.
- */
-const QUOTES = [
-  {
-    text: 'The more that you read, the more things you will know. The more that you learn, the more places you’ll go.',
-    by: 'Dr. Seuss',
-    source: 'I Can Read With My Eyes Shut!',
-  },
-  { text: 'Education is the most powerful weapon which you can use to change the world.', by: 'Nelson Mandela' },
-  { text: 'If you educate a man you simply educate an individual, but if you educate a woman you educate a family.', by: 'Dr. James E. K. Aggrey' },
-  { text: 'One child, one teacher, one book and one pen can change the world.', by: 'Malala Yousafzai', source: 'Address to the United Nations, 2013' },
-  { text: 'Knowledge is like a baobab tree: no one person can embrace it alone.', by: 'Akan proverb' },
-  { text: 'Without libraries what have we? We have no past and no future.', by: 'Ray Bradbury' },
-  { text: 'Reading is to the mind what exercise is to the body.', by: 'Richard Steele', source: 'The Tatler' },
-  { text: 'I have always imagined that Paradise will be a kind of library.', by: 'Jorge Luis Borges' },
-  { text: 'A reader lives a thousand lives before he dies. The man who never reads lives only one.', by: 'George R. R. Martin', source: 'A Dance with Dragons' },
-  { text: 'The beautiful thing about learning is that nobody can take it away from you.', by: 'B. B. King' },
-  { text: 'Teachers open the door, but you must enter by yourself.', by: 'Chinese proverb' },
-  { text: 'It is not wrong to go back for that which you have forgotten.', by: 'Sankofa', source: 'Akan proverb' },
+const HERO_BACKGROUNDS = [
+  '/media/library/hero-scanned-past.webp',
+  '/media/library/hero-library-view.webp',
 ];
+
+function HeroBackground() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(reducedMotion);
+
+  useEffect(() => {
+    if (paused) return undefined;
+    const id = setInterval(() => setIndex((current) => (current + 1) % HERO_BACKGROUNDS.length), 8000);
+    return () => clearInterval(id);
+  }, [paused]);
+
+  return (
+    <>
+      <div className="lib-hero__background" aria-hidden="true">
+        {HERO_BACKGROUNDS.map((src, i) => (
+          <img key={src} className={i === index ? 'is-active' : ''} src={src} alt="" loading={i === 0 ? 'eager' : 'lazy'} />
+        ))}
+      </div>
+      <div className="lib-hero__slide-controls" role="group" aria-label="Library hero background controls">
+        <button
+          type="button"
+          className="lib-hero__slide-toggle"
+          aria-label={paused ? 'Play background slideshow' : 'Pause background slideshow'}
+          aria-pressed={paused}
+          onClick={() => setPaused((value) => !value)}
+        >
+          <Icon name={paused ? 'play' : 'pause'} size={15} />
+        </button>
+        <div className="lib-hero__slide-dots" role="group" aria-label="Choose a background image">
+          {HERO_BACKGROUNDS.map((src, i) => (
+            <button
+              key={src}
+              type="button"
+              className={i === index ? 'is-active' : ''}
+              aria-label={`Show background image ${i + 1}`}
+              aria-pressed={i === index}
+              onClick={() => setIndex(i)}
+            />
+          ))}
+        </div>
+      </div>
+    </>
+  );
+}
 
 /** Shorter quotations are set larger, so every one fills the card about the same. */
 const quoteSize = (text) => (text.length <= 60 ? 'xl' : text.length <= 85 ? 'lg' : text.length <= 110 ? 'md' : 'sm');
 
 /** Rotating quotations, with dots to choose one. Pauses while hovered or focused. */
-function Inspiration() {
+function Inspiration({ quotes }) {
   const [i, setI] = useState(0);
   const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (held || reducedMotion()) return undefined;
-    const id = setInterval(() => setI((n) => (n + 1) % QUOTES.length), 7000);
+    if (held || reducedMotion() || quotes.length < 2) return undefined;
+    const id = setInterval(() => setI((n) => (n + 1) % quotes.length), 7000);
     return () => clearInterval(id);
-  }, [held]);
-  const q = QUOTES[i];
+  }, [held, quotes.length]);
+  const index = i % quotes.length;
+  const q = quotes[index];
   return (
     <figure
       className="lib-quote"
@@ -63,8 +91,8 @@ function Inspiration() {
         {q.source && <span>{q.source}</span>}
       </figcaption>
       <div className="lib-quote__dots" role="group" aria-label="Choose a quotation">
-        {QUOTES.map((x, n) => (
-          <button key={x.text} type="button" aria-label={`Quotation ${n + 1}: ${x.by}`} aria-pressed={n === i} onClick={() => setI(n)} />
+        {quotes.map((x, n) => (
+          <button key={`${x.text}-${x.by}`} type="button" aria-label={`Quotation ${n + 1}: ${x.by}`} aria-pressed={n === index} onClick={() => setI(n)} />
         ))}
       </div>
     </figure>
@@ -124,10 +152,14 @@ export default function Home() {
   useLibraryMeta(null, `The ${LIBRARY.name} at ${LIBRARY.college}: the catalogue, past questions, project works and online resources.`);
   const { data, loading } = useAsync(() => libraryApi.home(), []);
   const [open, setOpen] = useState(null);
+  const quotes = Array.isArray(data?.settings?.heroQuotes) && data.settings.heroQuotes.length
+    ? data.settings.heroQuotes
+    : seed.settings.heroQuotes;
 
   return (
     <>
       <section className="lib-hero">
+        <HeroBackground />
         <span className="aurora" aria-hidden="true"><i /><i /></span>
         <div className="container lib-hero__grid">
           <div className="lib-hero__copy">
@@ -137,8 +169,7 @@ export default function Home() {
             <SearchBox targets={LOCAL_TARGETS.slice(0, 1)} id="lib-hero" />
           </div>
           <div className="lib-hero__art">
-            <img className="lib-hero__crest" src="/media/2021/12/fosco-crest.png" alt="" width="254" height="266" />
-            <Inspiration />
+            <Inspiration quotes={quotes} />
           </div>
         </div>
         <span className="kente-edge" aria-hidden="true" />

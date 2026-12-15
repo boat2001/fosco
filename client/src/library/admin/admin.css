@@ -8,11 +8,11 @@
 
 /* ---- Sidebar ---------------------------------------------------------------- */
 
-.la-side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; padding: 1.1rem 0.8rem; background: var(--grad-dark); color: #aab6c7; }
+.la-side { position: sticky; top: 0; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; padding: 1.1rem 0.8rem; background: var(--grad-dark); color: #aab6c7; }
 .la-side__brand { display: flex; align-items: center; gap: 0.65rem; padding: 0.25rem 0.5rem 1.1rem; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
 .la-side__brand strong { display: block; font-family: var(--font-head); color: #fff; font-size: 1.05rem; line-height: 1.1; }
 .la-side__brand small { font-family: var(--font-accent); font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--green-300); font-size: 0.75rem; }
-.la-side nav { display: grid; gap: 0.15rem; margin-top: 1rem; }
+.la-side nav { display: grid; flex: 1 1 auto; gap: 0.15rem; min-height: 0; margin-top: 1rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-color: rgba(255, 255, 255, 0.28) transparent; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
 .la-side nav a { display: flex; align-items: center; gap: 0.7rem; padding: 0.6rem 0.75rem; border-radius: 9px; color: #c9d3e0; font-weight: 500; font-size: 0.93rem; transition: background 0.15s var(--ease), color 0.15s var(--ease); }
 .la-side nav a:hover { background: rgba(255, 255, 255, 0.06); color: #fff; }
 .la-side nav a.active { background: rgba(57, 164, 96, 0.22); color: #fff; box-shadow: inset 3px 0 0 var(--green-400); }
@@ -207,6 +207,11 @@ a.la-stat:hover { border-color: var(--green-200); box-shadow: var(--shadow); }
 .la-preview { border-radius: 8px; }
 .la-preview .lib-alert__inner { padding: 0.55rem 0.8rem; }
 .la-savebar { position: sticky; bottom: 1rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; max-width: 520px; margin: 1.25rem auto 0; padding: 0.6rem 0.75rem 0.6rem 1.1rem; border-radius: 999px; background: var(--navy-800); color: #fff; box-shadow: var(--shadow-xl); font-size: 0.9rem; }
+.la-card--quotes { grid-column: 1 / -1; }
+.la-quote-edit-list { display: grid; gap: 0.75rem; }
+.la-quote-edit { display: grid; gap: 0.75rem; padding: 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface-alt); }
+.la-quote-edit__head { display: flex; align-items: center; justify-content: space-between; color: var(--heading); }
+.la-quote-edit__head button:disabled { opacity: 0.4; cursor: not-allowed; }
 
 /* ---- Toasts & sign-in ------------------------------------------------------------ */
 

@@ -128,6 +128,68 @@
       "whatsapp": "",
       "location": "Fosco Library, Foso College of Education"
     },
+    "heroQuotes": [
+      {
+        "text": "The more that you read, the more things you will know. The more that you learn, the more places you’ll go.",
+        "by": "Dr. Seuss",
+        "source": "I Can Read With My Eyes Shut!"
+      },
+      {
+        "text": "Education is the most powerful weapon which you can use to change the world.",
+        "by": "Nelson Mandela",
+        "source": ""
+      },
+      {
+        "text": "If you educate a man you simply educate an individual, but if you educate a woman you educate a family.",
+        "by": "Dr. James E. K. Aggrey",
+        "source": ""
+      },
+      {
+        "text": "One child, one teacher, one book and one pen can change the world.",
+        "by": "Malala Yousafzai",
+        "source": "Address to the United Nations, 2013"
+      },
+      {
+        "text": "Knowledge is like a baobab tree: no one person can embrace it alone.",
+        "by": "Akan proverb",
+        "source": ""
+      },
+      {
+        "text": "Without libraries what have we? We have no past and no future.",
+        "by": "Ray Bradbury",
+        "source": ""
+      },
+      {
+        "text": "Reading is to the mind what exercise is to the body.",
+        "by": "Richard Steele",
+        "source": "The Tatler"
+      },
+      {
+        "text": "I have always imagined that Paradise will be a kind of library.",
+        "by": "Jorge Luis Borges",
+        "source": ""
+      },
+      {
+        "text": "A reader lives a thousand lives before he dies. The man who never reads lives only one.",
+        "by": "George R. R. Martin",
+        "source": "A Dance with Dragons"
+      },
+      {
+        "text": "The beautiful thing about learning is that nobody can take it away from you.",
+        "by": "B. B. King",
+        "source": ""
+      },
+      {
+        "text": "Teachers open the door, but you must enter by yourself.",
+        "by": "Chinese proverb",
+        "source": ""
+      },
+      {
+        "text": "It is not wrong to go back for that which you have forgotten.",
+        "by": "Sankofa",
+        "source": "Akan proverb"
+      }
+    ],
     "catalogueNote": "The catalogue is being built up title by title. If you cannot find a book here, ask at the circulation desk: it may be on the shelves but not yet listed.",
     "elibrary": {
       "intro": "The E-Library is the computer room in the College Library. Students and lecturers use it to search the catalogue, read online resources, research their courses and project work, and type assignments.",

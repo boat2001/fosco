@@ -68,6 +68,8 @@
     max-width: none;
     gap: var(--space-3);
     padding-inline: clamp(.75rem, 1.5vw, 1.25rem);
+    /* Tuck the logo toward the left edge so it has more breathing room from the nav. */
+    padding-left: clamp(.25rem, .5vw, .5rem);
   }
   .nav { gap: .1rem; }
   .nav > .nav__item > .nav__link,
@@ -276,4 +278,77 @@
   .mobile-nav__toggle,
   .mobile-nav__link { font-size: 1.18rem; }
   .mobile-nav__sub .mobile-nav__link { font-size: 1.02rem; }
+}
+
+/*
+ * Top bar icons: drawn at 13px the 1.8 stroke came out under a pixel wide and
+ * anti-aliased into a blur. A 16px glyph with a 2px stroke lands on whole pixels.
+ */
+.topbar svg {
+  width: 16px;
+  height: 16px;
+  padding: 5px;
+  stroke-width: 2;
+  shape-rendering: geometricPrecision;
+  box-shadow: none;
+  border: 1px solid var(--green-100);
+}
+.topbar a:hover svg { border-color: var(--green-700); box-shadow: none; }
+.topbar__social svg { width: 16px; height: 16px; padding: 6px; }
+@media (max-width: 480px) {
+  .topbar svg { width: 13px; height: 13px; padding: 4px; }
+}
+
+/*
+ * Desktop header scales with the viewport. Every size grows linearly from
+ * 1100px (where the full menu, logo and Portal just fit on one row) to its cap
+ * around 1920px, so large screens get a taller header, a bigger logo and
+ * larger, more widely spaced menu items.
+ */
+@media (min-width: 1100px) {
+  :root { --header-h: clamp(88px, 4.4vw + 40px, 128px); }
+  .brand { width: clamp(220px, 14.6vw + 59px, 340px); }
+  .brand img { width: 100%; transform: none; }
+  .nav { gap: clamp(0px, 1.22vw - 13.4px, .75rem); }
+  .nav > .nav__item > .nav__link,
+  .nav > .nav__item > .nav__row > .nav__link {
+    min-height: clamp(44px, 1.5vw + 28px, 56px);
+    padding-inline: clamp(.3rem, 1.36vw - 10.2px, 1rem);
+    font-size: clamp(.9375rem, .7vw + 7.3px, 1.3rem);
+  }
+  .nav > .nav__item > .nav__row > .nav__toggle {
+    width: clamp(22px, 1.2vw + 9px, 34px);
+    min-height: clamp(44px, 1.5vw + 28px, 56px);
+  }
+  .nav > .nav__item > .nav__row > .nav__toggle .nav__caret,
+  .nav > .nav__item > .nav__row > .nav__link > .nav__caret {
+    flex-shrink: 0;
+    width: clamp(12px, .5vw + 6px, 16px);
+    height: clamp(12px, .5vw + 6px, 16px);
+  }
+  .header__cta {
+    min-height: clamp(44px, 1.5vw + 28px, 56px);
+    padding-inline: clamp(.85rem, 1.46vw - 2.5px, 1.6rem);
+    font-size: clamp(.95rem, .49vw + 9.8px, 1.2rem);
+  }
+  .topbar { font-size: clamp(.85rem, .25vw + .68rem, 1rem); }
+  :root { --topbar-h: clamp(40px, 1vw + 29px, 48px); }
+}
+/* On the narrowest desktops the Students › Support flyout would run off the right edge: open it leftwards. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .nav > .nav__item:nth-last-child(-n+5) .nav__item--nested > .nav__panel { left: auto; right: calc(100% + 8px); }
+  .nav > .nav__item:nth-last-child(-n+5) .nav__item--nested[data-open='true']::after { left: auto; right: 100%; }
+}
+/* Very large screens (QHD and up): keep growing past 1920px instead of leaving the row half empty. */
+@media (min-width: 1920px) {
+  :root { --header-h: clamp(128px, 3.1vw + 68px, 148px); }
+  .brand { width: clamp(340px, 6.25vw + 220px, 380px); }
+  .nav { gap: clamp(.75rem, 1.875vw - 24px, 1.5rem); }
+  .nav > .nav__item > .nav__link,
+  .nav > .nav__item > .nav__row > .nav__link { font-size: clamp(1.3rem, .375vw + 13.6px, 1.45rem); min-height: 60px; }
+  .header__cta { font-size: clamp(1.2rem, .28vw + 13.8px, 1.32rem); min-height: 60px; }
+}
+/* The header runs edge to edge on desktops; the top bar now lines up with it. */
+@media (min-width: 1100px) {
+  .topbar__inner { max-width: none; padding-inline: clamp(.75rem, 1.5vw, 1.25rem); }
 }

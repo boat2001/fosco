@@ -481,6 +481,12 @@ function Settings() {
   if (!s) return <section className="la-section"><div className="skeleton" style={{ height: 400 }} /></section>;
 
   const patch = (k, v) => setS({ ...s, [k]: v });
+  const updateHeroQuote = (index, key, value) => patch(
+    'heroQuotes',
+    s.heroQuotes.map((quote, i) => (i === index ? { ...quote, [key]: value } : quote))
+  );
+  const addHeroQuote = () => patch('heroQuotes', [...s.heroQuotes, { text: '', by: '', source: '' }]);
+  const removeHeroQuote = (index) => patch('heroQuotes', s.heroQuotes.filter((_, i) => i !== index));
   const save = async () => {
     setBusy(true);
     try {
@@ -503,7 +509,7 @@ function Settings() {
   return (
     <section className="la-section">
       <header className="la-head">
-        <div><h1>Hours & site settings</h1><p>Opening hours, closures, the announcement banner and contact details.</p></div>
+        <div><h1>Hours & Site Settings</h1><p>Opening hours, closures, the announcement banner and contact details.</p></div>
         <div className="la-head__actions">
           <button type="button" className="btn btn--primary" onClick={save} disabled={busy}>{busy ? 'Saving…' : 'Save changes'}</button>
         </div>
@@ -588,6 +594,51 @@ function Settings() {
               <label htmlFor="la-note">Note under catalogue results</label>
               <textarea id="la-note" rows={2} value={s.catalogueNote || ''} onChange={(e) => patch('catalogueNote', e.target.value)} />
             </div>
+          </div>
+        </div>
+
+        <div className="la-card la-card--quotes">
+          <div className="la-card__head">
+            <div>
+              <h2>Home hero quotes</h2>
+              <p className="la-muted">These rotate in the quote card on the library home page.</p>
+            </div>
+            <button type="button" className="btn btn--outline btn--sm" onClick={addHeroQuote} disabled={s.heroQuotes.length >= 20}>
+              <Icon name="plus" size={14} />Add quote
+            </button>
+          </div>
+          <div className="la-quote-edit-list">
+            {s.heroQuotes.map((quote, i) => (
+              <div className="la-quote-edit" key={`${i}-${quote.by}`}>
+                <div className="la-quote-edit__head">
+                  <strong>Quote {i + 1}</strong>
+                  <button
+                    type="button"
+                    className="la-icon-btn la-icon-btn--danger"
+                    aria-label={`Remove quote ${i + 1}`}
+                    title={s.heroQuotes.length === 1 ? 'Keep at least one quote' : 'Remove quote'}
+                    disabled={s.heroQuotes.length === 1}
+                    onClick={() => removeHeroQuote(i)}
+                  >
+                    <Icon name="close" size={15} />
+                  </button>
+                </div>
+                <div className="field">
+                  <label htmlFor={`la-hero-quote-text-${i}`}>Quote text</label>
+                  <textarea id={`la-hero-quote-text-${i}`} rows={3} maxLength={500} value={quote.text} onChange={(e) => updateHeroQuote(i, 'text', e.target.value)} />
+                </div>
+                <div className="la-form__grid">
+                  <div className="field">
+                    <label htmlFor={`la-hero-quote-by-${i}`}>Attribution</label>
+                    <input id={`la-hero-quote-by-${i}`} maxLength={120} value={quote.by} onChange={(e) => updateHeroQuote(i, 'by', e.target.value)} />
+                  </div>
+                  <div className="field">
+                    <label htmlFor={`la-hero-quote-source-${i}`}>Source (optional)</label>
+                    <input id={`la-hero-quote-source-${i}`} maxLength={200} value={quote.source || ''} onChange={(e) => updateHeroQuote(i, 'source', e.target.value)} />
+                  </div>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </div>

@@ -132,15 +132,33 @@
   padding-block: clamp(2rem, 4.5vw, 3.25rem) clamp(4.25rem, 8vw, 5.5rem);
   background: var(--grad-dark); color: #fff;
 }
+.lib-hero__background { position: absolute; inset: 0; z-index: -2; overflow: hidden; }
+.lib-hero__background img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; opacity: 0; transition: opacity 1.2s ease; }
+.lib-hero__background img.is-active { opacity: 0.62; }
 .lib-hero::before {
   content: ''; position: absolute; inset: 0; z-index: -1;
   background:
+    linear-gradient(90deg, rgba(13, 21, 34, 0.88), rgba(13, 21, 34, 0.72) 58%, rgba(13, 21, 34, 0.58)),
     var(--mesh-dark),
     linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 56px 56px,
     linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px) 0 0 / 56px 56px;
 }
 .lib-hero .aurora { z-index: -1; }
-.lib-hero__grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(300px, 0.9fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
+.lib-hero__slide-controls { position: absolute; right: clamp(1rem, calc((100vw - 1200px) / 2), 8rem); bottom: 1.35rem; z-index: 3; display: flex; align-items: center; gap: 0.7rem; }
+.lib-hero__slide-toggle,
+.lib-hero__slide-dots button {
+  display: grid; place-items: center; padding: 0; border: 1px solid rgba(255, 255, 255, 0.52);
+  background: rgba(13, 21, 34, 0.62); color: #fff; cursor: pointer;
+}
+.lib-hero__slide-toggle { width: 34px; height: 34px; border-radius: 50%; }
+.lib-hero__slide-dots { display: flex; align-items: center; gap: 0.4rem; }
+.lib-hero__slide-dots button { width: 9px; height: 9px; border-radius: 50%; transition: width 0.2s ease, background 0.2s ease; }
+.lib-hero__slide-dots button.is-active { width: 22px; border-radius: 99px; background: var(--gold-500); }
+.lib-hero__slide-toggle:hover,
+.lib-hero__slide-dots button:hover { border-color: var(--gold-500); }
+.lib-hero__slide-toggle:focus-visible,
+.lib-hero__slide-dots button:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+.lib-hero__grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); align-items: center; }
 .lib-hero__eyebrow { display: inline-flex; align-items: center; gap: 0.6rem; font-family: var(--font-accent); font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; color: var(--green-300); }
 .lib-hero__eyebrow::before { content: ''; width: 30px; height: 6px; border-radius: 3px; background: var(--kente); }
 .lib-hero h1 { margin: 0.7rem 0 0.8rem; color: #fff; font-size: clamp(2.2rem, 5.2vw, 3.7rem); line-height: 1.04; letter-spacing: -0.035em; }
@@ -620,6 +638,8 @@ a.lib-pq__paper:hover { background: var(--green-500); color: #fff; }
   .lib-quote__text { min-height: 0; font-size: 1rem; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .lib-hero__background img,
+  .lib-hero__slide-dots button { transition: none; }
 }
 
 /* ---- Online resource cards: logo, name and category ------------------------- */
@@ -709,51 +729,47 @@ a.lib-pq__paper:hover { background: var(--green-500); color: #fff; }
 .lib-header-search .lib-discover { max-width: 760px; margin-inline: auto; }
 @keyframes libDrop { from { opacity: 0; transform: translateY(-6px); } }
 
-/* ---- Hero: crest behind the quotations --------------------------------------- */
+/* ---- Hero quotation card ----------------------------------------------------- */
 
 .lib-hero h1 em { white-space: nowrap; }
 .lib-hero__art { display: grid; place-items: center; min-height: 360px; }
 .lib-hero__art > * { grid-area: 1 / 1; }
-.lib-hero__crest {
-  width: min(330px, 85%); height: auto; align-self: start;
-  opacity: 0.55; filter: drop-shadow(0 0 40px rgba(255, 182, 6, 0.3));
-  animation: libCrest 9s ease-in-out infinite;
-}
-/* The quotation card covers the crest, which shows only as a faint glow behind it. */
 .lib-hero__art { min-height: 380px; }
-.lib-hero__crest { align-self: center; }
 .lib-hero__art .lib-quote {
   align-self: stretch; justify-self: stretch; max-width: none;
   display: flex; flex-direction: column; justify-content: center;
-  padding: 2.5rem 2.25rem 1.75rem; background: rgba(20, 27, 43, 0.66);
+  padding: 2.5rem 2.25rem 1.75rem; border-color: rgba(255, 255, 255, 0.3);
+  background: rgba(20, 27, 43, 0.66); box-shadow: 0 36px 72px -30px rgba(0, 0, 0, 0.82), inset 3px 0 0 rgba(255, 182, 6, 0.5);
   backdrop-filter: blur(3px);
+  transform: perspective(1100px) rotateY(-3deg) rotateZ(-1.25deg);
+  transform-origin: center;
 }
-.lib-hero__art .lib-quote__mark { top: 0.2rem; right: 1.4rem; font-size: 7rem; }
-.lib-hero__art .lib-quote__text { min-height: 0; font-size: clamp(1.3rem, 2.1vw, 1.65rem); line-height: 1.32; letter-spacing: -0.01em; text-shadow: 0 2px 14px rgba(13, 21, 34, 0.6); }
+.lib-hero__art .lib-quote__mark { top: 0.1rem; right: 1.4rem; font-size: 9rem; }
+.lib-hero__art .lib-quote__text { min-height: 0; font-size: clamp(1.8rem, 2.8vw, 2.25rem); font-weight: 700; line-height: 1.28; letter-spacing: -0.015em; text-shadow: 0 2px 14px rgba(13, 21, 34, 0.6); }
 /* Sized by length (see quoteSize in Home.jsx): short lines large, long ones smaller. */
-.lib-hero__art .lib-quote__text[data-size='xl'] { font-size: clamp(1.75rem, 2.9vw, 2.35rem); line-height: 1.2; }
-.lib-hero__art .lib-quote__text[data-size='lg'] { font-size: clamp(1.55rem, 2.5vw, 2rem); line-height: 1.25; }
-.lib-hero__art .lib-quote__text[data-size='sm'] { font-size: clamp(1.2rem, 1.8vw, 1.45rem); }
+.lib-hero__art .lib-quote__text[data-size='xl'] { font-size: clamp(2.5rem, 4.1vw, 3.5rem); line-height: 1.12; }
+.lib-hero__art .lib-quote__text[data-size='lg'] { font-size: clamp(2.25rem, 3.6vw, 3rem); line-height: 1.16; }
+.lib-hero__art .lib-quote__text[data-size='md'] { font-size: clamp(2rem, 3.1vw, 2.6rem); line-height: 1.2; }
+.lib-hero__art .lib-quote__text[data-size='sm'] { font-size: clamp(1.75rem, 2.6vw, 2.15rem); line-height: 1.24; }
 .lib-hero__art .lib-quote__dots { flex-wrap: wrap; }
 .lib-hero__art .lib-quote__dots button { width: 14px; }
 .lib-hero__art .lib-quote__dots button[aria-pressed='true'] { width: 28px; }
 .lib-hero__art .lib-quote figcaption { font-size: 1rem; }
 .lib-hero__art .lib-quote__dots { margin-top: 1.25rem; }
-@keyframes libCrest { 50% { opacity: 0.65; transform: scale(1.02); } }
-@media (max-width: 900px) { .lib-hero__art { min-height: 300px; width: 100%; } }
-@media (max-width: 560px) {
-  .lib-hero__crest { width: 220px; }
-  .lib-hero__art { min-height: 260px; }
-  .lib-hero__art .lib-quote { padding: 2rem 1.35rem 1.4rem; }
-  .lib-hero__art .lib-quote__mark { font-size: 5rem; }
-  .lib-hero__art .lib-quote__text { font-size: 1.15rem; }
-  .lib-hero__art .lib-quote__text[data-size='xl'] { font-size: 1.55rem; }
-  .lib-hero__art .lib-quote__text[data-size='lg'] { font-size: 1.35rem; }
-  .lib-hero__art .lib-quote__text[data-size='md'] { font-size: 1.2rem; }
-  .lib-hero__art .lib-quote__text[data-size='sm'] { font-size: 1.08rem; }
+@media (max-width: 900px) {
+  .lib-hero__art { min-height: 300px; width: 100%; }
+  .lib-hero__art .lib-quote { transform: rotate(-0.75deg); }
 }
-@media (prefers-reduced-motion: reduce) { .lib-hero__crest { animation: none; } }
-
+@media (max-width: 560px) {
+  .lib-hero__art { min-height: 260px; }
+  .lib-hero__art .lib-quote { padding: 2rem 1.35rem 1.4rem; transform: rotate(-0.35deg); }
+  .lib-hero__art .lib-quote__mark { font-size: 6rem; }
+  .lib-hero__art .lib-quote__text { font-size: 1.55rem; }
+  .lib-hero__art .lib-quote__text[data-size='xl'] { font-size: 2.1rem; }
+  .lib-hero__art .lib-quote__text[data-size='lg'] { font-size: 1.9rem; }
+  .lib-hero__art .lib-quote__text[data-size='md'] { font-size: 1.72rem; }
+  .lib-hero__art .lib-quote__text[data-size='sm'] { font-size: 1.52rem; }
+}
 /* ---- Phone menu: narrower, with a close button and a current-page marker ------- */
 
 .lib-drawer__panel {

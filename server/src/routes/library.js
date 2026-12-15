@@ -32,7 +32,7 @@ export const EXAM_TYPES = ['End of semester', 'Mid-semester', 'Resit'];
 export const DEPARTMENTS = [
   'Education Studies', 'Languages', 'Creative Arts', 'Social Sciences', 'Mathematics & ICT', 'Science', 'Vocational Skills',
 ];
-export const SETTING_KEYS = ['schedule', 'hours', 'closures', 'alert', 'contact', 'catalogueNote', 'elibrary'];
+export const SETTING_KEYS = ['schedule', 'hours', 'closures', 'alert', 'contact', 'catalogueNote', 'elibrary', 'heroQuotes'];
 
 const slugify = (s) =>
   String(s).toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 90) || 'post';
@@ -775,7 +775,30 @@ admin.get('/settings', handle(async (req, res) => res.json(await readSettings())
 
 admin.put('/settings', handle(async (req, res) => {
   const b = req.body || {};
-  const entries = SETTING_KEYS.filter((k) => k in b).map((k) => [k, JSON.stringify(b[k])]);
+  const settings = { ...b };
+  if ('heroQuotes' in settings) {
+    if (!Array.isArray(settings.heroQuotes) || settings.heroQuotes.length < 1 || settings.heroQuotes.length > 20) {
+      return res.status(400).json({ error: 'Keep between 1 and 20 home hero quotes.' });
+    }
+    const quotes = [];
+    for (const [index, quote] of settings.heroQuotes.entries()) {
+      const source = quote?.source == null ? '' : quote.source;
+      if (!quote || typeof quote !== 'object' || Array.isArray(quote)
+        || typeof quote.text !== 'string' || typeof quote.by !== 'string' || typeof source !== 'string') {
+        return res.status(400).json({ error: `Quote ${index + 1} needs text, an attribution, and an optional text source.` });
+      }
+      const normalized = { text: quote.text.trim(), by: quote.by.trim(), source: source.trim() };
+      if (!normalized.text || !normalized.by) {
+        return res.status(400).json({ error: `Quote ${index + 1} needs text and an attribution.` });
+      }
+      if (normalized.text.length > 500 || normalized.by.length > 120 || normalized.source.length > 200) {
+        return res.status(400).json({ error: `Quote ${index + 1} is too long.` });
+      }
+      quotes.push(normalized);
+    }
+    settings.heroQuotes = quotes;
+  }
+  const entries = SETTING_KEYS.filter((k) => k in settings).map((k) => [k, JSON.stringify(settings[k])]);
   if (entries.some(([, v]) => v.length > 20000)) return res.status(400).json({ error: 'That setting is too large.' });
   await transaction(async (client) => {
     for (const [key, value] of entries) {
