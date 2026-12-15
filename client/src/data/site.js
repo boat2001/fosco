@@ -84,7 +84,7 @@ export const COLPORT = {
 
 // The library is a site of its own. It is served at /library here and, once DNS points
 // there, at library.fosco.edu.gh; set VITE_LIBRARY_URL to link to the subdomain instead.
-export const LIBRARY_URL = env.VITE_LIBRARY_URL || '/library';
+export const LIBRARY_URL = env.VITE_LIBRARY_URL || (import.meta.env.MODE === 'public-site' ? 'https://library.fosco.edu.gh/' : '/library');
 const LIBRARY_EXTERNAL = /^https?:/.test(LIBRARY_URL);
 
 export const NAV = [

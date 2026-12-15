@@ -4,6 +4,7 @@ import { Navigate, Route, Routes, useLocation, Outlet } from 'react-router-dom';
 import { Header } from './components/Header.jsx';
 import { Footer, BackToTop } from './components/Footer.jsx';
 
+import { LIBRARY_URL } from './data/site.js';
 import Home from './pages/Home.jsx';
 import Portal from './pages/Portal.jsx';
 import Notices from './pages/Notices.jsx';
@@ -60,8 +61,16 @@ function PublicLayout() {
   );
 }
 
+function LibraryRedirect() {
+  useEffect(() => { window.location.replace(LIBRARY_URL); }, []);
+  return <a href={LIBRARY_URL}>Visit the college library</a>;
+}
+
 export default function App() {
   const { pathname } = useLocation();
+  if (/^https?:/.test(LIBRARY_URL) && /^\/library(?:-policy)?(?:\/|$)/i.test(pathname)) {
+    return <LibraryRedirect />;
+  }
   if (import.meta.env.MODE === 'public-site' &&
       /^\/(portal|howfar|adboard|lekcha|admin|library\/admin)(\/|$)/i.test(pathname)) {
     return (

@@ -8,6 +8,11 @@ const app = express();
 app.disable('x-powered-by');
 app.get('/api/health', (_req, res) => res.json({ ok: true, mode: 'public-site' }));
 app.use('/api', (_req, res) => res.status(503).json({ error: 'Online services are temporarily unavailable.' }));
+// Keep bookmarks on the current library until the replacement is approved.
+app.get(['/library', '/library/*', '/library-policy'], (_req, res) => {
+  res.set('Cache-Control', 'no-store');
+  res.redirect(302, process.env.VITE_LIBRARY_URL || 'https://library.fosco.edu.gh/');
+});
 app.use(express.static(root));
 app.get('*', (req, res) => {
   if (!req.accepts('html') || /^\/(assets|media|fonts|uploads)\//.test(req.path)) {
