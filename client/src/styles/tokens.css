@@ -93,8 +93,8 @@
     var(--green-500) 0 24px, var(--gold-500) 24px 32px, var(--navy-800) 32px 37px,
     var(--gold-500) 37px 41px, var(--green-700) 41px 62px, #f3efe2 62px 65px,
     var(--gold-500) 65px 73px, #f3efe2 73px 78px;
-  --kente: repeating-linear-gradient(90deg, var(--kente-bands));
-  --kente-v: repeating-linear-gradient(180deg, var(--kente-bands));
+  --kente: linear-gradient(90deg, var(--green-500), var(--gold-500));
+  --kente-v: linear-gradient(180deg, var(--green-500), var(--gold-500));
 
   --header-h: 68px;
   --topbar-h: 40px;

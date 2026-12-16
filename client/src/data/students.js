@@ -28,6 +28,8 @@ export const HALLS = {
 /* SRC ------------------------------------------------------------------------ */
 
 export const SRC = {
+  // Populate with { name, role, image } when the College publishes the roster.
+  executives: [],
   roles: [
     { icon: 'chat', title: 'Student voice', text: 'Represents students’ views and concerns to College management through the Students’ Affairs office.' },
     { icon: 'heart', title: 'Welfare', text: 'Works on student welfare in the halls, dining and campus facilities.' },
@@ -138,6 +140,7 @@ export const CLUBS = [
 /* Support ---------------------------------------------------------------------------- */
 
 export const COUNSELLING = {
+  counsellorId: 'sylvester-tenkorang',
   areas: [
     { icon: 'book', title: 'Academic', text: 'Study habits, workload, examination stress and planning your courses.' },
     { icon: 'heart', title: 'Personal & emotional', text: 'Homesickness, relationships, grief, anxiety, or simply needing to talk.' },

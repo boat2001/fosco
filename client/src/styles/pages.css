@@ -80,7 +80,6 @@
   height: 6px;
   border-radius: 3px;
   background: var(--kente);
-  animation: weave 12s linear infinite;
 }
 
 .hero h1 {

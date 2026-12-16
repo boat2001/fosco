@@ -5,6 +5,21 @@ WordPress stack (Unicoach theme, Elementor, LearnPress, WooCommerce, Revolution 
 
 All content, photography and page copy is the College's own, recovered from the site itself.
 
+## Public page translation
+
+The college and library public layouts offer English, French, Spanish, Portuguese,
+Simplified Chinese, German and Russian. The language selector remembers the choice
+on this browser. Choosing a non-English language immediately opens the current
+public page through Google Translate in the same tab, without another button.
+The dropdown has an accessible name but no visible text label. Translations are
+automatic, not reviewed translations or localized SEO pages.
+Google must be able to reach the deployed URL; localhost/private previews cannot
+be translated. Google website translation is not available in every region, and
+some interactive or dynamically loaded content may remain in English.
+No translation script or API key is required. Query strings and fragments are
+excluded from outgoing URLs, and portal, admin, API and Colport routes are blocked.
+See [Google's website translation help](https://support.google.com/translate/answer/2534559).
+
 ## Stack
 
 | Layer | Choice |

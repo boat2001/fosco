@@ -1,10 +1,12 @@
 // Thin fetch wrapper around the Express API.
 
 import { COLPORT } from './data/site.js';
+import archivedPages from './data/pages.json';
 
 const BASE = '/api';
-let pageCatalogue;
-const loadPages = () => pageCatalogue ||= import('./data/pages.json').then((module) => module.default);
+// Bundle public page content with the app so policy/FAQ pages also work when
+// the database is offline or a deployment removes an older lazy-loaded chunk.
+const loadPages = () => Promise.resolve(archivedPages);
 let publicCatalogue;
 const loadPublicContent = () => publicCatalogue ||= import('./data/public-content.json').then((module) => module.default);
 
@@ -20,7 +22,7 @@ async function publicRequest(path, fallback) {
 
 async function contentPage(slug) {
   const pages = await loadPages();
-  const page = pages.find((item) => item.slug === slug);
+  const page = pages.find((item) => item.slug === slug.toLowerCase().replace(/\/$/, ''));
   if (page) return { ...page, hero_title: page.hero?.title, hero_image: page.hero?.image };
   const error = new Error('Page not found');
   error.status = 404;

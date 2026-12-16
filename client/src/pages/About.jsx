@@ -7,8 +7,8 @@ import { PeopleGrid } from '../components/People.jsx';
 import { Stamp } from '../components/Stamp.jsx';
 import { MOTTO_PILLARS, PRINCIPAL, SITE, TIMELINE } from '../data/site.js';
 import {
-  COUNCIL, MANAGEMENT, NON_TEACHING_MEMORIAL, NON_TEACHING_STAFF, OFFICERS, PAST_PRINCIPALS, PEOPLE, PRINCIPAL_ID,
-  TEACHING_MEMORIAL, TEACHING_STAFF, countTeaching,
+  COUNCIL, MANAGEMENT, NON_ACADEMIC_MEMORIAL, NON_ACADEMIC_STAFF, OFFICERS, PAST_PRINCIPALS, PEOPLE, PRINCIPAL_ID,
+  ACADEMIC_MEMORIAL, ACADEMIC_STAFF, countAcademic,
 } from '../data/people.js';
 
 const HISTORIC_PROGRAMMES = [
@@ -112,7 +112,7 @@ export function AboutUs() {
             { label: 'Mission & Vision', href: '/mission-vision', icon: 'shield', text: 'What we stand for and where we are going.' },
             { label: 'The Principal', href: '/principal', icon: 'user', text: `Profile of ${PRINCIPAL.name}.` },
             { label: 'Management', href: '/management', icon: 'users', text: 'The team leading the College.' },
-            { label: 'Teaching staff', href: '/teaching-staff', icon: 'cap', text: 'Lecturers across our seven academic departments.' },
+            { label: 'Academic staff', href: '/academic-staff', icon: 'cap', text: 'Lecturers across our seven academic departments.' },
           ]}
         />
       </Block>
@@ -329,7 +329,7 @@ export function GoverningCouncil() {
       <Block
         eyebrow="Governance"
         title="Members of Council"
-        text="Under the Colleges of Education Act, 2012 (Act 847), the Council sets the College’s policies, approves its budget and oversees its governance. Select a member to view their profile."
+        className="council-members"
       >
         <PeopleGrid entries={COUNCIL} />
       </Block>
@@ -358,7 +358,7 @@ export function Officers() {
         <LinkCards
           items={[
             { label: 'Key Officers', href: '/management', icon: 'users', text: 'The College leadership team.' },
-            { label: 'Non-teaching staff', href: '/non-teaching-staff', icon: 'building', text: 'Support departments, from finance to the kitchen.' },
+            { label: 'Non-academic staff', href: '/non-academic-staff', icon: 'building', text: 'Support departments, from finance to the kitchen.' },
           ]}
         />
       </Block>
@@ -416,14 +416,14 @@ function Commemoration({ memorial }) {
   );
 }
 
-export function TeachingStaff() {
-  const { query, setQuery, filtered } = useStaffFilter(TEACHING_STAFF);
+export function AcademicStaff() {
+  const { query, setQuery, filtered } = useStaffFilter(ACADEMIC_STAFF);
   const results = filtered.reduce((n, g) => n + g.members.length, 0);
 
   return (
     <AboutLayout
-      title="Teaching Staff"
-      description={`${countTeaching()} lecturers across ${TEACHING_STAFF.length} academic departments.`}
+      title="Academic Staff"
+      description={`${countAcademic()} lecturers across ${ACADEMIC_STAFF.length} academic departments.`}
     >
       <div className="staff-toolbar">
         <StaffSearch query={query} setQuery={setQuery} label="Search lecturers or departments" results={results} />
@@ -436,19 +436,19 @@ export function TeachingStaff() {
         </Block>
       ))}
       {!filtered.length && <p className="empty-state">No lecturers match “{query}”.</p>}
-      {!query && <Commemoration memorial={TEACHING_MEMORIAL} />}
+      {!query && <Commemoration memorial={ACADEMIC_MEMORIAL} />}
     </AboutLayout>
   );
 }
 
-export function NonTeachingStaff() {
-  const { query, setQuery, filtered } = useStaffFilter(NON_TEACHING_STAFF);
+export function NonAcademicStaff() {
+  const { query, setQuery, filtered } = useStaffFilter(NON_ACADEMIC_STAFF);
   const results = filtered.reduce((n, g) => n + g.members.length, 0);
 
   return (
     <AboutLayout
-      title="Non-Teaching Staff"
-      description={`The ${NON_TEACHING_STAFF.length} support departments that keep the College running, from finance to the kitchen.`}
+      title="Non-Academic Staff"
+      description={`The ${NON_ACADEMIC_STAFF.length} support departments that keep the College running, from finance to the kitchen.`}
     >
       <div className="staff-toolbar">
         <StaffSearch query={query} setQuery={setQuery} label="Search staff or departments" results={results} />
@@ -463,7 +463,7 @@ export function NonTeachingStaff() {
         </Block>
       ))}
       {!filtered.length && <p className="empty-state">No staff match “{query}”.</p>}
-      {!query && <Commemoration memorial={NON_TEACHING_MEMORIAL} />}
+      {!query && <Commemoration memorial={NON_ACADEMIC_MEMORIAL} />}
     </AboutLayout>
   );
 }

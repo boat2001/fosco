@@ -8,6 +8,7 @@ import { groupWeek, activeWeek, useOpenStatus, SCHEDULES } from './hours.js';
 import { MAIN_SITE, to } from './base.js';
 import seed from './seed.json';
 import { LOCAL_TARGETS, SearchBox } from './SearchBox.jsx';
+import LanguageSelector from '../components/LanguageSelector.jsx';
 
 // ---- Settings, loaded once and shared by every page --------------------------
 
@@ -86,6 +87,7 @@ function TopBar() {
     <div className="lib-topbar">
       <div className="container lib-topbar__inner">
         <OpenBadge />
+        <LanguageSelector />
         <ul className="lib-topbar__links">
           <li><MainSiteLink href="/"><Icon name="arrowRight" size={13} className="lib-flip" />{SITE.short} main site</MainSiteLink></li>
           <li><MainSiteLink href="/portal"><Icon name="user" size={13} />Portal</MainSiteLink></li>

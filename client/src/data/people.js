@@ -464,7 +464,6 @@ export const MANAGEMENT = [
   at('george-ampem-darko', 'Students’ Affairs'),
   at('dzifa-amedzome', 'College Librarian'),
   at('assafuah-drokow', 'Quality Assurance'),
-  at('prosper-avea', 'Deputy, Quality Assurance'),
 ];
 
 /**
@@ -478,7 +477,7 @@ export const COUNCIL = [
   seat('university', 'Representative, University of Cape Coast'),
   seat('gtec', 'Representative, Ghana Tertiary Education Commission'),
   seat('lecturers', 'Representative, College Lecturers'),
-  seat('staff', 'Representative, Non-Teaching Staff'),
+  seat('staff', 'Representative, Non-Academic Staff'),
   seat('alumni', 'Representative, Alumni Association'),
   seat('students', 'Representative, Students’ Representative Council'),
 ];
@@ -501,8 +500,8 @@ export const OFFICERS = [
   unitHead('kitchen', 'Head of Kitchen'),
 ];
 
-/** Teaching staff by department, Head of Department first. Education Studies leads the page. */
-export const TEACHING_STAFF = [
+/** Academic staff by department, Head of Department first. Education Studies leads the page. */
+export const ACADEMIC_STAFF = [
   {
     department: 'Education Studies Department',
     href: '/education-department',
@@ -556,7 +555,6 @@ export const TEACHING_STAFF = [
       at('george-yeboah-mensah', 'Lecturer, Mathematics'),
       at('john-mensah', 'Assistant Lecturer, Mathematics'),
       at('doris-baah', 'Lecturer, Mathematics'),
-      at('charles-yankson', 'Lecturer, Mathematics'),
       at('mary-acquah', 'Lecturer, Mathematics'),
       at('michael-biney-quansah', 'Lecturer, ICT'),
       at('susana-danso-mensah', 'Lecturer, Mathematics'),
@@ -571,7 +569,6 @@ export const TEACHING_STAFF = [
       at('assafuah-drokow', 'Lecturer, Science'),
       at('michael-kofi-annan', 'Lecturer, Science'),
       at('victoria-adu-abrefa', 'Lecturer, Science'),
-      at('solomon-essel-sam', 'Lecturer, Science'),
       at('charles-appiah', 'Lecturer, Science'),
       at('isaac-asare', 'Lecturer, Science'),
       at('john-yem', 'Lecturer, Science'),
@@ -585,19 +582,18 @@ export const TEACHING_STAFF = [
     members: [
       at('komasi', 'Head of Department'),
       at('comfort-arthur', 'Lecturer, Vocational Skills'),
-      at('edger-stephen-boadi', 'Lecturer, Vocational Skills'),
       at('kasim-smith', 'Lecturer, Vocational Skills'),
     ],
   },
 ];
 
 /**
- * Non-teaching staff by unit, Head of Unit first, laid out like the teaching
+ * Non-academic staff by unit, Head of Unit first, laid out like the academic
  * staff. A unit with no members yet still appears, marked as awaiting
  * profiles — add people to PEOPLE above, then list them here with at(id, role).
  */
 const HEAD = 'Head of Unit';
-export const NON_TEACHING_STAFF = [
+export const NON_ACADEMIC_STAFF = [
   { department: 'Finance', members: [at('kwabena-kyereme', HEAD), at('augustine-kwakye', 'Finance Staff')] },
   { department: 'Audit', members: [at('ebenezer-takyi-danquah', HEAD)] },
   { department: 'Procurement', members: [at('michael-brewu-mensah', HEAD)] },
@@ -619,15 +615,18 @@ export const NON_TEACHING_STAFF = [
  * Staff the College remembers: those who have passed on, and those who have
  * retired. Each list shows on its staff page only once it has someone in it.
  */
-export const TEACHING_MEMORIAL = {
+export const ACADEMIC_MEMORIAL = {
   inMemoriam: [at('richard-morrison', 'Former Head of Department, Languages')],
   retired: [
+    at('solomon-essel-sam', 'Retired Lecturer, Science'),
+    at('edger-stephen-boadi', 'Retired Lecturer, Vocational Skills'),
+    at('charles-yankson', 'Retired Lecturer, Mathematics'),
     at('bismark-johns-ntsiful', 'Former Head of Department, Creative Arts'),
     at('juliana-ekuban', 'Lecturer, Social Sciences'),
   ],
 };
 
-export const NON_TEACHING_MEMORIAL = {
+export const NON_ACADEMIC_MEMORIAL = {
   inMemoriam: [],
   retired: [],
 };
@@ -649,12 +648,12 @@ const SECTIONS = [
   { label: 'Key Officers', href: '/management', entries: MANAGEMENT },
   { label: 'Governing Council', href: '/governing-council', entries: COUNCIL },
   { label: 'Head of Units', href: '/officers', entries: OFFICERS },
-  ...TEACHING_STAFF.map((group) => ({ label: group.department, href: group.href, entries: group.members })),
-  ...NON_TEACHING_STAFF.map((group) => ({ label: group.department, href: '/non-teaching-staff', entries: group.members })),
-  { label: 'In Memoriam', href: '/teaching-staff#in-memoriam', entries: TEACHING_MEMORIAL.inMemoriam },
-  { label: 'Retired Staff', href: '/teaching-staff#retired', entries: TEACHING_MEMORIAL.retired },
-  { label: 'In Memoriam', href: '/non-teaching-staff#in-memoriam', entries: NON_TEACHING_MEMORIAL.inMemoriam },
-  { label: 'Retired Staff', href: '/non-teaching-staff#retired', entries: NON_TEACHING_MEMORIAL.retired },
+  ...ACADEMIC_STAFF.map((group) => ({ label: group.department, href: group.href, entries: group.members })),
+  ...NON_ACADEMIC_STAFF.map((group) => ({ label: group.department, href: '/non-academic-staff', entries: group.members })),
+  { label: 'In Memoriam', href: '/academic-staff#in-memoriam', entries: ACADEMIC_MEMORIAL.inMemoriam },
+  { label: 'Retired Staff', href: '/academic-staff#retired', entries: ACADEMIC_MEMORIAL.retired },
+  { label: 'In Memoriam', href: '/non-academic-staff#in-memoriam', entries: NON_ACADEMIC_MEMORIAL.inMemoriam },
+  { label: 'Retired Staff', href: '/non-academic-staff#retired', entries: NON_ACADEMIC_MEMORIAL.retired },
 ];
 
 /** Every role a person holds across the directory, each with the page it belongs to. */
@@ -683,4 +682,4 @@ byName.set(normalise("Mr. Komasi"), "komasi");
 /** Matches a name from archived page content to its directory id, if there is one. */
 export const findPersonId = (name) => byName.get(normalise(name));
 
-export const countTeaching = () => new Set(TEACHING_STAFF.flatMap((g) => g.members.map((m) => m.id))).size;
+export const countAcademic = () => new Set(ACADEMIC_STAFF.flatMap((g) => g.members.map((m) => m.id))).size;

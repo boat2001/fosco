@@ -734,7 +734,6 @@
   z-index: 2;
   height: 5px;
   background: var(--kente);
-  animation: weave 40s linear infinite;
   pointer-events: none;
 }
 

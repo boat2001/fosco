@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV, SITE, CONTACT } from '../data/site.js';
 import { Icon } from './Icons.jsx';
+import LanguageSelector from './LanguageSelector.jsx';
 
 /** A quiet line of practical details above the header: today's date, then how to reach the College. */
 function TopBar() {
@@ -26,6 +27,7 @@ function TopBar() {
             <a href={`mailto:${CONTACT.email}`} aria-label={`Email ${CONTACT.email}`}><Icon name="mail" size={14} /><span className="topbar__email">{CONTACT.email}</span></a>
           </li>
         </ul>
+        <LanguageSelector />
         <div className="topbar__aside">
           <span className="topbar__place"><Icon name="pin" size={14} />Assin Fosu, Central Region</span>
           <ul className="topbar__social" aria-label="Follow the College">

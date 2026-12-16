@@ -669,22 +669,22 @@
 }
 .footer__social-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .footer__social-link:hover, .footer__social-link:focus-visible {
-  background: color-mix(in srgb, var(--brand) 18%, transparent);
-  border-color: color-mix(in srgb, var(--brand) 60%, transparent);
+  background: color-mix(in srgb, var(--brand) 7%, transparent);
+  border-color: color-mix(in srgb, var(--brand) 25%, transparent);
   color: #fff !important;
-  transform: translateY(-2px);
-  box-shadow: 0 6px 18px -8px var(--brand);
+  transform: translateY(-1px);
+  box-shadow: none;
 }
-.footer__social-link:hover .footer__social-icon, .footer__social-link:focus-visible .footer__social-icon { background: var(--brand); }
+.footer__social-link:hover .footer__social-icon, .footer__social-link:focus-visible .footer__social-icon { background: color-mix(in srgb, var(--brand) 45%, #1b2536); }
 .footer__social-link:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .footer__social-link--facebook { --brand: #1877f2; }
 .footer__social-link--x { --brand: #8b98a5; }
 .footer__social-link--instagram { --brand: #e1306c; }
-.footer__social-link--instagram:hover .footer__social-icon, .footer__social-link--instagram:focus-visible .footer__social-icon { background: linear-gradient(45deg, #f9ce34, #ee2a7b 50%, #6228d7); }
+.footer__social-link--instagram:hover .footer__social-icon, .footer__social-link--instagram:focus-visible .footer__social-icon { background: color-mix(in srgb, #e1306c 45%, #1b2536); }
 .footer__social-link--linkedin { --brand: #0a66c2; }
 .footer__social-link--youtube { --brand: #ff0000; }
 .footer__social-link--tiktok { --brand: #25f4ee; }
-.footer__social-link--tiktok:hover .footer__social-icon, .footer__social-link--tiktok:focus-visible .footer__social-icon { background: #000; color: #fff; box-shadow: -2px -2px 0 #25f4ee inset, 2px 2px 0 #fe2c55 inset; }
+.footer__social-link--tiktok:hover .footer__social-icon, .footer__social-link--tiktok:focus-visible .footer__social-icon { background: #182a30; color: #fff; box-shadow: none; }
 @media (prefers-reduced-motion: reduce) {
   .footer__social-link:hover, .footer__social-link:focus-visible { transform: none; }
 }

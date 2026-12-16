@@ -88,7 +88,7 @@
 .nav__item--nested[data-open='true']::after { top: 0; left: 100%; height: 100%; width: 10px; }
 .nav__item[data-open='true'] .nav__caret { transform: none; }
 .nav__item[data-open='true'] > .nav__row .nav__caret { color: var(--green-700); }
-.mobile-nav { width: min(calc(100vw - 24px), 400px); }
+.mobile-nav { width: min(80vw, 320px); }
 .mobile-nav__row { display: flex; align-items: center; }
 .mobile-nav__row > .mobile-nav__link { flex: 1; }
 .mobile-nav__row > .mobile-nav__toggle { flex: 1; }

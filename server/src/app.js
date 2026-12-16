@@ -98,7 +98,10 @@ if (existsSync(CLIENT_DIST)) {
       },
     })
   );
-  app.get('*', (req, res) => res.sendFile(path.join(CLIENT_DIST, 'index.html')));
+  app.get('*', (req, res) => {
+    res.setHeader('Cache-Control', 'no-cache');
+    res.sendFile(path.join(CLIENT_DIST, 'index.html'));
+  });
 } else {
   app.get('*', (req, res) =>
     res.status(200).type('text').send('FOSCO API is running. Start the client with `npm run dev` and open http://localhost:5173')

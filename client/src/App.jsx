@@ -17,13 +17,13 @@ import InternationalRelations from './pages/InternationalRelations.jsx';
 import Contact from './pages/Contact.jsx';
 import ContentPage from './pages/ContentPage.jsx';
 import {
-  AboutUs, MissionVision, Principal, GoverningCouncil, Management, Officers, TeachingStaff, NonTeachingStaff, Accreditation,
+  AboutUs, MissionVision, Principal, GoverningCouncil, Management, Officers, AcademicStaff, NonAcademicStaff, Accreditation,
 } from './pages/About.jsx';
 import {
   Admission, Departments, Department, AcademicCalendar, Programmes, Programme, SupportedTeaching,
 } from './pages/Academics.jsx';
 import {
-  Halls, StudentCouncil, Fees, Clubs, Counselling, ReportConcern, Downloads,
+  Halls, HallDetail, StudentCouncil, Fees, Clubs, Counselling, ReportConcern, Downloads,
 } from './pages/Students.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { DEPARTMENT_INFO } from './data/academics.js';
@@ -36,7 +36,7 @@ const LibraryApp = lazy(() => import('./library/LibraryApp.jsx'));
 function ScrollToTop() {
   const { pathname, hash } = useLocation();
   useEffect(() => {
-    // A link to a section of another page (/teaching-staff#science-department) lands on that section.
+    // A link to a section of another page (/academic-staff#science-department) lands on that section.
     const target = hash && document.getElementById(decodeURIComponent(hash.slice(1)));
     if (target) target.scrollIntoView();
     else window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' });
@@ -72,7 +72,7 @@ export default function App() {
     return <LibraryRedirect />;
   }
   if (import.meta.env.MODE === 'public-site' &&
-      /^\/(portal|howfar|adboard|lekcha|admin|library\/admin)(\/|$)/i.test(pathname)) {
+      /^\/(howfar|adboard|lekcha|admin|library\/admin)(\/|$)/i.test(pathname)) {
     return (
       <main className="container" style={{ paddingBlock: '5rem' }}>
         <h1>Online services are temporarily unavailable</h1>
@@ -128,9 +128,12 @@ export default function App() {
           <Route path="management" element={<Management />} />
           <Route path="officers" element={<Officers />} />
           {/* Staff has no landing page of its own; send old links to the first directory. */}
-          <Route path="staff" element={<Navigate to="/teaching-staff" replace />} />
-          <Route path="teaching-staff" element={<TeachingStaff />} />
-          <Route path="non-teaching-staff" element={<NonTeachingStaff />} />
+          <Route path="staff" element={<Navigate to="/academic-staff" replace />} />
+          <Route path="academic-staff" element={<AcademicStaff />} />
+          <Route path="non-academic-staff" element={<NonAcademicStaff />} />
+          {/* The staff directories were renamed from teaching / non-teaching; keep old links working. */}
+          <Route path="teaching-staff" element={<Navigate to="/academic-staff" replace />} />
+          <Route path="non-teaching-staff" element={<Navigate to="/non-academic-staff" replace />} />
           <Route path="accreditation" element={<Accreditation />} />
 
           {/* Academics */}
@@ -150,12 +153,15 @@ export default function App() {
 
           {/* Students and resources */}
           <Route path="halls" element={<Halls />} />
+          <Route path="halls/:hallSlug" element={<HallDetail />} />
           <Route path="campus-life" element={<Navigate to="/halls" replace />} />
           <Route path="src" element={<StudentCouncil />} />
           <Route path="fees-and-tuition" element={<Fees />} />
           <Route path="fees-schedule" element={<Navigate to="/fees-and-tuition" replace />} />
           <Route path="clubs-and-societies" element={<Clubs />} />
           <Route path="counselling" element={<Counselling />} />
+          <Route path="gender-and-inclusion-policy" element={<ContentPage pageSlug="gender-and-inclusion-policy" />} />
+          <Route path="faqs" element={<ContentPage pageSlug="faqs" />} />
           <Route path="report-a-concern" element={<ReportConcern />} />
           <Route path="downloads" element={<Downloads />} />
 

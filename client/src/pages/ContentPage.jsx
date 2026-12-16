@@ -16,8 +16,9 @@ function findMenuGroup(items, href) {
 }
 
 /** Renders any archived WordPress page from its extracted blocks. */
-export default function ContentPage() {
-  const { slug } = useParams();
+export default function ContentPage({ pageSlug }) {
+  const { slug: routeSlug } = useParams();
+  const slug = pageSlug || routeSlug;
   const { data, loading, error } = useAsync(() => api.page(slug), [slug]);
 
   useDocumentMeta(data?.title, data?.description);

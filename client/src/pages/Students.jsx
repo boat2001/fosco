@@ -1,6 +1,6 @@
-import PublicContact from '../components/PublicContact.jsx';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
+import NotFound from './NotFound.jsx';
 import { api } from '../api.js';
 import { PageLayout, Block, LinkCards, Note } from '../components/PageLayout.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -29,36 +29,39 @@ function FeatureGrid({ items }) {
   );
 }
 
-function HallModal({ hall, onClose }) {
-  if (!hall) return null;
+const hallSlug = (hall) => hall.name.toLowerCase().replace(/\s+/g, '-');
+
+export function HallDetail() {
+  const { hallSlug: slug } = useParams();
+  const hall = HALLS.halls.find((item) => hallSlug(item) === slug);
+  if (!hall) return <NotFound />;
+  const staff = hall.staff || (slug === 'essah' ? [{ id: 'emmanuel-adjei', role: 'Hall Master' }] : []);
+  const executives = hall.executives || (hall.president ? [{ ...hall.president, role: 'Hall President' }] : []);
   return (
-    <div className="hall-modal" role="presentation" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <section className="hall-modal__panel" role="dialog" aria-modal="true" aria-labelledby="hall-modal-title">
-        <button type="button" className="hall-modal__close" onClick={onClose} aria-label="Close hall information"><Icon name="close" size={18} /></button>
+    <PageLayout title={`${hall.name} Hall`} description={hall.info} crumbs={[{ label: 'Students' }, { label: 'Halls', href: '/halls' }, { label: `${hall.name} Hall` }]}>
+      <Block eyebrow="Hall life" title={`Welcome to ${hall.name} Hall`}>
         <span className="hall__crest" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }} aria-hidden="true">{hall.name[0]}</span>
-        <span className="eyebrow">{hall.colours}</span>
-        <h2 id="hall-modal-title">{hall.name} Hall</h2>
+        <p><strong>Hall colours:</strong> {hall.colours}</p>
         <p>{hall.info}</p>
-        <div className="hall-modal__officers">
-          {[
-            ['Hall President', hall.president],
-            ['Hall Lecturer', hall.lecturer],
-          ].map(([role, person]) => (
-            <article key={role} className="hall-officer">
-              {person?.image ? <Img src={person.image} alt="" loading="lazy" /> : <span className="hall-officer__placeholder"><Icon name="user" size={24} /></span>}
-              <div><small>{role}</small><strong>{person?.name || 'Details to be confirmed'}</strong>{person?.phone && <a href={`tel:${person.phone.replace(/[^+\d]/g, '')}`}>{person.phone}</a>}</div>
-            </article>
-          ))}
-        </div>
-      </section>
-    </div>
+      </Block>
+      <Block id="hall-staff" eyebrow="Student welfare" title="Hall staff">
+        {staff.length ? <PeopleGrid entries={staff} /> : <Note title="Hall staff">The current hall staff profiles are awaiting publication. Contact the College for hall enquiries.</Note>}
+      </Block>
+      <Block id="hall-executives" eyebrow="Student leadership" title="Hall student executives">
+        {executives.length ? <PeopleGrid entries={executives} /> : <Note title="Student executive profiles">The current student executive names and photographs are awaiting publication.</Note>}
+      </Block>
+      <Block eyebrow="Living on campus" title="Facilities and support"><FeatureGrid items={HALLS.facilities} /></Block>
+      <Block><LinkCards items={[
+        { label: 'All halls', href: '/halls', icon: 'building', text: 'Explore the four residential communities.' },
+        { label: 'Guidance & counselling', href: '/counselling', icon: 'heart', text: 'Support for your studies and wellbeing.' },
+      ]} /></Block>
+    </PageLayout>
   );
 }
 
 /* Halls ------------------------------------------------------------------------ */
 
 export function Halls() {
-  const [selectedHall, setSelectedHall] = useState(null);
   return (
     <PageLayout title="Halls of Residence" description="A fully residential campus, where every student lives in one of the College’s four halls.">
       <Block>
@@ -85,16 +88,15 @@ export function Halls() {
         <ul className="halls">
           {HALLS.halls.map((hall) => (
             <li key={hall.name} className="hall" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }}>
-              <button type="button" className="hall__open" onClick={() => setSelectedHall(hall)}>
+              <Link className="hall__open" to={`/halls/${hallSlug(hall)}`}>
                 <span className="hall__crest" aria-hidden="true">{hall.name[0]}</span>
                 <strong>{hall.name} Hall</strong>
                 <span>{hall.colours}</span>
                 <span className="hall__more">View hall information <Icon name="arrowRight" size={14} /></span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
-        <HallModal hall={selectedHall} onClose={() => setSelectedHall(null)} />
       </Block>
 
       <Block eyebrow="Facilities" title="Everything close at hand">
@@ -120,8 +122,18 @@ export function Halls() {
 export function StudentCouncil() {
   return (
     <PageLayout title="Students’ Representative Council" description="The elected voice of FOSCO students.">
+      <Block id="src-executives" eyebrow="Student leadership" title="Meet the SRC executives">
+        {SRC.executives.length ? <PeopleGrid entries={SRC.executives} /> : (
+          <div className="src-executives">
+            {SRC.offices.map((role) => <article className="src-executive" key={role}>
+              <span className="feature__icon" aria-hidden="true"><Icon name="user" size={24} /></span>
+              <h3>{role}</h3><p>Name and photograph awaiting publication.</p>
+            </article>)}
+          </div>
+        )}
+      </Block>
       <Block>
-        <div className="src-hero">
+        <div>
           <div>
             <span className="eyebrow">SRC</span>
             <h2>By students, for students</h2>
@@ -132,10 +144,6 @@ export function StudentCouncil() {
             </p>
             <p>The SRC works with College management through the Students’ Affairs office.</p>
           </div>
-          <div className="src-hero__contact">
-            <h3 className="mini-head">Students’ Affairs</h3>
-            <PeopleGrid entries={[{ id: 'george-ampem-darko', role: 'Students’ Affairs' }]} />
-          </div>
         </div>
       </Block>
 
@@ -143,11 +151,6 @@ export function StudentCouncil() {
         <FeatureGrid items={SRC.roles} />
       </Block>
 
-      <Block eyebrow="The executive" title="SRC offices" text="Executives are elected by the student body. Election dates and SRC programmes are announced on the noticeboard.">
-        <ul className="offices">
-          {SRC.offices.map((o) => <li key={o}><Icon name="user" size={16} />{o}</li>)}
-        </ul>
-      </Block>
 
       <Block>
         <LinkCards
@@ -256,7 +259,7 @@ export function Fees() {
         <LinkCards
           items={[
             { label: 'Academic calendar', href: '/academic-calendar', icon: 'calendar', text: 'Fee deadlines for each semester.' },
-            { label: 'Finance & Audit staff', href: '/non-teaching-staff', icon: 'wallet', text: 'The College’s Finance Office.' },
+            { label: 'Finance & Audit staff', href: '/non-academic-staff', icon: 'wallet', text: 'The College’s Finance Office.' },
           ]}
         />
       </Block>
@@ -303,6 +306,9 @@ export function Clubs() {
 export function Counselling() {
   return (
     <PageLayout title="Guidance & Counselling" description="Confidential support for your studies, your wellbeing and your future.">
+      <Block id="college-counsellor" eyebrow="Guidance & counselling" title="Meet your counsellor">
+        <PeopleGrid entries={[{ id: COUNSELLING.counsellorId, role: 'College Counsellor' }]} />
+      </Block>
       <Block>
         <div className="about-intro">
           <div>
@@ -373,7 +379,7 @@ export function ReportConcern() {
   return (
     <PageLayout title="Report a Concern" description="Tell us about a problem — from a broken tap to something that made you feel unsafe.">
       <div className="report">
-        {import.meta.env.MODE === 'public-site' ? <PublicContact /> : <form className="panel report__form" onSubmit={onSubmit}>
+        <form className="panel report__form" onSubmit={onSubmit}>
           <div className="field">
             <label htmlFor="type">What is it about? *</label>
             <select id="type" value={form.type} onChange={update('type')}>
@@ -419,7 +425,7 @@ export function ReportConcern() {
 
           {status && <p className={`form-status form-status--${status.ok ? 'ok' : 'error'}`} role="status">{status.text}</p>}
           <button className="btn btn--primary" type="submit" disabled={sending}>{sending ? 'Sending…' : 'Send report'}</button>
-        </form>}
+        </form>
 
         <aside className="report__aside">
           <div className="urgent">

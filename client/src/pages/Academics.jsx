@@ -5,7 +5,7 @@ import { Icon } from '../components/Icons.jsx';
 import { Img } from '../components/Img.jsx';
 import { PeopleGrid } from '../components/People.jsx';
 import { ADMISSIONS, CONTACT, DEPARTMENTS, admissionsOpen } from '../data/site.js';
-import { PEOPLE, TEACHING_STAFF } from '../data/people.js';
+import { PEOPLE, ACADEMIC_STAFF } from '../data/people.js';
 import {
   ADMISSION_NOTES, ADMISSION_REQUIREMENTS, ADMISSION_STEPS, CALENDAR, CALENDAR_TYPES,
   DEPARTMENT_INFO, PROGRAMMES, PROGRAMME_GOALS, PROSPECTUS_URL, STS,
@@ -102,17 +102,17 @@ export function Admission() {
 
 /* Departments ------------------------------------------------------------------ */
 
-const departmentGroup = (href) => TEACHING_STAFF.find((g) => g.href === href);
+const departmentGroup = (href) => ACADEMIC_STAFF.find((g) => g.href === href);
 const departmentName = (href) => DEPARTMENTS.find((d) => d.href === href)?.name || departmentGroup(href)?.department;
 
 export function Departments() {
   return (
     <PageLayout
       title="Departments"
-      description={`${TEACHING_STAFF.length} academic departments preparing teachers for Ghana’s basic schools.`}
+      description={`${ACADEMIC_STAFF.length} academic departments preparing teachers for Ghana’s basic schools.`}
     >
       <div className="dept-list">
-        {TEACHING_STAFF.map((group, i) => {
+        {ACADEMIC_STAFF.map((group, i) => {
           const info = DEPARTMENT_INFO[group.href];
           const head = PEOPLE[group.members[0].id];
           return (
@@ -149,7 +149,7 @@ export function Department() {
   const info = DEPARTMENT_INFO[pathname];
   if (!group || !info) return <NotFound />;
   const name = departmentName(pathname);
-  const others = TEACHING_STAFF.filter((g) => g.href !== pathname);
+  const others = ACADEMIC_STAFF.filter((g) => g.href !== pathname);
 
   return (
     <PageLayout

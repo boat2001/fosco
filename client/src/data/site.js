@@ -84,7 +84,7 @@ export const COLPORT = {
 
 // The library is a site of its own. It is served at /library here and, once DNS points
 // there, at library.fosco.edu.gh; set VITE_LIBRARY_URL to link to the subdomain instead.
-export const LIBRARY_URL = env.VITE_LIBRARY_URL || (import.meta.env.MODE === 'public-site' ? 'https://library.fosco.edu.gh/' : '/library');
+export const LIBRARY_URL = env.VITE_LIBRARY_URL || (env.MODE === 'public-site' ? 'https://library.fosco.edu.gh/' : '/library');
 const LIBRARY_EXTERNAL = /^https?:/.test(LIBRARY_URL);
 
 export const NAV = [
@@ -128,14 +128,14 @@ export const NAV = [
           { label: 'JHS Education', href: '/jhs-education' },
         ],
       },
-      { label: 'Supported Teaching in Schools', href: '/supported-teaching-in-schools' },
+      { label: 'STS', href: '/supported-teaching-in-schools' },
     ],
   },
   {
     label: 'Staff',
     children: [
-      { label: 'Teaching Staff', href: '/teaching-staff' },
-      { label: 'Non-Teaching Staff', href: '/non-teaching-staff' },
+      { label: 'Academic Staff', href: '/academic-staff' },
+      { label: 'Non-Academic Staff', href: '/non-academic-staff' },
     ],
   },
   {
@@ -149,7 +149,6 @@ export const NAV = [
         label: 'Support',
         children: [
           { label: 'Counselling', href: '/counselling' },
-          { label: 'Report a Concern', href: '/report-a-concern' },
           { label: 'Gender & Inclusion', href: '/gender-and-inclusion-policy' },
           { label: 'FAQs', href: '/faqs' },
         ],
