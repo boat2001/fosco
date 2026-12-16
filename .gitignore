@@ -11,3 +11,5 @@ server/data/*.db
 server/data/*.db-shm
 server/data/*.db-wal
 client/public/uploads/
+
+/.login-details
