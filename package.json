@@ -17,6 +17,8 @@
     "dev:server": "node --watch-path=server/src --watch-path=colport/backend/src scripts/dev-server.mjs",
     "dev:client": "node scripts/dev-frontend.mjs",
     "build": "node scripts/build-frontend.mjs",
+    "build:public": "npm run build --workspace client -- --mode public-site",
+    "start:public": "node server/src/public-site.js",
     "seed": "npm run seed --workspace server",
     "seed:notices": "npm run seed:notices --workspace server",
     "seed:library": "npm run seed:library --workspace server --",

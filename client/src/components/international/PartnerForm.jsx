@@ -1,3 +1,4 @@
+import PublicContact from '../PublicContact.jsx';
 /**
  * "Partner with Fosco" enquiry form. Front-end validation only for now —
  * see the TODO in submit() for where sending belongs.
@@ -66,7 +67,7 @@ export function PartnerForm() {
   const describedBy = (key) => (errors[key] ? `ir-${key}-error` : undefined);
 
   return (
-    <form ref={formRef} className="panel ir-form" onSubmit={submit} noValidate aria-label="Partnership enquiry">
+    import.meta.env.MODE === 'public-site' ? <PublicContact /> : <form ref={formRef} className="panel ir-form" onSubmit={submit} noValidate aria-label="Partnership enquiry">
       <div className="ir-form__grid">
         {FIELDS.map((f) => (
           <div className="field" key={f.key}>

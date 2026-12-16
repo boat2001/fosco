@@ -1,3 +1,4 @@
+import PublicContact from '../components/PublicContact.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
@@ -273,7 +274,7 @@ function AlumniForm({ preset, onDone }) {
   const thisYear = new Date().getFullYear();
 
   return (
-    <form className="al-form" onSubmit={submit}>
+    import.meta.env.MODE === 'public-site' ? <PublicContact /> : <form className="al-form" onSubmit={submit}>
       <fieldset>
         <legend>About you</legend>
         <p className="al-form__note">All fields are required.</p>
