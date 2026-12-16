@@ -10,8 +10,8 @@
 // these in as the College supplies them and the profile modal will show them.
 
 export const PEOPLE = {
-  // Principal from 1 November 2026. TODO: photograph, profile and qualifications still to be supplied by the College.
-  'dandy-george-dampson': { name: 'Prof. Dandy George Dampson' },
+  // Principal from 1 November 2026. TODO: profile and qualifications still to be supplied by the College.
+  'dandy-george-dampson': { image: '/media/staff/dandy-george-dampson.jpg', name: 'Prof. Dandy George Dampson' },
   // Governing Council chair. TODO: name, photograph and profile still to be supplied by the College.
   'council-chair': {
     name: 'Name to be confirmed',
@@ -90,7 +90,7 @@ export const PEOPLE = {
     image: "/media/2022/07/99A4823-e1658938144711.jpg",
   },
   // TODO: photographs still to be supplied by the College.
-  'dzifa-amedzome': { name: 'Mrs. Dzifa Amedzome' },
+  'dzifa-amedzome': { image: '/media/staff/dzifa-amedzome.jpg', name: 'Mrs. Dzifa Amedzome' },
   'prosper-avea': {
     name: "Mr. Prosper Avea Avea",
     email: "p.avea@fosco.edu.gh",
@@ -98,6 +98,7 @@ export const PEOPLE = {
     bio: [
       "Prosper Avea Avea is a Senior Administrative Assistant in the Quality Assurance Unit at Foso College of Education, bringing over nine years of combined experience in institutional quality assurance, academic administration, project management, and stakeholder engagement. \nIn his current role, he coordinates institutional self-assessment and quality audit exercises, administers the College’s Internal Quality Assurance (IQA) framework, and prepares regulatory returns for the Ghana Tertiary Education Commission (GTEC) and the affiliating university. He also analyses academic performance indicators and course evaluation data to support decision-making by Management and the Academic Board. Within the College, he serves on the Examination Committee. \nPrior to joining Foso College of Education, he served as Projects and Fundraising Manager at TEERE and managed a women’s economic empowerment initiative with Plan International Ghana, leading multi-district research, advocacy, grant management, and community livelihood programmes. \nEducation & Research\n• MA in Development Studies – University of Ghana, Legon\n• BA in Political Science and Linguistics – University of Ghana, Legon\n• Selected Publication: Co-author of \"The Absence of a Disability Measurement System in the Disbursement of the District Assembly Common Fund for Persons with Disabilities in Ghana: How the Most Vulnerable Are Denied Access\" (Review of Disability Studies: An International Journal, 2019).\nContact\n• Email: p.avea@fosco.edu.gh\n• LinkedIn: linkedin.com/in/prosper-avea-avea-94a436110",
     ],
+    image: '/media/staff/prosper-avea.jpg',
   },
 
   // Languages
@@ -235,7 +236,7 @@ export const PEOPLE = {
   'comfort-arthur': { name: 'Ms. Comfort Arthur', image: '/media/2022/05/99A5152-Recovered-Recovered-e1658680557136.jpg' },
   'edger-stephen-boadi': { name: 'Mr. Edger Stephen Boadi', image: '/media/2022/07/99A4861-e1658680848407.jpg' },
   // Photograph still to be supplied by the College.
-  'komasi': {
+  'komasi': { image: '/media/staff/komasi.jpg',
     name: "Ms. Sophia Komasi",
     email: "s.komasi@fosco.edu.gh",
     phone: "0241340002",
@@ -274,7 +275,7 @@ export const PEOPLE = {
       "I was teaching at Enyen Maim Methodist primary school.",
     ],
   },
-  'nathaniel-adams': {
+  'nathaniel-adams': { image: '/media/staff/nathaniel-adams.jpg',
     name: "Mr. Nathaniel Adams",
     email: "n.adams@fosco.edu.gh",
     phone: "0200660680",
@@ -282,11 +283,6 @@ export const PEOPLE = {
       "Mr. Nathaniel Adams.\nHuman Resource Officer My work focuses on human resource activities of Foso College of Education on both academic and non--academic staff. \nAcademic Qualification\nMBA in Human Resoiurces Management (on-going) - UCC\nBachelor's Degree in Management - UCC\nHND in Marketing - Takoradi Technical University",
       "Professional Background\nPrior to joining Foso College of Education I worked as Human Resources Assistant at Contracta Construzioni Italia. Worked with Vodafone Ghana Limited as one of the Business Develpment Managers in their Business Solutions in Takoradi. Board member and current Director of Comfort Academy. CEO of DebNat Business Hub.",
     ],
-  },
-  'john-yem': {
-    name: "Mr. John Yem",
-    email: "j.yem@fosco.edu.gh",
-    phone: "02400007867",
   },
   'juliet-yeboah-okyere': {
     name: "Ms. Juliet Yeboah Okyere",
@@ -320,7 +316,7 @@ export const PEOPLE = {
       "Professional Background \nBefore joining Fosco, I was a Research and Laboratory Assistant at FAO, Lesotho where I audit farms and also run Laboratory analysis on the biophysicochemical properties of the soil and write reports. At Fosco, I ensure quality landscaping designs and good sanitation practices to enhance environmental serenity for Teaching and Learning.\nMy reseach and professional interest include: waste management and recycling, Agriculture productivity and sustainability. Agriculture Education, Environmental engineering, Risk Assessment.",
     ],
   },
-  'hannah-wiafe': {
+  'hannah-wiafe': { image: '/media/staff/hannah-wiafe.jpg',
     name: "Ms. Hannah Wiafe",
     email: "h.wiafe@fosco.edu",
     phone: "0241207920",
@@ -332,7 +328,7 @@ export const PEOPLE = {
       "Professional background\nMs. Hannah Wiafe joined the College in 2020 after succesful completion of her National Service at the College. At FOSCO her roles involves providing office support, handling correspondence and assisting management, lecturers, staff and students",
     ],
   },
-  'augustine-kwakye': {
+  'augustine-kwakye': { image: '/media/staff/augustine-kwakye.jpg',
     name: "Mr. Augustine Kwakye",
     email: "augustinekwakye633@yahoo.com",
     phone: "0243102305",
@@ -381,6 +377,7 @@ export const PEOPLE = {
       "My academic and professional interests include educational measurement and evaluation, educational assessment, curriculum development, teacher education, educational research, and effective pedagogical practices.",
       "I am passionate about improving educational quality through evidence-based assessment practices, effective teaching and learning, and the preparation of competent and reflective teachers. I am also committed to continuous professional development, research, and institutional advancement.",
     ],
+    image: '/media/staff/daniel-korankye-aboah.jpg',
   },
   'elizabeth-asamoah': {
     name: "Ms. Elizabeth Asamoah",
@@ -395,6 +392,7 @@ export const PEOPLE = {
       "Professional Background",
       "At Foso College of Education, Elizabeth Asamoah teaches Performing Arts, supports student teachers in developing practical and pedagogical music skills, and promotes culturally responsive approaches to music education. Her professional and research interests include music pedagogy, indigenous African music, music theory and the transmission of traditional musical knowledge.",
     ],
+    image: '/media/staff/elizabeth-asamoah.jpg',
   },
   'razak-adamu': {
     name: "Mr. Razak Adamu",
@@ -426,6 +424,7 @@ export const PEOPLE = {
       "Before FOSCO\nGES- I was a Methematict teacher at Mankessim Method 'A 'Basic school(JHS) in the Mfantseman Municipality where I doubled as the the curriculum Lead for the school from 2022-2024. I was the vice chairman for GNAT, for Mankessim Local.",
       "and also a teacher at Ekumfi district,( Dunkwa Abonstsen Basic School), I taught Mathematics, Science, ICT, a curriculum Lead for the school. At the district level, I was the Trainer of Trainers for the district who attends workshops and train teachers in the district on issues involving change of curriculum, and other policies in Mathematics.",
     ],
+    image: '/media/staff/emmanuel-adjei.jpg',
   },
   'susana-danso-mensah': {
     name: "Ms. Susana Danso Mensah",
@@ -438,7 +437,7 @@ export const PEOPLE = {
       "Ms. Mensah has contributed significantly to teacher education through the development of a lesson observation guide that enables supervisors to provide constructive and targeted feedback to student teachers on their classroom instruction.\nAreas of Professional Interest\n• Inclusive Education\n• Classroom Assessment\n• Teacher Mentoring and Professional Development\n• Student Teacher Supervision\n• Reflective Teaching Practice",
     ],
   },
-  'deborah-obiri-asamoah': {
+  'deborah-obiri-asamoah': { image: '/media/staff/deborah-obiri-asamoah.jpg',
     name: "Ms. Deborah Obiri-Asamoah",
     email: "d.obiri-asamoah@fosco.edu.gh",
     phone: "0549005642",
@@ -571,7 +570,6 @@ export const ACADEMIC_STAFF = [
       at('victoria-adu-abrefa', 'Lecturer, Science'),
       at('charles-appiah', 'Lecturer, Science'),
       at('isaac-asare', 'Lecturer, Science'),
-      at('john-yem', 'Lecturer, Science'),
       at('razak-adamu', 'Lecturer, Physical Education'),
       at('bimpine-augustine', 'Lecturer, Physical Education'),
     ],
