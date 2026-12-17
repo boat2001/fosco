@@ -9,8 +9,7 @@
     "client",
     "colport/backend",
     "colport/howfar",
-    "colport/adboard",
-    "colport/lekcha"
+    "colport/adboard"
   ],
   "scripts": {
     "dev": "concurrently -n server,client -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",

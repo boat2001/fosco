@@ -65,7 +65,7 @@
   gap: 1.5rem;
   padding: clamp(1.5rem, 3vw, 2.25rem);
   border-radius: var(--radius-lg);
-  background: var(--navy-800);
+  background: var(--dark-surface);
   background-image: radial-gradient(60% 120% at 100% 0%, rgba(57, 164, 96, .35), transparent 60%);
   color: rgba(255, 255, 255, .8);
 }
@@ -159,7 +159,7 @@
 .about-facts + .about-block { margin-top: clamp(3rem, 6vw, 4.5rem); }
 
 .goals { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.goals li { padding: 1.5rem; border-radius: var(--radius-lg); background: var(--navy-800); color: rgba(255, 255, 255, .82); }
+.goals li { padding: 1.5rem; border-radius: var(--radius-lg); background: var(--dark-surface); color: rgba(255, 255, 255, .82); }
 .goals span { font-family: var(--font-head); font-size: 2rem; font-weight: 800; color: var(--gold-500); line-height: 1; }
 .goals p { margin-top: .85rem; line-height: 1.65; }
 
@@ -424,7 +424,7 @@
 
 /* Events ---------------------------------------------------------------------------------------- */
 
-.next-up { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; margin-bottom: 2rem; padding: clamp(1.5rem, 3vw, 2.25rem); padding-top: 2.75rem; overflow: hidden; border-radius: 20px; background: var(--navy-800); background-image: radial-gradient(70% 140% at 0% 100%, rgba(57, 164, 96, .35), transparent 60%); color: rgba(255, 255, 255, .78); }
+.next-up { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 1.25rem 1.75rem; margin-bottom: 2rem; padding: clamp(1.5rem, 3vw, 2.25rem); padding-top: 2.75rem; overflow: hidden; border-radius: 20px; background: var(--dark-surface); background-image: radial-gradient(70% 140% at 0% 100%, rgba(57, 164, 96, .35), transparent 60%); color: rgba(255, 255, 255, .78); }
 .next-up::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: var(--kente); }
 .next-up__label { position: absolute; top: 1.1rem; left: clamp(1.5rem, 3vw, 2.25rem); font-size: .75rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-500); }
 .next-up > div { flex: 1; min-width: 240px; }
@@ -501,52 +501,107 @@ a.agenda__row:hover { background: var(--surface-alt); }
 /* A note followed by another band (Clubs, Calendar) needs the same breathing room as two bands. */
 .about-note + .about-block { margin-top: clamp(2.5rem, 5vw, 3.5rem); }
 
-/* Home welcome messages ----------------------------------------------------------------------- */
+/* Home welcome messages -----------------------------------------------------------------------
+   Person tabs on top, then one card: the photograph beside the message. */
 
 /* All slides share one grid cell, so the section holds the tallest message's height. */
 /* Slides travel a full width sideways; the section clips them at the screen edge. */
-.welcome { overflow-x: clip; }
+.welcome { overflow-x: clip; background: linear-gradient(180deg, var(--surface) 0%, var(--surface-tint) 100%); }
+.welcome .section-head { margin-bottom: 1.5rem; }
 .welcome__track { display: grid; touch-action: pan-y; }
 .welcome__slide { grid-area: 1 / 1; opacity: 0; visibility: hidden; transform: translateX(calc(100% + 4rem)); transition: none; }
 .welcome__slide[data-pos='before'] { transform: translateX(calc(-100% - 4rem)); }
 .welcome__slide[data-current] { opacity: 1; visibility: visible; transform: none; transition: transform .75s cubic-bezier(.22, .8, .24, 1), opacity .45s var(--ease), visibility 0s; }
 .welcome__slide[data-leaving] { transition: transform .75s cubic-bezier(.22, .8, .24, 1), opacity .6s var(--ease), visibility 0s linear .75s; }
-.welcome__media { align-self: center; }
-.welcome__placeholder { position: relative; z-index: 1; display: grid; place-items: center; align-content: center; gap: 1rem; aspect-ratio: 1000 / 866; border-radius: var(--radius-lg); background: radial-gradient(70% 70% at 50% 40%, var(--navy-600, #24314d), var(--navy-800)); color: rgba(255, 255, 255, .7); font-size: .85rem; font-weight: 600; letter-spacing: .04em; }
-.framed .welcome__placeholder > img { width: 42%; aspect-ratio: auto; max-width: 220px; height: auto; border-radius: 0; object-fit: contain; filter: drop-shadow(0 8px 24px rgba(0, 0, 0, .35)); }
 
-.welcome__controls { display: flex; flex-wrap: nowrap; align-items: center; justify-content: center; gap: .75rem; margin-top: clamp(2rem, 4vw, 3rem); }
-.welcome__tabs { display: flex; flex-wrap: nowrap; justify-content: center; gap: .5rem; min-width: 0; }
-.welcome__tabs button { white-space: nowrap; flex-shrink: 0; }
-.welcome__pause { flex-shrink: 0; }
-.welcome__tab-short { display: none; }
-/* Phones: shorter labels and tighter pills keep the tabs and pause button on one line. */
-@media (max-width: 520px) {
-  .welcome__controls { gap: .4rem; }
-  .welcome__tabs { gap: .3rem; }
-  .welcome__controls .welcome__tabs button { padding: .5rem .8rem; font-size: .8rem; }
-  .welcome__tab-full { display: none; }
-  .welcome__tab-short { display: inline; }
-  .welcome__controls .welcome__pause { width: 36px; height: 36px; }
+/* Tabs ------------------------------------------------------------------------ */
+.welcome__controls { display: flex; align-items: center; justify-content: center; gap: .75rem; max-width: 880px; margin: 0 auto clamp(1.25rem, 3vw, 1.75rem); }
+.welcome__tabs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; flex: 1; min-width: 0; }
+.welcome__tabs button {
+  position: relative; display: flex; align-items: center; gap: .7rem; min-width: 0; padding: .55rem .9rem .55rem .55rem; overflow: hidden;
+  border: 1px solid var(--border); border-radius: 16px; background: var(--surface); color: var(--heading); text-align: left;
+  transition: background .2s var(--ease), border-color .2s var(--ease), box-shadow .2s var(--ease);
 }
-@media (max-width: 350px) {
-  .welcome__controls .welcome__tabs button { padding: .45rem .6rem; font-size: .76rem; }
-  .welcome__controls .welcome__pause { width: 34px; height: 34px; }
-}
-.welcome__tabs button { position: relative; overflow: hidden; padding: .55rem 1.1rem; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface); color: var(--heading); font-size: .875rem; font-weight: 650; transition: background .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
-.welcome__tabs button:hover { border-color: var(--green-500); color: var(--green-700); }
-.welcome__tabs button[aria-pressed='true'] { background: var(--green-700); border-color: var(--green-700); color: #fff; }
+.welcome__tabs button:hover { border-color: var(--green-300); }
+.welcome__tabs button[aria-pressed='true'] { border-color: var(--green-600); background: var(--green-50); box-shadow: 0 10px 24px -16px rgba(37, 109, 64, .55); }
+.welcome__avatar { flex: none; display: grid; place-items: center; width: 44px; height: 44px; overflow: hidden; border-radius: 12px; background: var(--surface-alt); box-shadow: inset 0 0 0 1px var(--border); }
+.welcome__avatar img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.welcome__avatar img.is-crest { width: 70%; height: auto; object-fit: contain; }
+.welcome__tab-text { display: grid; min-width: 0; line-height: 1.25; }
+.welcome__tab-text strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+.welcome__tab-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .75rem; color: var(--muted); }
+.welcome__tabs button[aria-pressed='true'] .welcome__tab-text strong { color: var(--green-800); }
 /* A kente bar along the bottom of the current tab counts down to the next message. */
 .welcome__timer { position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--kente); transform-origin: left; animation: welcomeTimer linear forwards; }
 @keyframes welcomeTimer { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.welcome__pause { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--heading); }
+.welcome__pause { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--heading); }
 .welcome__pause:hover { border-color: var(--green-500); color: var(--green-700); }
-.welcome__tabs button:focus-visible, .welcome__pause:focus-visible { outline: 3px solid var(--green-700); outline-offset: 2px; }
+.welcome__tabs button:focus-visible, .welcome__pause:focus-visible, .welcome__step button:focus-visible { outline: 3px solid var(--green-700); outline-offset: 2px; }
+
+/* The card ------------------------------------------------------------------- */
+.welcome__slide {
+  display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: clamp(1.75rem, 4vw, 3.25rem); align-items: center;
+  padding: clamp(1rem, 2.4vw, 1.5rem); border: 1px solid var(--border); border-radius: 24px; background: var(--surface);
+  box-shadow: 0 30px 60px -40px rgba(20, 27, 43, .35);
+}
+.welcome__photo { position: relative; aspect-ratio: 6 / 7; overflow: hidden; border-radius: 18px; background: var(--surface-alt); }
+.welcome__photo > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.welcome__photo::after { content: ''; position: absolute; inset: auto 0 0; height: 5px; background: var(--kente); }
+.welcome__badge {
+  position: absolute; left: .85rem; bottom: 1.1rem; padding: .35rem .8rem; border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, .94); box-shadow: 0 6px 18px -8px rgba(20, 27, 43, .4);
+  font-family: var(--font-accent); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--green-800);
+}
+.welcome__blank { display: grid; place-items: center; align-content: center; gap: .9rem; height: 100%; background: radial-gradient(70% 60% at 50% 40%, var(--surface), var(--green-50)); color: var(--muted); font-size: .85rem; font-weight: 600; }
+.welcome__blank img { width: 40%; max-width: 150px; height: auto; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(20, 27, 43, .15)); }
+
+.welcome__body { min-width: 0; padding-block: .5rem; padding-right: clamp(0rem, 2vw, 1.5rem); }
+.welcome__body h3 { font-size: clamp(1.35rem, 2.4vw, 1.9rem); line-height: 1.2; }
+.welcome__message { position: relative; margin: 1.25rem 0 0; padding-left: clamp(3rem, 5vw, 3.75rem); }
+.welcome__mark {
+  position: absolute; left: 0; top: .1rem; display: grid; place-items: center; width: clamp(2.25rem, 4vw, 2.75rem); aspect-ratio: 1;
+  border-radius: 50%; background: var(--green-50); box-shadow: inset 0 0 0 1px var(--green-100);
+  font-family: Georgia, 'Times New Roman', serif; font-size: 2.2rem; line-height: 1; padding-top: .55rem; color: var(--green-600);
+}
+.welcome__message blockquote { margin: 0; font-family: var(--font-head); font-size: clamp(1.05rem, 1.7vw, 1.3rem); font-weight: 600; line-height: 1.6; color: var(--heading); text-wrap: pretty; }
+.welcome__message figcaption { display: grid; gap: .15rem; margin-top: 1.25rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.welcome__message figcaption strong { font-family: var(--font-head); font-size: 1.05rem; color: var(--heading); }
+.welcome__message figcaption span { font-size: .9rem; font-weight: 600; color: var(--green-700); }
+.welcome__message figcaption small { margin-top: .35rem; font-size: .85rem; line-height: 1.55; color: var(--muted); }
+.welcome__message .signature { margin-bottom: .35rem; }
+
+.welcome__actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; margin-top: 1.5rem; }
+.welcome__step { display: inline-flex; align-items: center; gap: .5rem; font-size: .85rem; font-weight: 700; color: var(--muted); font-variant-numeric: tabular-nums; }
+.welcome__step button { display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--border); border-radius: 50%; background: var(--surface); color: var(--heading); transition: border-color .2s var(--ease), color .2s var(--ease); }
+.welcome__step button:hover { border-color: var(--green-600); color: var(--green-700); }
+
+/* Tablets and phones: the photo moves above the message. */
+@media (max-width: 860px) {
+  .welcome__slide { grid-template-columns: minmax(0, 1fr); align-items: start; align-content: start; gap: 1.25rem; }
+  .welcome__photo { justify-self: center; width: min(100%, 420px); aspect-ratio: 16 / 10; }
+  .welcome__body { padding: 0 .25rem .25rem; }
+}
+@media (max-width: 600px) {
+  .welcome__controls { gap: .4rem; }
+  .welcome__tabs { gap: .35rem; }
+  .welcome__tabs button { flex-direction: column; justify-content: center; gap: .35rem; padding: .55rem .35rem .65rem; text-align: center; }
+  .welcome__avatar { width: 40px; height: 40px; border-radius: 50%; }
+  .welcome__tab-text strong { font-size: .78rem; white-space: normal; overflow-wrap: anywhere; line-height: 1.2; }
+  .welcome__tab-text small { display: none; }
+  .welcome__pause { width: 36px; height: 36px; }
+  .welcome__slide { padding: .75rem; border-radius: 20px; }
+  .welcome__photo { border-radius: 14px; }
+  .welcome__message { padding-left: 0; padding-top: 2.75rem; }
+  .welcome__actions .btn { flex: 1 1 auto; justify-content: center; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .welcome__slide, .welcome__slide[data-pos], .welcome__slide[data-current], .welcome__slide[data-leaving] { transform: none; transition: none; }
 }
 
+/* The Council Chair's placeholder on the Principal Officers page. */
+.welcome__placeholder { position: relative; z-index: 1; display: grid; place-items: center; align-content: center; gap: 1rem; aspect-ratio: 1000 / 866; border-radius: var(--radius-lg); background: radial-gradient(70% 60% at 50% 40%, var(--surface), var(--green-50)); color: var(--muted); font-size: .85rem; font-weight: 600; letter-spacing: .04em; }
+.framed .welcome__placeholder > img { width: 42%; aspect-ratio: auto; max-width: 220px; height: auto; border-radius: 0; object-fit: contain; filter: drop-shadow(0 8px 18px rgba(20, 27, 43, .15)); }
 /* The Council Chair's placeholder on the Principal Officers page matches the Principal's photo crop. */
 .about-intro .welcome__placeholder { aspect-ratio: 4 / 3.4; }
 

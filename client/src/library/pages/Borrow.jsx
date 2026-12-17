@@ -9,13 +9,14 @@ import { libraryApi } from '../api.js';
 import { to } from '../base.js';
 import { LibBanner, useLibraryMeta } from '../Chrome.jsx';
 import { BORROWING, LOAN_LIMITS } from '../content.js';
-import { SearchBox, LOCAL_TARGETS } from '../SearchBox.jsx';
+import { FilterPills } from '../../components/FilterPills.jsx';
+import { useNavigate } from 'react-router-dom';
 import { formatDate } from '../ui.jsx';
 
 const PATRONS = ['Student', 'Lecturer', 'Administrative staff', 'Research fellow'];
 
 const STEPS = [
-  { icon: 'search', title: 'Find the book', text: 'Search the catalogue and open the book’s page.' },
+  { icon: 'search', title: 'Find the book', text: 'Browse the catalogue and open the book’s page.' },
   { icon: 'book', title: 'Request it online', text: 'Press “Borrow this book” and fill in your details.' },
   { icon: 'bell', title: 'Wait for “ready”', text: 'We set a copy aside and let you know. Keep your reference.' },
   { icon: 'user', title: 'Collect with your ID', text: 'Come to the desk within 3 days. Return it within a week.' },
@@ -146,6 +147,7 @@ function StatusCheck() {
 }
 
 export default function Borrow() {
+  const navigate = useNavigate();
   useLibraryMeta('Borrow a Book', 'Request a book online from the FOSCO Library and collect it at the circulation desk.');
   return (
     <>
@@ -164,9 +166,9 @@ export default function Borrow() {
               </li>
             ))}
           </ol>
-          <div className="lib-borrow-search">
-            <SearchBox targets={LOCAL_TARGETS.slice(0, 1)} tone="light" id="lib-borrow" />
-          </div>
+          <FilterPills label="Browse books" options={['Available now', 'New arrivals']} value=""
+            format={key => key === 'All' ? 'All books' : key}
+            onChange={key => navigate(to(key === 'New arrivals' ? '/new-arrivals' : key ? '/catalogue?available=1' : '/catalogue'))} />
         </div>
       </section>
 

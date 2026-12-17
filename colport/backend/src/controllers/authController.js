@@ -147,6 +147,11 @@ const sanitizeUser = (user, userType) => {
       const derivedRole = normalizedUser.activeRole || normalizedUser.mainRole;
       normalizedUser.roles = derivedRole ? [derivedRole] : [];
     }
+    // Lecturers teach from Adboard's Lectures section, alongside any office they hold.
+    const staffType = String(normalizedUser.staffType || '').toLowerCase();
+    if ((normalizedUser.isLecturer || staffType === 'lecturer' || staffType === 'dual') && !normalizedUser.roles.includes('lecturer')) {
+      normalizedUser.roles = [...normalizedUser.roles, 'lecturer'];
+    }
   }
 
   const { passwordHash, ...safeUser } = normalizedUser;
@@ -1391,16 +1396,13 @@ const logout = async (req, res) => {
 /* Website sign-in handoff -----------------------------------------------------
  *
  * A college's own website can sign people in and send them on to Howfar
- * (students) or Adboard (staff), or to Lekcha (students and lecturers) when it
- * asks for it by name. Tokens never touch the website: it receives a
+ * (students) or Adboard (staff and lecturers). Tokens never touch the website: it receives a
  * single-use code, valid for a minute, which the app exchanges for a session.
  */
 
 const HANDOFF_TTL_SECONDS = Number(process.env.HANDOFF_TTL_SECONDS || 60);
 const HANDOFF_USER_PREFIX = 'handoff_challenge:';
 const HANDOFF_APPS = { student: 'howfar', admin: 'adboard' };
-// Apps that serve both audiences, so the website must name them.
-const SHARED_HANDOFF_APPS = new Set(['lekcha']);
 const PORTAL_AUDIENCES = { student: 'student', staff: 'admin' };
 const HANDOFF_EXPIRED = 'This sign-in link has expired. Please sign in again.';
 
@@ -1433,11 +1435,7 @@ const portalLogin = async (req, res) => {
   if (!userType) {
     return res.status(400).json({ message: 'Audience must be "student" or "staff".' });
   }
-  const app = req.body?.app;
-  if (app !== undefined && !SHARED_HANDOFF_APPS.has(app)) {
-    return res.status(400).json({ message: 'Unknown app.' });
-  }
-  const issue = (args) => createHandoff({ ...args, app: app || HANDOFF_APPS[userType] });
+  const issue = (args) => createHandoff({ ...args, app: HANDOFF_APPS[userType] });
   return verifyPasswordLogin({ req, res, userType, issue });
 };
 

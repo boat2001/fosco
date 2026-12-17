@@ -8,17 +8,19 @@ All content, photography and page copy is the College's own, recovered from the 
 ## Public page translation
 
 The college and library public layouts offer English, French, Spanish, Portuguese,
-Simplified Chinese, German and Russian. The language selector remembers the choice
-on this browser. Choosing a non-English language immediately opens the current
-public page through Google Translate in the same tab, without another button.
-The dropdown has an accessible name but no visible text label. Translations are
-automatic, not reviewed translations or localized SEO pages.
-Google must be able to reach the deployed URL; localhost/private previews cannot
-be translated. Google website translation is not available in every region, and
-some interactive or dynamically loaded content may remain in English.
-No translation script or API key is required. Query strings and fragments are
-excluded from outgoing URLs, and portal, admin, API and Colport routes are blocked.
-See [Google's website translation help](https://support.google.com/translate/answer/2534559).
+Simplified Chinese, German and Russian. Choosing a language loads Google's
+Website Translator on the current page instead of redirecting through Google's
+website proxy (which returns 403 for this deployment). It also works in local
+previews with an internet connection. English restores the original page.
+Google's translation cookie remembers the active language. Internal navigation
+reloads translated pages to avoid React reconciling text modified by Google.
+The widget lives outside the React root and is loaded only when requested or
+when restoring an active translation. A blocked script or timeout displays an
+error and leaves the original page available. No API key is required.
+Translations are automatic and may be imperfect. Public page text is sent to
+Google when translation is enabled. Portal, admin, API, Colport and concern form
+routes do not offer translation. The server CSP permits the specific Google
+script, style, image, frame and API origins used by the widget.
 
 ## Stack
 
@@ -35,7 +37,7 @@ See [Google's website translation help](https://support.google.com/translate/ans
 
 ## Unified frontend and backend
 
-FOSCO's software is four apps: the website, Howfar, Adboard and Lekcha. They
+FOSCO's software is three apps: the website, Howfar and Adboard. They
 run as one frontend deployment and one long-running Node backend. Their source
 modules stay separate to preserve each app's routing and styling. Godview
 (internal analytics) and the archived mobile/desktop apps are not part of this
@@ -45,13 +47,11 @@ deployment.
 |---|---|---|
 | / | College website | The public, applicants |
 | /howfar/ | Howfar, the student portal: admission, fees, registration, results | Students |
-| /adboard/ | Adboard, the office dashboard: accounts, finance, registry and other roles | Administrators, staff, officers |
-| /lekcha/ | Lekcha, the learning platform: courses, materials, assignments, grading | Students, lecturers |
+| /adboard/ | Adboard, the staff dashboard: office roles (accounts, finance, registry…) and Lectures for lecturers | Administrators, staff, officers, lecturers |
 
-The three Colport apps are one signed-in experience. Each header has an apps
-menu listing the apps that person can use: students get Howfar and Lekcha,
-staff get Adboard, and lecturers get Adboard and Lekcha. Picking one opens it
-already signed in. The apps share one origin and one Colport session, so
+The two Colport apps are one signed-in experience: students use Howfar, and
+staff (lecturers included) use Adboard. Each header has an apps menu that opens
+the other app or the website already signed in. The apps share one origin and one Colport session, so
 [colport/shared/apps.js](colport/shared/apps.js) copies the session into the
 target app and opens its `/handoff` page. Signing out of any app signs out of
 all of them. To link to a page inside another app, call
@@ -75,9 +75,9 @@ npm run dev
 ```
 
 Development has two listeners: frontend on 5173 and backend on 4000. Open
-http://localhost:5173 for all four applications. The frontend forwards API,
-upload and Socket.IO traffic to the backend. No separate Colport, Howfar,
-Adboard or Lekcha processes are required. The backend starts Colport's scheduler and
+http://localhost:5173 for all three applications. The frontend forwards API,
+upload and Socket.IO traffic to the backend. No separate Colport, Howfar
+or Adboard processes are required. The backend starts Colport's scheduler and
 Socket.IO on its own HTTP server.
 
 ```bash
@@ -89,8 +89,8 @@ npm start                 # one backend serves APIs and every built frontend on 
 For separate frontend/backend hosts, serve client/dist as one static deployment
 and proxy /api, /uploads and /socket.io (including websocket upgrades) to the
 backend. Route /howfar/* to /howfar/index.html, /adboard/* to
-/adboard/index.html, /lekcha/* to /lekcha/index.html, and other non-file
-frontend paths to /index.html.
+/adboard/index.html, and other non-file frontend paths to /index.html.
+Old /lekcha/ links redirect to /portal.
 
 Both backend modules read server/.env; platform environment variables take
 priority. Colport uses DATABASE_URL by default, with its existing separate
@@ -105,7 +105,7 @@ https://your-domain/howfar. Configure Paystack and live OTP providers using
 colport/backend/.env.example. The Paystack webhook moves to
 /api/colport/api/payments/webhook. Existing provider configurations must be
 updated when switching deployments. Portal sessions are stored under separate
-Howfar, Adboard and Lekcha keys; users sign in again after moving to the shared origin.
+Howfar and Adboard keys; users sign in again after moving to the shared origin.
 
 Use a persistent Node host for the complete backend: Colport needs websockets
 and background scheduling. The retained Vercel configuration can serve the
@@ -305,14 +305,16 @@ The seeded accounts are set to require a password on first use (`passwordSetupRe
 
 If you only want to see the admin side, you can skip `db:migrate` and `seed:colport`. You still need the three variables in `server/.env`, because the backend checks for them at startup.
 
-### Lecturers (Lekcha)
+### Lecturers (Lectures in Adboard)
 
-Lekcha at `/lekcha/` signs in with the same Colport accounts: students with their
-Howfar account, lecturers with their Adboard account (staff marked `isLecturer`).
-For now it is a shell with sign-in and an empty "My courses" page. First-time
-password setup and OTP recovery still happen in Howfar or Adboard, and Lekcha's
-sign-in page links there. The website can hand off to Lekcha by adding
-`app: "lekcha"` to its `POST /api/colport/api/auth/portal/login` request.
+Lekcha, the separate learning platform, was folded into Howfar and Adboard.
+Students see their lectures in Howfar (Academics). Lecturers sign in to Adboard:
+any staff account marked `isLecturer` (or `staffType` lecturer or dual) gets the
+`lecturer` role at sign-in, which adds a **Lectures** section with *My timetable*
+and *My courses*. Those list the timetable slots and course allocations that
+name the lecturer (first and last name), read-only: heads of department allocate
+courses and Academic Affairs sets the timetable. Staff who also hold an office
+see both in one sidebar. The seed adds `lecturer@fosco.edu` with sample courses.
 
 ## If sign-in fails
 

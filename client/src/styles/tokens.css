@@ -21,6 +21,10 @@
   --navy-300: #667e9f;
   --navy-200: #97a7bd;
 
+  /* Dark bands (page banners, dark sections, footer): the original deep navy. */
+  --dark-surface: var(--navy-800);
+  --dark-surface-deep: #0d1522; /* home hero, portal stage */
+
   --gold-500: #ffb606; /* accent used for highlights */
 
   --surface: #ffffff;

@@ -33,7 +33,7 @@ import { toList } from "../../lib/dashboard-data";
 import "./Header.css";
 
 const NOTIFICATION_POLL_MS = 25000;
-const DISABLED_ROLE_SWITCHES = new Set(["lecturer"]);
+const DISABLED_ROLE_SWITCHES = new Set();
 
 const formatNotificationDateTime = (isoDate) => {
   if (!isoDate) return "Just now";
@@ -327,8 +327,7 @@ const Header = ({
     if (user.mainRole) baseRoles.push(user.mainRole);
     if (Array.isArray(user.roles)) baseRoles.push(...user.roles);
     if (user.activeRole) baseRoles.push(user.activeRole);
-    // Teaching happens in Lekcha (the apps menu), so only office roles switch here.
-    return [...new Set(baseRoles)].filter((role) => role && role !== "lecturer");
+    return [...new Set(baseRoles)].filter(Boolean);
   }, [user]);
 
   const handleRoleSwitch = useCallback(

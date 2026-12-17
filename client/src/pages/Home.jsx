@@ -7,7 +7,6 @@ import {
   MOSAIC, WELCOME_MESSAGES, ADMISSIONS,
 } from '../data/site.js';
 import { Icon } from '../components/Icons.jsx';
-import { Stamp } from '../components/Stamp.jsx';
 import { SectionHead, NewsCard, Loading } from '../components/common.jsx';
 import { Reveal, CountUp } from '../components/motion.jsx';
 
@@ -369,7 +368,7 @@ function CampusLife() {
         <div className="split" style={{ alignItems: 'center', marginBottom: 'var(--space-7)' }}>
           <Reveal variant="left">
             <SectionHead eyebrow="Campus life" title="A welcoming residential campus" />
-            <p style={{ color: 'rgba(255,255,255,0.76)' }}>
+            <p>
               We are a fully residential teacher training college made up of students, scholars and staff.
               Well equipped halls of residence, a modern library and an e-learning centre support every
               student on campus.
@@ -380,17 +379,17 @@ function CampusLife() {
             </Link>
           </Reveal>
           <Reveal variant="right" delay={120}>
-            <ul className="numbered" style={{ color: 'rgba(255,255,255,0.76)' }}>
+            <ul className="numbered">
               <li>
-                <h4 style={{ color: '#fff' }}>Halls of residence</h4>
+                <h4>Halls of residence</h4>
                 <p>Well equipped accommodation for all students on a fully residential campus.</p>
               </li>
               <li>
-                <h4 style={{ color: '#fff' }}>Library &amp; e-learning centre</h4>
+                <h4>Library &amp; e-learning centre</h4>
                 <p>A modern library and an e-learning centre used for training and research.</p>
               </li>
               <li>
-                <h4 style={{ color: '#fff' }}>Guidance &amp; counselling</h4>
+                <h4>Guidance &amp; counselling</h4>
                 <p>Staff and students are encouraged to seek guidance and counselling.</p>
               </li>
             </ul>
@@ -463,64 +462,20 @@ function Welcome() {
         onFocus={() => setHeld(true)}
         onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setHeld(false); }}
       >
-        <div className="welcome__track" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null; }}>
-          {WELCOME_MESSAGES.map((m, i) => {
-            const current = i === index;
-            // Where a slide sits when it isn't showing: the one leaving goes out the far side,
-            // the rest wait on the side the next slide will come from.
-            const pos = current ? 'current' : i === prev ? (dir > 0 ? 'before' : 'after') : (dir > 0 ? 'after' : 'before');
-            return (
-              <article
-                key={m.id}
-                className="welcome__slide split split--media-first"
-                data-current={current || undefined}
-                data-pos={pos}
-                data-leaving={i === prev || undefined}
-                aria-roledescription="slide"
-                aria-label={`${i + 1} of ${count}: ${m.title}`}
-                aria-hidden={!current}
-                inert={current ? undefined : ''}
-              >
-                <div className="framed welcome__media">
-                  {m.image ? (
-                    // Source is landscape (1000x866); forcing a portrait ratio crops the cap.
-                    <img src={m.image} alt={m.name} loading="lazy" />
-                  ) : (
-                    <div className="welcome__placeholder">
-                      <img src="/media/2021/12/fosco-crest.png" alt="" loading="lazy" />
-                      <span>Photograph to follow</span>
-                    </div>
-                  )}
-                  <Stamp label={m.stamp} className="stamp--corner" />
-                </div>
-                <div>
-                  <SectionHead eyebrow="Welcome" title={m.title} />
-                  <figure className="quote-panel">
-                    <blockquote>{m.quote}</blockquote>
-                    <figcaption>
-                      <strong>{m.name}</strong>
-                      {m.role}
-                      <p style={{ marginTop: 'var(--space-2)', color: 'var(--muted)' }}>{m.detail}</p>
-                      {/* The Principal's own signature, from the original site; it writes itself in on reveal. */}
-                      {m.signature && <img className="signature" src={m.signature} alt="" width="220" height="50" loading="lazy" />}
-                    </figcaption>
-                  </figure>
-                  <Link to={m.href} className="btn btn--primary" style={{ marginTop: 'var(--space-6)' }}>
-                    Read the full message
-                  </Link>
-                </div>
-              </article>
-            );
-          })}
-        </div>
+        <SectionHead eyebrow="Welcome" title="A word from our leadership" center />
 
+        {/* One tab per person, each with a thumbnail; the current tab counts down to the next message. */}
         <div className="welcome__controls">
           <div className="welcome__tabs" role="group" aria-label="Choose a message">
             {WELCOME_MESSAGES.map((m, i) => (
               <button key={m.id} type="button" aria-pressed={i === index} aria-label={m.stamp} onClick={() => show(i, i > index ? 1 : -1)}>
-                <span className="welcome__tab-full" aria-hidden="true">{m.stamp}</span>
-                <span className="welcome__tab-short" aria-hidden="true">{m.short || m.stamp}</span>
-                {/* Fills over one slide's time; restarts whenever the slide changes. */}
+                <span className="welcome__avatar" aria-hidden="true">
+                  <img src={m.image || '/media/2021/12/fosco-crest.png'} alt="" loading="lazy" className={m.image ? undefined : 'is-crest'} />
+                </span>
+                <span className="welcome__tab-text" aria-hidden="true">
+                  <strong>{m.stamp}</strong>
+                  <small>{m.role.split(',')[1]?.trim() || m.role}</small>
+                </span>
                 {i === index && running && <i key={index} className="welcome__timer" style={{ animationDuration: `${WELCOME_MS}ms` }} aria-hidden="true" />}
               </button>
             ))}
@@ -535,6 +490,69 @@ function Welcome() {
               <Icon name={paused ? 'play' : 'pause'} size={16} />
             </button>
           )}
+        </div>
+
+        <div className="welcome__track" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null; }}>
+          {WELCOME_MESSAGES.map((m, i) => {
+            const current = i === index;
+            // Where a slide sits when it isn't showing: the one leaving goes out the far side,
+            // the rest wait on the side the next slide will come from.
+            const pos = current ? 'current' : i === prev ? (dir > 0 ? 'before' : 'after') : (dir > 0 ? 'after' : 'before');
+            return (
+              <article
+                key={m.id}
+                className="welcome__slide"
+                data-current={current || undefined}
+                data-pos={pos}
+                data-leaving={i === prev || undefined}
+                aria-roledescription="slide"
+                aria-label={`${i + 1} of ${count}: ${m.title}`}
+                aria-hidden={!current}
+                inert={current ? undefined : ''}
+              >
+                <div className="welcome__photo">
+                  {m.image ? (
+                    <img src={m.image} alt={m.name} loading="lazy" />
+                  ) : (
+                    <div className="welcome__blank">
+                      <img src="/media/2021/12/fosco-crest.png" alt="" loading="lazy" />
+                      <span>Photograph to follow</span>
+                    </div>
+                  )}
+                  <span className="welcome__badge">{m.stamp}</span>
+                </div>
+
+                <div className="welcome__body">
+                  <h3>{m.title}</h3>
+                  <figure className="welcome__message">
+                    <span className="welcome__mark" aria-hidden="true">“</span>
+                    <blockquote>{m.quote}</blockquote>
+                    <figcaption>
+                      {/* The Principal's own signature, from the original site; it writes itself in on reveal. */}
+                      {m.signature && <img className="signature" src={m.signature} alt="" width="220" height="50" loading="lazy" />}
+                      <strong>{m.name}</strong>
+                      <span>{m.role}</span>
+                      {m.detail && <small>{m.detail}</small>}
+                    </figcaption>
+                  </figure>
+                  <div className="welcome__actions">
+                    <Link to={m.href} className="btn btn--primary">
+                      Read the full message <Icon name="arrowRight" size={16} />
+                    </Link>
+                    <span className="welcome__step">
+                      <button type="button" onClick={() => go(-1)} aria-label="Previous message">
+                        <Icon name="chevronRight" size={18} style={{ transform: 'rotate(180deg)' }} />
+                      </button>
+                      <span aria-hidden="true">{i + 1} / {count}</span>
+                      <button type="button" onClick={() => go(1)} aria-label="Next message">
+                        <Icon name="chevronRight" size={18} />
+                      </button>
+                    </span>
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       </Reveal>
     </section>

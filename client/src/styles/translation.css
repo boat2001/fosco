@@ -3,7 +3,7 @@
 .language-selector__help { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .language-selector select:focus-visible { outline: 2px solid var(--green-700, #226c3c); outline-offset: 3px; }
 .language-selector__error { position: absolute; inset-block-start: calc(100% + .5rem); inset-inline-end: 0; z-index: 100; width: min(280px, calc(100vw - 2rem)); padding: .75rem; border: 1px solid #a9b9ae; border-radius: 6px; background: #fff; color: #163b25; box-shadow: 0 4px 16px #0002; white-space: normal; }
-.lib-topbar .language-selector { color: #c9d3e0; }
+.lib-topbar .language-selector { color: var(--navy-500); }
 @media (max-width: 1350px) {
   .topbar__place { display: none; }
   .topbar__inner { gap: .6rem; }
@@ -24,3 +24,4 @@
   .lib-topbar__links { display: none; }
   .language-selector { font-size: .75rem; }
 }
+.language-selector__status { font-size: .75rem; }

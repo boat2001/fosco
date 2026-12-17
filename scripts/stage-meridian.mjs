@@ -8,7 +8,7 @@ const stage = path.resolve(process.argv[2]);
 const output = path.join(root, 'client', 'dist');
 const readJson = async (file) => JSON.parse(await readFile(path.join(root, file), 'utf8'));
 
-for (const app of ['', 'howfar', 'adboard', 'lekcha']) {
+for (const app of ['', 'howfar', 'adboard']) {
   await readFile(path.join(output, app, 'index.html'));
 }
 

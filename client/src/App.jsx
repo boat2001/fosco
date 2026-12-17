@@ -23,8 +23,9 @@ import {
   Admission, Departments, Department, AcademicCalendar, Programmes, Programme, SupportedTeaching,
 } from './pages/Academics.jsx';
 import {
-  Halls, HallDetail, StudentCouncil, Fees, Clubs, Counselling, ReportConcern, Downloads,
+  Halls, HallDetail, StudentCouncil, Fees, Clubs, Counselling, ReportConcern,
 } from './pages/Students.jsx';
+import { Downloads, Policies, Handbook } from './pages/Resources.jsx';
 import NotFound from './pages/NotFound.jsx';
 import { DEPARTMENT_INFO } from './data/academics.js';
 
@@ -164,6 +165,8 @@ export default function App() {
           <Route path="faqs" element={<ContentPage pageSlug="faqs" />} />
           <Route path="report-a-concern" element={<ReportConcern />} />
           <Route path="downloads" element={<Downloads />} />
+          <Route path="policies" element={<Policies />} />
+          <Route path="student_handbook" element={<Handbook />} />
 
           {/* Every other archived WordPress page renders from its stored blocks. */}
           <Route path=":slug" element={<ContentPage />} />

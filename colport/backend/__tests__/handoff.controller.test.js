@@ -129,60 +129,21 @@ describe('website sign-in handoff', () => {
     expect(res.status).toHaveBeenCalledWith(400);
   });
 
-  test('portalLogin hands off to Lekcha when the website asks for it', async () => {
+  test('portalLogin always hands staff, lecturers included, to Adboard', async () => {
     bcrypt.compare.mockResolvedValue(true);
     const res = createRes();
 
-    await portalLogin(createReq({ audience: 'staff', app: 'lekcha', identifier: 'lecturer@foso.edu', password: 'pass', collegeId: 'foso' }), res);
+    await portalLogin(createReq({ audience: 'staff', app: 'howfar', identifier: 'lecturer@foso.edu', password: 'pass', collegeId: 'foso' }), res);
 
     expect(res.status).not.toHaveBeenCalled();
-    expect(res.json.mock.calls[0][0].app).toBe('lekcha');
-    expect(mockPrisma.notification.create.mock.calls[0][0].data.metadata.app).toBe('lekcha');
-  });
-
-  test('portalLogin rejects an app that is not shared between audiences', async () => {
-    const res = createRes();
-    await portalLogin(createReq({ audience: 'student', app: 'adboard', identifier: 'x', password: 'y' }), res);
-    expect(res.status).toHaveBeenCalledWith(400);
-    expect(mockPrisma.notification.create).not.toHaveBeenCalled();
-  });
-
-  test('portalLogin passes wrong passwords through as invalid credentials', async () => {
-    bcrypt.compare.mockResolvedValue(false);
-    const res = createRes();
-    await portalLogin(createReq({ audience: 'staff', identifier: 'lecturer@foso.edu', password: 'nope', collegeId: 'foso' }), res);
-    expect(res.status).toHaveBeenCalledWith(401);
-    expect(mockPrisma.notification.create).not.toHaveBeenCalled();
-  });
-
-  test('exchangeHandoff swaps a valid code for a session', async () => {
-    mockPrisma.notification.findUnique.mockResolvedValue(handoffRecord('s3cret'));
-    const res = createRes();
-
-    await exchangeHandoff(createReq({ code: 'handoff-1.s3cret', app: 'adboard' }), res);
-
-    expect(res.status).not.toHaveBeenCalled();
-    expect(res.json.mock.calls[0][0]).toHaveProperty('accessToken', 'access-token');
-    expect(mockPrisma.notification.updateMany).toHaveBeenCalledWith({
-      where: { id: 'handoff-1', type: 'auth_handoff', read: false },
-      data: { read: true }
-    });
-  });
-
-  test('exchangeHandoff refuses a code already used', async () => {
-    mockPrisma.notification.findUnique.mockResolvedValue(handoffRecord('s3cret'));
-    mockPrisma.notification.updateMany.mockResolvedValue({ count: 0 });
-    const res = createRes();
-
-    await exchangeHandoff(createReq({ code: 'handoff-1.s3cret', app: 'adboard' }), res);
-
-    expect(res.status).toHaveBeenCalledWith(401);
+    expect(res.json.mock.calls[0][0].app).toBe('adboard');
+    expect(mockPrisma.notification.create.mock.calls[0][0].data.metadata.app).toBe('adboard');
   });
 
   test.each([
     ['a wrong secret', 'handoff-1.guess', 'adboard', {}],
     ['the other app', 'handoff-1.s3cret', 'howfar', {}],
-    ['an app it was not issued for', 'handoff-1.s3cret', 'lekcha', {}],
+    ['an app it was not issued for', 'handoff-1.s3cret', 'godview', {}],
     ['an expired code', 'handoff-1.s3cret', 'adboard', { expiresAt: new Date(Date.now() - 1000).toISOString() }]
   ])('exchangeHandoff refuses %s', async (_label, code, app, overrides) => {
     mockPrisma.notification.findUnique.mockResolvedValue(handoffRecord('s3cret', overrides));

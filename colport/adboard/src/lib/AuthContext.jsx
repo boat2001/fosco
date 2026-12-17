@@ -58,7 +58,7 @@ export const AuthProvider = ({ children }) => {
   const logout = () => {
     setUser(null);
     clearStoredTokens();
-    // The server session is shared with Howfar and Lekcha, so sign out of them too.
+    // The server session is shared with Howfar, so sign out of them too.
     signOutEverywhere();
   };
 

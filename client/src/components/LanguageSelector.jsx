@@ -1,41 +1,80 @@
-import { useId, useState } from 'react';
-import { useLocation } from 'react-router-dom';
-import { LANGUAGES, translationUrl } from '../translation.js';
+import { useEffect, useId, useState } from 'react';
+import { LANGUAGES, canTranslatePage, clearTranslationCookies, currentLanguage, loadTranslator } from '../translation.js';
 import '../styles/translation.css';
-
-const STORAGE_KEY = 'fosco-translation-language';
 
 export default function LanguageSelector() {
   const id = useId();
-  const { pathname, search, hash } = useLocation();
-  const [language, setLanguage] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      return LANGUAGES.some(([code]) => code === saved) ? saved : 'en';
-    } catch { return 'en'; }
-  });
+  const [language, setLanguage] = useState(currentLanguage);
+  const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const allowed = canTranslatePage(window.location.href);
+
+  useEffect(() => {
+    // Google owns its widget outside React's root. A translated page gets a
+    // fresh render on navigation, rather than reconciling translated text nodes.
+    const navigate = (event) => {
+      if (currentLanguage() === 'en' || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const anchor = event.target.closest?.('a[href]');
+      if (!anchor || anchor.download || (anchor.target && anchor.target !== '_self')) return;
+      const url = new URL(anchor.href, window.location.href);
+      if (url.origin !== window.location.origin || (url.pathname === location.pathname && url.search === location.search)) return;
+      event.preventDefault();
+      event.stopPropagation();
+      if (!canTranslatePage(url.href)) clearTranslationCookies();
+      window.location.assign(url.href);
+    };
+    document.addEventListener('click', navigate, true);
+    if (!allowed) {
+      if (currentLanguage() !== 'en') {
+        clearTranslationCookies();
+        window.location.reload();
+      }
+    } else if (currentLanguage() !== 'en') {
+      loadTranslator().catch((err) => {
+        clearTranslationCookies();
+        setLanguage('en');
+        setError(err.message);
+      });
+    }
+    return () => document.removeEventListener('click', navigate, true);
+  }, [allowed]);
+
+  const changeLanguage = async (event) => {
+    const next = event.target.value;
+    setError('');
+    if (next === 'en') {
+      clearTranslationCookies();
+      window.location.reload();
+      return;
+    }
+    // Reload before changing an already translated DOM back to another language.
+    if (currentLanguage() !== 'en') {
+      clearTranslationCookies();
+      document.cookie = `googtrans=/en/${next}; path=/; SameSite=Lax`;
+      window.location.reload();
+      return;
+    }
+    setBusy(true);
+    try {
+      await loadTranslator();
+      const selector = document.querySelector('#fosco-google-translate .goog-te-combo');
+      selector.value = next;
+      selector.dispatchEvent(new Event('change', { bubbles: true }));
+      setLanguage(next);
+    } catch (err) {
+      clearTranslationCookies();
+      setError(err.message);
+    } finally { setBusy(false); }
+  };
+
+  if (!allowed) return null;
   return (
-    <div className="language-selector notranslate" translate="no">
-      <select id={id} aria-label="Choose page language" value={language} aria-describedby={`${id}-help`} onChange={(event) => {
-        const next = event.target.value;
-        const page = window.location.origin + pathname + search + hash;
-        const target = translationUrl(page, next);
-        const local = /^(localhost|127\..*|\[::1\])$/.test(window.location.hostname);
-        if (next !== 'en' && (local || !target)) {
-          setError(local ? 'Translation is available on the public website, not this local preview.' : 'Translation is unavailable on this page.');
-          return;
-        }
-        setError('');
-        setLanguage(next);
-        try { localStorage.setItem(STORAGE_KEY, next); } catch { /* Storage is optional. */ }
-        // Navigate in this tab immediately: changing the selector must perform
-        // translation rather than merely saving a preference for a separate link.
-        window.location.assign(target || page);
-      }}>
+    <div className="language-selector notranslate" translate="no" aria-busy={busy}>
+      <select id={id} aria-label="Choose page language" value={language} disabled={busy} aria-describedby={`${id}-help`} onChange={changeLanguage}>
         {LANGUAGES.map(([code, label]) => <option key={code} value={code} lang={code}>{label}</option>)}
       </select>
-      <span id={`${id}-help`} className="language-selector__help">Choosing a language opens this page in Google Translate in the same tab.</span>
+      <span id={`${id}-help`} className="language-selector__help">{busy ? 'Loading translation…' : 'Translate this page with Google Translate. Translations are automatic.'}</span>
+      {busy && <span className="language-selector__status" role="status">Loading…</span>}
       {error && <span className="language-selector__error" role="alert">{error}</span>}
     </div>
   );

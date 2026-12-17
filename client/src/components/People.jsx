@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { PEOPLE, findPersonId, rolesFor } from '../data/people.js';
+import { PEOPLE, findPersonId, rolesFor, ACADEMIC_STAFF, NON_ACADEMIC_STAFF } from '../data/people.js';
 import { CONTACT } from '../data/site.js';
 import { Icon } from './Icons.jsx';
 import { Img } from './Img.jsx';
@@ -15,12 +15,17 @@ const slugify = (text = '') => text.toLowerCase().replace(/^(mr|mrs|ms|dr|rev|pr
 function resolve(entry) {
   const id = entry.id || findPersonId(entry.name);
   const person = (id && PEOPLE[id]) || {};
+  const groups = id ? [...ACADEMIC_STAFF, ...NON_ACADEMIC_STAFF].filter(group =>
+    group.members.some(member => member.id === id)) : [];
+  const appointment = groups.find(group => group.members.some(member =>
+    member.id === id && member.role === entry.role));
   return {
     ...person,
     key: id || slugify(entry.name),
     name: person.name || entry.name,
     image: person.image || entry.image,
     role: entry.role,
+    department: entry.unit || (appointment ? appointment.department : groups.map(group => group.department).join(' · ')),
     roles: id ? rolesFor(id) : [],
   };
 }
@@ -31,6 +36,37 @@ function Portrait({ person, className }) {
   ) : (
     <span className={`${className} person-portrait--empty`} aria-hidden="true"><Icon name="user" size={40} /></span>
   );
+}
+
+export function OfficerProfile({ id, role }) {
+  const [params] = useSearchParams();
+  const navigate = useNavigate();
+  const { hash } = useLocation();
+  const person = resolve({ id, role });
+  const show = (visible) => {
+    const next = new URLSearchParams(params);
+    if (visible) next.set('profile', id);
+    else next.delete('profile');
+    navigate({ search: next.toString(), hash }, { replace: true, preventScrollReset: true });
+  };
+  return <>
+    <button type="button" className="btn btn--primary officer-more" aria-haspopup="dialog"
+      aria-label={`Read more about ${role}`} onClick={() => show(true)}>
+      Read more <Icon name="arrowRight" size={16} />
+    </button>
+    {params.get('profile') === id && <ProfileDialog people={[person]} index={0} onClose={() => show(false)} />}
+  </>;
+}
+
+function Biography({ person }) {
+  const sections = person.bio?.length ? [{ title: 'Profile', paragraphs: person.bio }] : [];
+  return [...sections, ...(person.sections || [])].map(({ title, paragraphs }, i) =>
+    paragraphs.length > 0 && <section key={i} className="profile__section profile__bio">
+      <h3>{title}</h3>
+      {/qualifications$/i.test(title) ? <ul className="profile__quals">
+        {paragraphs.map((p, j) => <li key={j}><Icon name="cap" size={16} />{p}</li>)}
+      </ul> : paragraphs.map((p, j) => <p key={j}>{p}</p>)}
+    </section>);
 }
 
 function ProfileDialog({ people, index, onClose, onStep }) {
@@ -49,7 +85,7 @@ function ProfileDialog({ people, index, onClose, onStep }) {
 
   // Each new profile starts at the top on small screens, where the dialog scrolls.
   useEffect(() => {
-    ref.current?.querySelectorAll('.profile__panel').forEach((el) => el.scrollTo?.(0, 0));
+    ref.current?.querySelectorAll('.profile__panel, .profile__main').forEach((el) => el.scrollTo?.(0, 0));
   }, [index]);
 
   const onKeyDown = (e) => {
@@ -93,32 +129,30 @@ function ProfileDialog({ people, index, onClose, onStep }) {
 
         <div className="profile__main">
           <header className="profile__head">
-            <span className="eyebrow">Foso College of Education</span>
+            <span className="eyebrow profile__brand">
+              <img src="/media/2021/12/fosco-crest.png" alt="" width="34" height="38" />
+              Foso College of Education
+            </span>
             <h2 id="profile-name">{person.name}</h2>
-            <p className="profile__role">{person.role}</p>
+            <p className="profile__role">
+              {person.department ? [person.role?.split(',')[0], person.department].filter(Boolean).join(', ') : person.role}
+            </p>
+            {otherRoles.map((r) => (
+              <p className="profile__role profile__role--additional" key={r.role + r.label}>
+                Also serves as: <Link className="profile__role-link" to={r.href}>{r.role}</Link>
+              </p>
+            ))}
+            {/* Posts held that have no page of their own (a hall master, say), from alsoServes in data/people.js. */}
+            {person.alsoServes?.map((role) => (
+              <p className="profile__role profile__role--additional" key={role}>
+                Also serves as: <span className="profile__role-link">{role}</span>
+              </p>
+            ))}
           </header>
 
           <div className="profile__details">
-            {otherRoles.length > 0 && (
-              <div className="profile__section">
-                <h3>Also serves as</h3>
-                <ul className="profile__roles">
-                  {otherRoles.map((r) => (
-                    <li key={r.role + r.label}>
-                      <span>{r.role}</span>
-                      <Link to={r.href}>{r.label}</Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
+            <Biography person={person} />
 
-            {person.bio && (
-              <div className="profile__section profile__bio">
-                <h3>Profile</h3>
-                {person.bio.map((p, i) => <p key={i} style={{ whiteSpace: 'pre-line' }}>{p}</p>)}
-              </div>
-            )}
 
             {person.qualifications && (
               <div className="profile__section">
@@ -161,11 +195,20 @@ export function PeopleGrid({ entries, compact = false, variant }) {
   const navigate = useNavigate();
   const location = useLocation();
   const openKey = params.get('profile');
-  const index = people.findIndex((p) => p.key === openKey);
+  const department = params.get('department');
+  const index = people.findIndex((p) => p.key === openKey && (!department || department === p.department));
 
   const withProfile = (key) => {
     const next = new URLSearchParams(params);
-    if (key) next.set('profile', key);
+    next.delete('department');
+    if (key) {
+      next.set('profile', key);
+      // A lecturer may appear in multiple grids on the same directory page.
+      if (location.pathname.replace(/\/$/, '') === '/academic-staff' &&
+          ACADEMIC_STAFF.filter(g => g.members.some(m => m.id === key)).length > 1) {
+        next.set('department', people.find(p => p.key === key).department);
+      }
+    }
     else next.delete('profile');
     return next;
   };
@@ -190,7 +233,7 @@ export function PeopleGrid({ entries, compact = false, variant }) {
                 <Portrait person={person} className="person-card__photo" />
               </span>
               <span className="person-card__body">
-                <strong className="person-card__name">{person.name}</strong>
+                <strong className="person-card__name" title={person.name}>{person.name}</strong>
                 <span className="person-card__role">{person.role}</span>
                 <span className="person-card__more">View profile <Icon name="arrowRight" size={14} /></span>
               </span>

@@ -43,7 +43,7 @@
 }
 
 .section--dark {
-  background: var(--navy-800);
+  background: var(--dark-surface);
   color: #cfd8e3;
 }
 

@@ -9,7 +9,7 @@ import { CALENDAR } from './academics.js';
 /* Halls ---------------------------------------------------------------------- */
 
 export const HALLS = {
-  image: '/media/2022/07/99A4968-1.jpg',
+  image: '/media/2022/07/99A5028-scaled.jpg',
   // Current hall names and colours confirmed by the College.
   halls: [
     { name: 'Obiri Yeboah', colours: 'Green and white', primary: '#15803d', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
@@ -28,6 +28,7 @@ export const HALLS = {
 /* SRC ------------------------------------------------------------------------ */
 
 export const SRC = {
+  image: '/media/2022/07/99A4987-scaled.jpg',
   // Populate with { name, role, image } when the College publishes the roster.
   executives: [],
   roles: [
@@ -36,8 +37,14 @@ export const SRC = {
     { icon: 'music', title: 'Campus life', text: 'Organises social, cultural and sporting activities across the academic year.' },
     { icon: 'flag', title: 'Leadership', text: 'Gives students experience of leadership, organisation and public service — skills every teacher needs.' },
   ],
+  // How a student concern travels through the council.
+  steps: [
+    { icon: 'chat', title: 'Raise it', text: 'Speak to an SRC executive or your hall executives, or write it down through Report a concern.' },
+    { icon: 'users', title: 'The SRC takes it up', text: 'Executives carry student concerns to College management through the Students’ Affairs office.' },
+    { icon: 'bell', title: 'Hear back', text: 'Outcomes, meetings and SRC announcements are posted on the College noticeboard.' },
+  ],
   // Confirm: the offices on the current SRC constitution.
-  offices: ['President', 'Vice President', 'General Secretary', 'Financial Secretary', 'Organising Secretary', 'Women’s Commissioner', 'Public Relations Officer', 'Sports Secretary', 'Entertainment Secretary'],
+  offices: ['President', 'Vice President', 'General Secretary', 'Women’s Commissioner', 'Financial Secretary', 'Treasurer',  'Public Relations Officer'],
 };
 
 /* Fees --------------------------------------------------------------------------- */
@@ -97,6 +104,14 @@ export const FEES = {
 
 /* Clubs and societies --------------------------------------------------------------- */
 
+export const CLUBS_IMAGE = '/media/2022/07/99A5267-2-scaled.jpg';
+
+export const CLUBS_STEPS = [
+  { icon: 'search', title: 'Find a club', text: 'Browse the groups below, or watch the noticeboard for club fairs, auditions and trials.' },
+  { icon: 'chat', title: 'Ask to join', text: 'Speak to the SRC or the Students’ Affairs office, who will put you in touch with the club’s leaders.' },
+  { icon: 'plus', title: 'Start your own', text: 'Have an idea for a new club or society? The SRC and Students’ Affairs can help you set it up.' },
+];
+
 // Confirm: the clubs currently registered with Students' Affairs.
 export const CLUBS = [
   {
@@ -140,7 +155,20 @@ export const CLUBS = [
 /* Support ---------------------------------------------------------------------------- */
 
 export const COUNSELLING = {
-  counsellorId: 'sylvester-tenkorang',
+  image: '/media/2022/07/99A5086-scaled.jpg',
+  // From the counsellor's own staff profile.
+  focus: 'His work focuses on helping students and young people in the area of academic, personal-social and career adjustment and development.',
+  steps: [
+    { icon: 'phone', title: 'Reach out', text: 'Call the College, visit the Counselling Unit in Education Studies, or write to us through Report a concern.' },
+    { icon: 'chat', title: 'Talk it through', text: 'Meet the counsellor in private. You choose what to share, and you can take it at your own pace.' },
+    { icon: 'flag', title: 'Plan the next step', text: 'Together you agree on what would help, and the counsellor can follow up with you afterwards.' },
+  ],
+  faqs: [
+    { q: 'Is what I say kept private?', a: 'Yes. Conversations with a counsellor are confidential.' },
+    { q: 'Who can use the service?', a: 'The Counselling Unit supports both students and staff of the College.' },
+    { q: 'Where do I find the counsellor?', a: 'The Counselling Unit is based in the Department of Education Studies.' },
+    { q: 'What if I would rather not talk face to face?', a: 'Use Report a concern to write it down instead. Your name and email are optional; a phone number lets the counsellor follow up safely.' },
+  ],
   areas: [
     { icon: 'book', title: 'Academic', text: 'Study habits, workload, examination stress and planning your courses.' },
     { icon: 'heart', title: 'Personal & emotional', text: 'Homesickness, relationships, grief, anxiety, or simply needing to talk.' },
@@ -178,7 +206,33 @@ export const CONCERN_PLACES = [
 /* Downloads & links ---------------------------------------------------------------------- */
 
 export const DOWNLOADS = [
-  { title: 'Student handbook', text: 'College life, student guidance and policies.', href: '/student_handbook' },
+  { title: `Fee schedule ${FEES.year}`, text: 'The full fee breakdown for freshers and continuing students.', href: FEES.schedulePdf, type: 'PDF' },
+  { title: 'Student handbook', text: 'College life, student guidance and policies. Request the latest copy.', href: '/student_handbook', type: 'Guide' },
+  { title: 'Academic calendar', text: 'Semester dates, examinations and fee deadlines.', href: '/academic-calendar', type: 'Dates' },
+];
+
+const libraryPage = (path) => LIBRARY_URL.replace(/\/$/, '') + '/' + path;
+
+/** College policies, each on its own page; the library policy lives on the library site. */
+export const POLICIES = [
+  { title: 'Admission Policy', text: 'Who can enter the College and how applicants are selected.', href: '/admission-policy', icon: 'cap' },
+  { title: 'Assessment Policy', text: 'How coursework, examinations and grading work.', href: '/assessment-policy', icon: 'check' },
+  { title: 'Code of Conduct Policy', text: 'The standards of behaviour expected of every student.', href: '/code-of-conduct-policy', icon: 'shield' },
+  { title: 'Finance Policy', text: 'Fees, payment plans and what happens with arrears.', href: '/finance-policy', icon: 'wallet' },
+  { title: 'Gender & Inclusion Policy', text: 'Fair treatment and support for every student and member of staff.', href: '/gender-and-inclusion-policy', icon: 'users' },
+  { title: 'Health & Safety Policy', text: 'Keeping the halls, classrooms and campus safe.', href: '/health-safety-policy', icon: 'heart' },
+  { title: 'ICT Policy', text: 'Use of College computers, networks and online services.', href: '/i-c-t-policy', icon: 'monitor' },
+  { title: 'Library Policy', text: 'Borrowing, conduct and use of the College library.', href: libraryPage('policy'), icon: 'book' },
+];
+
+/** What the student handbook covers, with where to read more now. */
+export const HANDBOOK_TOPICS = [
+  { label: 'College policies', text: 'Assessment, conduct, inclusion, ICT and library use.', href: '/policies', icon: 'shield' },
+  { label: 'Halls & campus life', text: 'The residential campus and its facilities.', href: '/halls', icon: 'building' },
+  { label: 'Guidance & counselling', text: 'Confidential support for students.', href: '/counselling', icon: 'heart' },
+  { label: 'Academic calendar', text: 'Semester dates and deadlines.', href: '/academic-calendar', icon: 'calendar' },
+  { label: 'Fees & tuition', text: 'What you pay, when, and how.', href: '/fees-and-tuition', icon: 'wallet' },
+  { label: 'Noticeboard', text: 'Notices from College offices.', href: '/notices', icon: 'bell' },
 ];
 
 export const USEFUL_LINKS = [

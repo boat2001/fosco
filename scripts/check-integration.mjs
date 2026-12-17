@@ -37,7 +37,7 @@ async function request(base, route, status, match, options) {
 }
 let frontend;
 try {
-  for (const [route, match] of [['/', /Foso/i], ['/howfar/login', /Howfar/], ['/howfar/handoff', /Howfar/], ['/adboard/', /Adboard/], ['/adboard/handoff', /Adboard/], ['/lekcha/', /Lekcha/], ['/lekcha/handoff', /Lekcha/]]) {
+  for (const [route, match] of [['/', /Foso/i], ['/howfar/login', /Howfar/], ['/howfar/handoff', /Howfar/], ['/adboard/', /Adboard/], ['/adboard/handoff', /Adboard/]]) {
     const html = await request(backend, route, 200, match);
     for (const asset of html.matchAll(/(?:src|href)="([^" ]+\.(?:js|css|png))"/g)) {
       if (asset[1].startsWith('/')) await request(backend, asset[1], 200);
@@ -66,7 +66,7 @@ try {
   }
   console.log('Shared frontend started.');
   const origin = output.match(/FOSCO frontend: (http:\/\/localhost:\d+)/)[1].replace('localhost', '127.0.0.1');
-  for (const [route, match] of [['/', /Foso/i], ['/howfar/login', /Howfar/], ['/adboard/handoff', /Adboard/], ['/howfar/src/main.jsx', /react/], ['/adboard/src/main.jsx', /react/], ['/lekcha/login', /Lekcha/], ['/lekcha/src/main.jsx', /react/], ['/howfar/fosco.png', null], ['/adboard/fosco.png', null], ['/lekcha/fosco.png', null]]) await request(origin, route, 200, match);
+  for (const [route, match] of [['/', /Foso/i], ['/howfar/login', /Howfar/], ['/adboard/handoff', /Adboard/], ['/howfar/src/main.jsx', /react/], ['/adboard/src/main.jsx', /react/], ['/howfar/fosco.png', null], ['/adboard/fosco.png', null]]) await request(origin, route, 200, match);
   await request(origin, '/api/health', 200, /"ok":true/);
   await request(origin, '/api/colport/health', 200, /"status":"ok"/);
   await request(origin, '/socket.io/?EIO=4&transport=polling', 200, /"sid"/);

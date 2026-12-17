@@ -21,7 +21,7 @@ const proxy = createProxyMiddleware({
 });
 app.use((req, res, next) => /^\/(api|uploads|socket\.io)(\/|$)/.test(req.url) ? proxy(req, res, next) : next());
 server.on('upgrade', (req, socket, head) => { if (req.url.startsWith('/socket.io')) proxy.upgrade(req, socket, head); });
-for (const [dir, name] of [['colport/howfar', 'howfar'], ['colport/adboard', 'adboard'], ['colport/lekcha', 'lekcha'], ['client', '']]) {
+for (const [dir, name] of [['colport/howfar', 'howfar'], ['colport/adboard', 'adboard'], ['client', '']]) {
   const vite = await createViteServer({
     root: path.join(root, dir),
     configFile: path.join(root, dir, 'vite.config.js'),
@@ -30,7 +30,6 @@ for (const [dir, name] of [['colport/howfar', 'howfar'], ['colport/adboard', 'ad
       'import.meta.env.VITE_COLPORT_API_URL': JSON.stringify('/api/colport/api'),
       'import.meta.env.VITE_HOWFAR_URL': JSON.stringify('/howfar'),
       'import.meta.env.VITE_ADBOARD_URL': JSON.stringify('/adboard'),
-      'import.meta.env.VITE_LEKCHA_URL': JSON.stringify('/lekcha'),
     },
   });
   instances.push(vite);

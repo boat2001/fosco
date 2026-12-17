@@ -2,7 +2,7 @@ import { build } from 'vite';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-for (const [dir, name] of [['client', ''], ['colport/howfar', 'howfar'], ['colport/adboard', 'adboard'], ['colport/lekcha', 'lekcha']]) {
+for (const [dir, name] of [['client', ''], ['colport/howfar', 'howfar'], ['colport/adboard', 'adboard']]) {
   await build({
     root: path.join(root, dir),
     configFile: path.join(root, dir, 'vite.config.js'),
@@ -12,7 +12,6 @@ for (const [dir, name] of [['client', ''], ['colport/howfar', 'howfar'], ['colpo
       'import.meta.env.VITE_COLPORT_API_URL': JSON.stringify('/api/colport/api'),
       'import.meta.env.VITE_HOWFAR_URL': JSON.stringify('/howfar'),
       'import.meta.env.VITE_ADBOARD_URL': JSON.stringify('/adboard'),
-      'import.meta.env.VITE_LEKCHA_URL': JSON.stringify('/lekcha'),
     },
   });
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { FilterPills } from '../components/FilterPills.jsx';
 import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
 import { parseSqlTime, startOfDay, relativeTime, daysUntil, countdownLabel } from '../time.js';
@@ -55,12 +56,11 @@ function useMediaQuery(query) {
 
 export default function Notices() {
   useDocumentMeta(
-    'Notices',
+    'Noticeboard',
     'The official noticeboard of Foso College of Education — academic, examination, fees, hostel and SRC notices.'
   );
 
   const [category, setCategory] = useState('All');
-  const [query, setQuery] = useState('');
   const [selectedId, setSelectedId] = useState(null);
   const split = useMediaQuery(SPLIT_QUERY);
 
@@ -77,11 +77,17 @@ export default function Notices() {
 
   const categories = ['All', ...NOTICE_CATEGORIES.filter((c) => counts[c])];
 
-  const q = query.trim().toLowerCase();
-  const visible = all.filter((n) =>
-    (category === 'All' || n.category === category) &&
-    (!q || [n.title, n.body, n.source, n.category, n.audience].some((v) => v && v.toLowerCase().includes(q)))
-  );
+  // Quick views from the overview tiles; each combines with the category filter.
+  const [view, setView] = useState(null);
+  const weekAgo = now.getTime() - 7 * DAY;
+  const VIEWS = {
+    urgent: { label: 'Urgent', icon: 'alert', test: (n) => n.urgent },
+    due: { label: 'Due in the next 7 days', icon: 'calendar', test: (n) => { const d = dueInfo(n, now); return d && !d.passed && daysUntil(d.date, now) <= 7; } },
+    pinned: { label: 'Pinned', icon: 'pin', test: (n) => n.pinned },
+    week: { label: 'Posted this week', icon: 'bell', test: (n) => (parseSqlTime(n.created_at)?.getTime() || 0) >= weekAgo },
+  };
+
+  const visible = all.filter(n => (category === 'All' || n.category === category) && (!view || VIEWS[view].test(n)));
 
   const pinned = visible.filter((n) => n.pinned);
   const groups = [];
@@ -98,36 +104,43 @@ export default function Notices() {
   const chosen = visible.find((n) => n.id === selectedId);
   const previewed = chosen || (split ? visible[0] : null);
 
-  const filtered = category !== 'All' || q;
-  const reset = () => { setCategory('All'); setQuery(''); };
+  const filtered = category !== 'All' || !!view;
+  const reset = () => { setCategory('All'); setView(null); };
 
   return (
     <>
-      <PageBanner title="Notices" crumbs={[{ label: 'Notices' }]} />
+      <PageBanner title="Noticeboard" crumbs={[{ label: 'Resources' }, { label: 'Noticeboard' }]} />
 
       <section className="section nb">
+        <div className="container">
+          <header className="nb-overview">
+            <div className="nb-overview__intro">
+              <span className="eyebrow">Official noticeboard</span>
+              <h2>Notices from College offices</h2>
+              <p>Academic, examination, fees, hall and SRC notices in one place. Tap a tile to see just those.</p>
+            </div>
+            <div className="nb-tiles" role="group" aria-label="Quick views">
+              {Object.entries(VIEWS).map(([key, v]) => {
+                const count = all.filter(v.test).length;
+                return (
+                  <button key={key} type="button" className="nb-tile" data-view={key}
+                    aria-pressed={view === key} disabled={loading || !count}
+                    onClick={() => setView(view === key ? null : key)}>
+                    <Icon name={v.icon} size={18} />
+                    <strong>{loading ? '–' : count}</strong>
+                    <span>{v.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </header>
+        </div>
         <div className="container nb-layout">
           <div className="nb-main">
             <div className="nb-toolbar">
-              <label className="nb-search">
-                <Icon name="search" size={18} />
-                <span className="sr-only">Search notices</span>
-                <input
-                  type="search"
-                  placeholder="Search notices"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                />
-              </label>
-
-              <div className="nb-chips" role="group" aria-label="Filter by category">
-                {categories.map((c) => (
-                  <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)}>
-                    {c}
-                    {!loading && <span className="nb-chips__count">{counts[c] || 0}</span>}
-                  </button>
-                ))}
-              </div>
+              <FilterPills label="Notice category" options={categories.filter(c => c !== 'All')}
+                value={filtered ? category : ''} onChange={c => setCategory(c || 'All')}
+                format={c => loading ? c : c + ' (' + (counts[c] || 0) + ')'} />
             </div>
 
             {loading && <Loading rows={6} />}
@@ -140,7 +153,7 @@ export default function Notices() {
                     ? 'No notices found'
                     : `${visible.length} notice${visible.length === 1 ? '' : 's'}`}
                   {category !== 'All' && <> in <strong>{category}</strong></>}
-                  {q && <> matching “<strong>{query.trim()}</strong>”</>}
+                  {view && <> · <strong>{VIEWS[view].label.toLowerCase()}</strong></>}
                   {filtered && (
                     <button type="button" className="nb-summary__clear" onClick={reset}>Clear</button>
                   )}
@@ -151,7 +164,7 @@ export default function Notices() {
                     <Icon name="megaphone" size={28} />
                     <p>
                       {filtered
-                        ? 'Nothing matches that filter. Try another category or a different word.'
+                        ? 'Nothing matches that filter. Try another category.'
                         : 'The noticeboard is clear at the moment. Check back soon.'}
                     </p>
                   </div>

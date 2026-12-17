@@ -6,6 +6,7 @@ import { parseSqlTime, relativeTime, daysUntil, countdownLabel, greeting } from 
 import { COLPORT, CONTACT, LIBRARY_URL, SITE } from '../data/site.js';
 import { Icon } from '../components/Icons.jsx';
 import { Img } from '../components/Img.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 const ROLE_KEY = 'fosco:portal-role';
 const LAST_SEEN_KEY = 'fosco:last-seen';
@@ -402,10 +403,12 @@ function QuickLinks() {
 }
 
 const FEEDS = [
-  { key: 'notices', label: 'Notices', icon: 'bell', more: { href: '/notices', label: 'All notices' } },
-  { key: 'upcoming', label: 'Coming up', icon: 'calendar', more: { href: '/events', label: 'All events' } },
-  { key: 'news', label: 'News', icon: 'megaphone', more: { href: '/news', label: 'All news' } },
+  { key: 'notices', label: 'Notices', icon: 'bell', note: 'From College offices', more: { href: '/notices', label: 'All notices' } },
+  { key: 'upcoming', label: 'Coming up', icon: 'calendar', note: 'Deadlines and events', more: { href: '/events', label: 'All events' } },
+  { key: 'news', label: 'News', icon: 'megaphone', note: 'Stories from campus', more: { href: '/news', label: 'All news' } },
 ];
+
+const NEWS_FALLBACK = '/media/2022/07/99A5086-scaled.jpg';
 
 function FeedSkeleton() {
   return (
@@ -487,7 +490,12 @@ function Happening() {
       ),
     upcoming:
       upcoming.length === 0 ? (
-        <p className="feed__empty">Nothing scheduled for the coming days.</p>
+        <div className="feed__rest">
+          <span className="feed__rest-icon" aria-hidden="true"><Icon name="calendar" size={26} /></span>
+          <strong>Nothing scheduled this week</strong>
+          <p>Deadlines and events appear here as soon as they are announced.</p>
+          <Link to="/academic-calendar" className="feed__rest-link">See the academic calendar <Icon name="arrowRight" size={14} /></Link>
+        </div>
       ) : (
         upcoming.map((u, i) => {
           const days = daysUntil(u.when, now);
@@ -519,10 +527,20 @@ function Happening() {
       news.length === 0 ? (
         <p className="feed__empty">No news published yet.</p>
       ) : (
-        news.map((n, i) => (
+        news.map((n, i) => i === 0 ? (
+          // The latest story leads with its photograph.
+          <Link to={`/news/${n.slug}`} className="feed__lead" key={n.slug} style={{ '--i': i }}>
+            <Img src={n.image || NEWS_FALLBACK} alt="" loading="lazy" />
+            <span className="feed__lead-body">
+              <span className="feed__lead-tag">Latest</span>
+              <strong>{n.title}</strong>
+              {n.date && <time dateTime={n.date}>{new Date(n.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time>}
+            </span>
+          </Link>
+        ) : (
           <Link to={`/news/${n.slug}`} className="feed__item" key={n.slug} style={{ '--i': i }}>
             <span className="feed__thumb">
-              <Img src={n.image || '/media/2022/07/99A5086-scaled.jpg'} alt="" loading="lazy" />
+              <Img src={n.image || NEWS_FALLBACK} alt="" loading="lazy" />
             </span>
             <span className="feed__body">
               <span className="feed__meta">
@@ -544,12 +562,18 @@ function Happening() {
           <div>
             <span className="eyebrow">Live from campus</span>
             <h2 id="feed-title">What&apos;s happening at FOSCO</h2>
+            <p>Notices, deadlines and stories from across the College, updated as they are posted.</p>
           </div>
-          {newCount > 0 && (
-            <span className="feed__new" role="status">
-              {newCount} new since your last visit
+          <div className="feed__status">
+            <span className="feed__today"><span className="feed__pulse" aria-hidden="true" />
+              {now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}
             </span>
-          )}
+            {newCount > 0 && (
+              <span className="feed__new" role="status">
+                {newCount} new since your last visit
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="feed__tabs" role="tablist" aria-label="What is happening">
@@ -566,11 +590,20 @@ function Happening() {
         {!error && (
           <div className="feed__grid">
             {FEEDS.map((f) => (
-              <div className="feed__col" key={f.key} data-active={tab === f.key}>
-                <h3 className="feed__col-title">
-                  <Icon name={f.icon} size={17} />
-                  {f.label}
-                </h3>
+              <div className="feed__col" key={f.key} data-feed={f.key} data-active={tab === f.key}>
+                <div className="feed__col-head">
+                  <span className="feed__col-icon" aria-hidden="true"><Icon name={f.icon} size={18} /></span>
+                  <div className="feed__col-text">
+                    <h3 className="feed__col-title">
+                      {f.label}
+                      {!loading && counts[f.key] > 0 && <span className="feed__col-count">{counts[f.key]}</span>}
+                    </h3>
+                    <small>{f.note}</small>
+                  </div>
+                  <Link to={f.more.href} className="feed__col-more" aria-label={f.more.label}>
+                    All <Icon name="arrowRight" size={14} />
+                  </Link>
+                </div>
                 {loading ? <FeedSkeleton /> : <div className="feed__list">{panels[f.key]}</div>}
                 <Link to={f.more.href} className="btn btn--ghost feed__more">
                   {f.more.label} <Icon name="arrowRight" size={15} />
@@ -616,20 +649,23 @@ export default function Portal() {
 
           <div className="container">
             <div className="portal-top">
-              <button type="button" className="portal-back" onClick={goBack}>
-                <span className="portal-back__icon">
-                  <Icon name="arrowRight" size={18} />
-                </span>
-                Back
-              </button>
               <Link to="/" className="portal-top__brand" aria-label={`${SITE.name} home`}>
                 <img src={SITE.logo} alt={SITE.name} width="236" height="90" />
               </Link>
+              <div className="portal-top__actions">
+                <ThemeToggle />
+                <button type="button" className="portal-back" onClick={goBack}>
+                  <span className="portal-back__icon">
+                    <Icon name="arrowRight" size={18} />
+                  </span>
+                  <span className="portal-back__label">Back</span>
+                </button>
+              </div>
             </div>
 
             <div className="portal-intro">
               <h1>{greeting(now)}.</h1>
-              <p>Sign in to the FOSCO portal, or jump straight to what you need.</p>
+              <p>Sign in to the FOSCO portal.</p>
             </div>
 
             <div className="portal-main">

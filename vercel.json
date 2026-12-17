@@ -17,12 +17,20 @@
       "destination": "/adboard/index.html"
     },
     {
-      "source": "/lekcha/:path*",
-      "destination": "/lekcha/index.html"
-    },
-    {
       "source": "/(.*)",
       "destination": "/index.html"
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/lekcha",
+      "destination": "/portal",
+      "permanent": true
+    },
+    {
+      "source": "/lekcha/:path*",
+      "destination": "/portal",
+      "permanent": true
     }
   ]
 }

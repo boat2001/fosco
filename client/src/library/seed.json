@@ -201,7 +201,20 @@
       "hoursNote": "The E-Library is open whenever the library is open.",
       "image": "/media/2022/07/99A5104-scaled.jpg",
       "imageAlt": "A Foso College of Education student working at a computer in a room of computers."
-    }
+    },
+    "librarian": {
+      "name": "Mrs. Dzifa Amedzome",
+      "title": "College Librarian",
+      "photo": "/media/staff/dzifa-amedzome.jpg",
+      "message": ""
+    },
+    "stats": [],
+    "youtube": {
+      "channel": "https://www.youtube.com/@fosocollegeofficial",
+      "text": "Library tours, orientation sessions and events from Foso College of Education.",
+      "videos": []
+    },
+    "gallery": []
   },
   "resources": [
     {

@@ -32,7 +32,9 @@ export const EXAM_TYPES = ['End of semester', 'Mid-semester', 'Resit'];
 export const DEPARTMENTS = [
   'Education Studies', 'Languages', 'Creative Arts', 'Social Sciences', 'Mathematics & ICT', 'Science', 'Vocational Skills',
 ];
-export const SETTING_KEYS = ['schedule', 'hours', 'closures', 'alert', 'contact', 'catalogueNote', 'elibrary', 'heroQuotes'];
+export const SETTING_KEYS = ['schedule', 'hours', 'closures', 'alert', 'contact', 'catalogueNote', 'elibrary', 'heroQuotes',
+  // Home page sections the librarians fill in from the dashboard.
+  'librarian', 'stats', 'youtube', 'gallery'];
 
 const slugify = (s) =>
   String(s).toLowerCase().trim().replace(/[^a-z0-9\s-]/g, '').replace(/\s+/g, '-').replace(/-+/g, '-').slice(0, 90) || 'post';
@@ -272,7 +274,7 @@ router.get('/books/:id(\\d+)', handle(async (req, res) => {
 // ---- Other public reads ----------------------------------------------------
 
 router.get('/home', handle(async (req, res) => {
-  const [settings, resources, arrivals, posts, counts] = await Promise.all([
+  const [settings, resources, arrivals, posts, counts, faqs, staff] = await Promise.all([
     readSettings(),
     all('SELECT * FROM library_resources WHERE published = 1 AND featured = 1 ORDER BY sort, name LIMIT 8'),
     all('SELECT * FROM library_books WHERE published = 1 ORDER BY added_on DESC, id DESC LIMIT 10'),
@@ -280,13 +282,19 @@ router.get('/home', handle(async (req, res) => {
     one(`SELECT
       (SELECT COUNT(*)::int FROM library_books WHERE published = 1) AS titles,
       (SELECT COALESCE(SUM(copies), 0)::int FROM library_books WHERE published = 1) AS copies,
-      (SELECT COUNT(*)::int FROM library_resources WHERE published = 1) AS resources`),
+      (SELECT COUNT(*)::int FROM library_resources WHERE published = 1) AS resources,
+      (SELECT COUNT(*)::int FROM library_past_questions WHERE published = 1) AS "pastQuestions",
+      (SELECT COUNT(*)::int FROM library_projects WHERE published = 1) AS projects`),
+    all(`SELECT * FROM library_faqs WHERE published = 1 ORDER BY ${SPEC.faqs.order} LIMIT 6`),
+    all(`SELECT * FROM library_staff WHERE published = 1 ORDER BY ${SPEC.staff.order} LIMIT 8`),
   ]);
   res.json({
     settings,
     resources: resources.map((r) => shape(SPEC.resources, r)),
     arrivals: arrivals.map((r) => shape(SPEC.books, r)),
     posts: posts.map((r) => shape(SPEC.posts, r)),
+    faqs: faqs.map((r) => shape(SPEC.faqs, r)),
+    staff: staff.map((r) => shape(SPEC.staff, r)),
     counts,
   });
 }));

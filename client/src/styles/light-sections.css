@@ -1,0 +1,208 @@
+/*
+ * Light theme. The site's bold navy bands (home hero, interior page banner
+ * and breadcrumbs, portal stage, dark sections, panels and the footer) are
+ * dark by default. Choosing "Light" in the top bar (ThemeToggle.jsx) sets
+ * <html data-theme="light">, and these rules then turn only those bands light,
+ * with navy text and green or gold accents. Everything else is the same in
+ * both themes. Bands over photographs (the "Ready to be trained" band, the
+ * stats strip and the library hero) look the same in both.
+ */
+
+:root {
+  --ash: #f1f3f6;
+  --ash-2: #e6eaef;
+  --gold-text: #8a5b00; /* gold that reads on a light ground */
+  --grid-line: rgba(27, 35, 54, 0.05);
+}
+
+/* Interior page banner --------------------------------------------------- */
+
+html[data-theme='light'] .page-banner { background: var(--ash); color: var(--heading); border-bottom: 1px solid var(--border); }
+html[data-theme='light'] .page-banner h1 { color: var(--heading); }
+html[data-theme='light'] .breadcrumbs { color: var(--muted); }
+html[data-theme='light'] .breadcrumbs a { color: var(--navy-400); }
+html[data-theme='light'] .breadcrumbs a:hover { color: var(--green-700); }
+html[data-theme='light'] .breadcrumbs [aria-current='page'] { color: var(--green-700); }
+html[data-theme='light'] .lib-banner__eyebrow { color: var(--green-700); }
+html[data-theme='light'] .lib-banner__sub { color: var(--text); }
+
+/* Home hero --------------------------------------------------------------- */
+
+html[data-theme='light'] .hero { background: var(--surface); background-image: var(--mesh-light); color: var(--heading); }
+html[data-theme='light'] .hero::before {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+}
+html[data-theme='light'] .hero .aurora { opacity: 0.45; }
+html[data-theme='light'] .hero__eyebrow { background: var(--green-50); border-color: var(--green-100); color: var(--green-800); }
+html[data-theme='light'] .hero h1 { color: var(--heading); }
+html[data-theme='light'] .hero__w--hot { background: linear-gradient(100deg, var(--green-600) 0%, #c98a00 50%, var(--green-600) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; }
+html[data-theme='light'] .hero__lead { color: var(--text); }
+html[data-theme='light'] .hero .btn--glass { background: var(--surface); border-color: var(--border-strong); color: var(--heading); backdrop-filter: none; }
+html[data-theme='light'] .hero .btn--glass:hover { background: var(--green-50); border-color: var(--green-700); color: var(--green-700); }
+html[data-theme='light'] .hero__frame {
+  background: var(--ash-2);
+  box-shadow:
+    0 40px 80px -40px rgba(20, 27, 43, 0.45),
+    0 0 0 1px var(--border),
+    0 0 0 10px rgba(57, 164, 96, 0.06);
+}
+html[data-theme='light'] .hero__seal { background: rgba(255, 255, 255, 0.88); border-color: var(--border); box-shadow: 0 18px 36px -18px rgba(20, 27, 43, 0.4); }
+html[data-theme='light'] .hero__seal text { fill: var(--navy-500); }
+html[data-theme='light'] .hero__seal b { color: var(--green-700); }
+html[data-theme='light'] .hero__seal small { color: var(--muted); }
+html[data-theme='light'] .hero__card { box-shadow: 0 24px 50px -24px rgba(20, 27, 43, 0.4); border: 1px solid var(--border); }
+html[data-theme='light'] .hero__card:hover { box-shadow: 0 30px 60px -24px rgba(20, 27, 43, 0.45); }
+html[data-theme='light'] .hero__count { color: var(--muted); }
+html[data-theme='light'] .hero__count b { color: var(--heading); }
+html[data-theme='light'] .hero__progress i { background: rgba(27, 35, 54, 0.12); }
+html[data-theme='light'] .hero__nav button { border-color: var(--border-strong); color: var(--heading); }
+
+/* Portal sign-in stage ---------------------------------------------------- */
+
+html[data-theme='light'] .portal-stage .aurora { opacity: 0.45; }
+html[data-theme='light'] .portal-stage { background: var(--ash); color: var(--heading); }
+html[data-theme='light'] .portal-stage::before {
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+}
+html[data-theme='light'] .portal-back { border-color: var(--border-strong); background: var(--surface); color: var(--heading); }
+html[data-theme='light'] .portal-back:hover { background: var(--green-50); border-color: var(--green-700); }
+html[data-theme='light'] .portal-back__icon { background: var(--green-50); color: var(--green-700); }
+html[data-theme='light'] .portal-intro h1 { color: var(--heading); }
+html[data-theme='light'] .portal-intro p { color: var(--text); }
+html[data-theme='light'] .portal-card { box-shadow: 0 24px 50px -30px rgba(20, 27, 43, 0.35), 0 0 0 1px var(--border); }
+
+/* "Dark" page sections ------------------------------------------------------ */
+
+html[data-theme='light'] .section--dark { background: var(--ash); color: var(--text); }
+html[data-theme='light'] .section--dark h1,
+html[data-theme='light'] .section--dark h2,
+html[data-theme='light'] .section--dark h3,
+html[data-theme='light'] .section--dark h4 { color: var(--heading); }
+html[data-theme='light'] .section--dark.section--mesh { background-color: var(--ash); background-image: var(--mesh-light); }
+html[data-theme='light'] .section--dark .eyebrow,
+html[data-theme='light'] .cta-band .eyebrow { color: var(--green-700); }
+html[data-theme='light'] .section--dark .btn--light { box-shadow: inset 0 0 0 1px var(--border-strong); }
+html[data-theme='light'] .section--dark .mosaic__cell { --photo-surface: var(--ash-2); }
+html[data-theme='light'] .ir-cta__text p { color: var(--text); }
+html[data-theme='light'] .ir-cta__points li { color: var(--heading); }
+html[data-theme='light'] .ir-cta__points svg { color: var(--green-600); }
+
+/* News strip -------------------------------------------------------------- */
+
+html[data-theme='light'] .marquee { background: var(--green-50); border-block-color: var(--green-100); }
+html[data-theme='light'] .marquee__item { color: var(--green-800); }
+html[data-theme='light'] .marquee__item::after { background: var(--gold-500); }
+
+/* Panels and cards ----------------------------------------------------------- */
+
+html[data-theme='light'] .admit-status {
+  background: var(--green-50);
+  background-image: radial-gradient(60% 120% at 100% 0%, rgba(57, 164, 96, 0.14), transparent 60%);
+  border: 1px solid var(--green-100);
+  color: var(--text);
+}
+html[data-theme='light'] .admit-status h2,
+html[data-theme='light'] .admit-status strong { color: var(--heading); }
+html[data-theme='light'] .admit-status__pill { background: var(--surface); box-shadow: inset 0 0 0 1px var(--green-200); color: var(--green-700); }
+html[data-theme='light'] .admit-status--closed .admit-status__pill { background: #fff4d6; box-shadow: inset 0 0 0 1px #f3dc9b; color: var(--gold-text); }
+html[data-theme='light'] .admit-status .btn--outline { border-color: var(--border-strong); color: var(--heading); }
+html[data-theme='light'] .admit-status .btn--outline:hover { border-color: var(--green-700); color: var(--green-700); }
+html[data-theme='light'] .about-quote { background: var(--ash); border: 1px solid var(--border); }
+html[data-theme='light'] .about-quote blockquote { color: var(--heading); }
+html[data-theme='light'] .about-quote--inline { border: 0; }
+html[data-theme='light'] .goals li { background: var(--ash); border: 1px solid var(--border); color: var(--text); }
+html[data-theme='light'] .goals span { color: var(--green-700); }
+html[data-theme='light'] .next-up {
+  background: var(--green-50);
+  background-image: radial-gradient(70% 140% at 0% 100%, rgba(57, 164, 96, 0.14), transparent 60%);
+  border: 1px solid var(--green-100);
+  color: var(--text);
+}
+html[data-theme='light'] .next-up__label { color: var(--gold-text); }
+html[data-theme='light'] .next-up h2,
+html[data-theme='light'] .next-up__count { color: var(--heading); }
+html[data-theme='light'] .next-up a { color: var(--green-700); }
+html[data-theme='light'] .next-up .agenda__date { box-shadow: inset 0 0 0 1px var(--border); }
+html[data-theme='light'] .next-up__count small { color: var(--muted); }
+html[data-theme='light'] .cta-band { background: var(--ash); border: 1px solid var(--border); color: var(--text); }
+html[data-theme='light'] .cta-band::after { background: radial-gradient(circle, rgba(57, 164, 96, 0.12), transparent 70%); }
+html[data-theme='light'] .cta-band__icon { background: #fff4d6; color: var(--gold-text); }
+html[data-theme='light'] .cta-band__eyebrow { color: var(--gold-text); }
+html[data-theme='light'] .cta-band h2 { color: var(--heading); }
+html[data-theme='light'] .cta-band .btn--glass { background: var(--surface); border-color: var(--border-strong); color: var(--heading); backdrop-filter: none; }
+html[data-theme='light'] .cta-band .btn--glass:hover { border-color: var(--green-700); color: var(--green-700); }
+html[data-theme='light'] .seat--lead { background: var(--green-50); border-color: var(--green-100); }
+html[data-theme='light'] .seat--lead .seat__avatar { background: var(--surface); color: var(--gold-text); }
+html[data-theme='light'] .seat--lead strong { color: var(--heading); }
+html[data-theme='light'] .seat--lead span:last-child { color: var(--muted); }
+html[data-theme='light'] .service { background: var(--ash); border: 1px solid var(--border); color: var(--text); }
+html[data-theme='light'] .service::after { background: radial-gradient(circle, rgba(57, 164, 96, 0.12), transparent 70%); }
+html[data-theme='light'] .service__icon { background: var(--green-50); color: var(--green-700); }
+html[data-theme='light'] .service strong { color: var(--heading); }
+html[data-theme='light'] .service__go { color: var(--green-700); }
+html[data-theme='light'] .news-keep__card--social { background: var(--ash); border: 1px solid var(--border); color: var(--text); }
+html[data-theme='light'] .news-keep__card--social > svg { color: var(--green-700); }
+html[data-theme='light'] .news-keep__card--social strong { color: var(--heading); }
+html[data-theme='light'] .news-keep__social a { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: var(--heading); }
+
+/* Library ---------------------------------------------------------------------- */
+
+html[data-theme='light'] .lib-topbar { background: var(--ash); border-bottom: 1px solid var(--border); color: var(--muted); }
+html[data-theme='light'] .lib-topbar a { color: var(--navy-500); }
+html[data-theme='light'] .lib-topbar a:hover { color: var(--green-700); }
+html[data-theme='light'] .lib-callout { border: 1px solid var(--border); background: var(--ash); color: var(--text); }
+html[data-theme='light'] .lib-callout > svg { color: var(--green-600); }
+html[data-theme='light'] .lib-callout h2 { color: var(--heading); }
+html[data-theme='light'] .lib-vision { border: 1px solid var(--border); background: var(--ash); color: var(--text); }
+html[data-theme='light'] .lib-vision h2 { color: var(--heading); }
+html[data-theme='light'] .lib-vision h2:not(:first-child) { border-top-color: var(--border); }
+html[data-theme='light'] .lib-footer__logo strong { color: var(--heading); }
+html[data-theme='light'] .lib-footer__logo small, html[data-theme='light'] .lib-footer__sched { color: var(--muted); }
+html[data-theme='light'] .lib-footer__sched::before { background: var(--border-strong); }
+html[data-theme='light'] .lib-footer__contact svg { color: var(--green-600); }
+html[data-theme='light'] .lib-footer .lib-hours th, html[data-theme='light'] .lib-footer .lib-hours td { border-color: var(--border); color: var(--text); }
+html[data-theme='light'] .lib-footer .lib-hours td { color: var(--heading); }
+html[data-theme='light'] .lib-footer .lib-hours tr.is-closed td, html[data-theme='light'] .lib-footer .lib-hours caption { color: var(--muted); }
+
+/* Footer ------------------------------------------------------------------- */
+
+html[data-theme='light'] .footer {
+  background-color: var(--ash);
+  background-image: radial-gradient(60% 80% at 100% 0%, rgba(57, 164, 96, 0.1), transparent 60%);
+  border-top: 1px solid var(--border);
+  color: var(--text);
+}
+html[data-theme='light'] .footer a { color: var(--navy-500); }
+html[data-theme='light'] .footer a:hover { color: var(--green-700); }
+html[data-theme='light'] .footer__logo { box-shadow: inset 0 0 0 1px var(--border); }
+html[data-theme='light'] .footer__motto { color: var(--gold-text); }
+html[data-theme='light'] .footer__group h3,
+html[data-theme='light'] .footer__follow h3 { color: var(--heading); }
+html[data-theme='light'] .footer__group ul a::before { background: var(--green-600); }
+html[data-theme='light'] .footer__follow { border-top-color: var(--border); }
+html[data-theme='light'] .footer__social-link { background: var(--surface); border-color: var(--border); color: var(--heading) !important; }
+html[data-theme='light'] .footer__social-icon { background: var(--green-50); color: var(--green-700); }
+html[data-theme='light'] .footer__social-link:hover,
+html[data-theme='light'] .footer__social-link:focus-visible {
+  background: color-mix(in srgb, var(--brand) 8%, var(--surface));
+  border-color: color-mix(in srgb, var(--brand) 35%, var(--surface));
+  color: var(--heading) !important;
+}
+html[data-theme='light'] .footer__social-link:hover .footer__social-icon,
+html[data-theme='light'] .footer__social-link:focus-visible .footer__social-icon,
+html[data-theme='light'] .footer__social-link--instagram:hover .footer__social-icon,
+html[data-theme='light'] .footer__social-link--instagram:focus-visible .footer__social-icon {
+  background: var(--brand); color: #fff;
+}
+html[data-theme='light'] .footer__social-link--x { --brand: #0f1419; }
+html[data-theme='light'] .footer__social-link--tiktok:hover .footer__social-icon,
+html[data-theme='light'] .footer__social-link--tiktok:focus-visible .footer__social-icon { background: #010101; color: #fff; }
+html[data-theme='light'] .footer__social-link:focus-visible { outline-color: var(--green-700); }
+html[data-theme='light'] .footer__chip { background: var(--surface); border-color: var(--border); }
+html[data-theme='light'] .footer__chip:hover { background: var(--green-50); }
+html[data-theme='light'] .footer__chip svg { color: var(--green-600); }
+html[data-theme='light'] .footer__bottom { border-top-color: var(--border); color: var(--muted); }

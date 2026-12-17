@@ -3,6 +3,7 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { NAV, SITE, CONTACT } from '../data/site.js';
 import { Icon } from './Icons.jsx';
 import LanguageSelector from './LanguageSelector.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 
 /** A quiet line of practical details above the header: today's date, then how to reach the College. */
 function TopBar() {
@@ -28,8 +29,8 @@ function TopBar() {
           </li>
         </ul>
         <LanguageSelector />
+        <ThemeToggle />
         <div className="topbar__aside">
-          <span className="topbar__place"><Icon name="pin" size={14} />Assin Fosu, Central Region</span>
           <ul className="topbar__social" aria-label="Follow the College">
             {CONTACT.social.map((item) => (
               <li key={item.label}>

@@ -1,0 +1,12 @@
+.pill-bar { display: flex; align-items: center; gap: .45rem; min-width: 0; width: 100%; margin-block: .75rem 1.5rem; }
+.pill-track { overflow-x: auto; min-width: 0; overscroll-behavior-x: contain; scrollbar-width: none; }
+.pill-track::-webkit-scrollbar { display: none; }
+.pill-track > div { display: flex; width: max-content; gap: .5rem; padding: 4px; }
+.pill-bar button { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; padding: .5rem 1rem; border: 1px solid var(--green-200); border-radius: 999px; background: white; color: var(--green-800); font: 600 .9rem/1.25 var(--font-body); white-space: nowrap; cursor: pointer; }
+.pill-bar button:hover { background: var(--green-50); }
+.pill-bar button[aria-pressed=true] { background: var(--green-700); color: white; border-color: var(--green-700); }
+.pill-bar button:focus-visible { outline: 2px solid var(--gold-500); outline-offset: 2px; }
+.pill-bar .pill-arrow { flex: 0 0 40px; padding: 0; }
+.pill-arrow:first-child svg { transform: rotate(180deg); }
+.pill-arrow:disabled { opacity: .5; cursor: default; }
+@media (prefers-reduced-motion: no-preference) { .pill-track { scroll-behavior: smooth; } }

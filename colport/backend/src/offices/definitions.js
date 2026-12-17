@@ -908,6 +908,45 @@ const resources = [
   }
 ];
 
+/*
+ * Lectures: a lecturer's own courses and timetable, read-only. Allocations and
+ * timetable slots name the lecturer as text, so a record is theirs when it
+ * carries both their first and last name. Heads of department and Academic
+ * Affairs keep the records; lecturers see what they have been given.
+ */
+const lecturerScope = async (req, { prisma }) => {
+  const admin = await prisma.admin.findFirst({
+    where: { id: req.user.id, collegeId: req.collegeId },
+    select: { firstName: true, lastName: true }
+  });
+  const names = [admin?.firstName, admin?.lastName].map((name) => String(name || '').trim()).filter(Boolean);
+  if (!names.length) throw new ValidationError('Your staff record has no name. Ask Registry to update it, then try again.', 403);
+  return { AND: names.map((name) => ({ lecturer: { contains: name, mode: 'insensitive' } })) };
+};
+
+const lecturerView = (key, overrides) => {
+  const { validate, ...base } = resources.find((resource) => resource.key === key);
+  return { ...base, viewOf: key, office: 'lecturer', write: [], read: ['lecturer'], scope: lecturerScope, ...overrides };
+};
+
+resources.push(
+  lecturerView('timetable', {
+    key: 'my-lectures',
+    singular: 'Lecture',
+    title: 'My lecture timetable',
+    columns: ['courseCode', 'courseTitle', 'day', 'startTime', 'endTime', 'venue', 'level', 'semester', 'status'],
+    orderBy: [{ semester: 'asc' }, { day: 'asc' }, { startTime: 'asc' }]
+  }),
+  lecturerView('allocations', {
+    key: 'my-courses',
+    singular: 'Course',
+    title: 'My courses',
+    columns: ['courseCode', 'courseTitle', 'level', 'semester', 'creditHours', 'academicYear', 'department', 'status'],
+    openStatuses: ['Proposed'],
+    orderBy: [{ academicYear: 'desc' }, { semester: 'asc' }, { courseCode: 'asc' }]
+  })
+);
+
 const byKey = new Map(resources.map((resource) => [resource.key, resource]));
 
 module.exports = { resources, byKey, LEADERSHIP };

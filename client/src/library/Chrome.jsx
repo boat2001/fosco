@@ -7,8 +7,8 @@ import { LIB_NAV, LIBRARY } from './content.js';
 import { groupWeek, activeWeek, useOpenStatus, SCHEDULES } from './hours.js';
 import { MAIN_SITE, to } from './base.js';
 import seed from './seed.json';
-import { LOCAL_TARGETS, SearchBox } from './SearchBox.jsx';
 import LanguageSelector from '../components/LanguageSelector.jsx';
+import ThemeToggle from '../components/ThemeToggle.jsx';
 
 // ---- Settings, loaded once and shared by every page --------------------------
 
@@ -86,8 +86,8 @@ function TopBar() {
   return (
     <div className="lib-topbar">
       <div className="container lib-topbar__inner">
-        <OpenBadge />
         <LanguageSelector />
+        <ThemeToggle />
         <ul className="lib-topbar__links">
           <li><MainSiteLink href="/"><Icon name="arrowRight" size={13} className="lib-flip" />{SITE.short} main site</MainSiteLink></li>
           <li><MainSiteLink href="/portal"><Icon name="user" size={13} />Portal</MainSiteLink></li>
@@ -195,14 +195,12 @@ function Brand() {
 
 export function LibHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const { pathname } = useLocation();
   const burger = useRef(null);
-  const searchBtn = useRef(null);
   const closeBtn = useRef(null);
 
-  useEffect(() => { setMenuOpen(false); setSearchOpen(false); }, [pathname]);
+  useEffect(() => { setMenuOpen(false); }, [pathname]);
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
     onScroll();
@@ -234,22 +232,6 @@ export function LibHeader() {
     };
   }, [menuOpen]);
 
-  // The search panel closes on Escape and hands focus back to its button.
-  useEffect(() => {
-    if (!searchOpen) return undefined;
-    const onKey = (e) => { if (e.key === 'Escape') { setSearchOpen(false); searchBtn.current?.focus(); } };
-    // It overlays the page, so a press anywhere outside it closes it.
-    const onPointerDown = (e) => {
-      if (e.target.closest('#lib-header-search') || searchBtn.current?.contains(e.target)) return;
-      setSearchOpen(false);
-    };
-    document.addEventListener('keydown', onKey);
-    document.addEventListener('pointerdown', onPointerDown);
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.removeEventListener('pointerdown', onPointerDown);
-    };
-  }, [searchOpen]);
 
   const closeMenu = () => { setMenuOpen(false); burger.current?.focus(); };
 
@@ -266,18 +248,6 @@ export function LibHeader() {
             </ul>
           </nav>
           <div className="lib-header__actions">
-            <button
-              ref={searchBtn}
-              type="button"
-              className={`lib-icon-btn lib-search-btn${searchOpen ? ' is-on' : ''}`}
-              aria-expanded={searchOpen}
-              aria-controls="lib-header-search"
-              aria-label={searchOpen ? 'Close search' : 'Search the library'}
-              onClick={() => setSearchOpen((v) => !v)}
-            >
-              <Icon name={searchOpen ? 'close' : 'search'} size={18} />
-              <span className="lib-search-btn__label" aria-hidden="true">{searchOpen ? 'Close' : 'Search'}</span>
-            </button>
             <Link to={to('/ask')} className="btn btn--primary lib-header__cta"><Icon name="chat" size={16} />Ask a Librarian</Link>
             {/* Desktop only: on phones the menu carries the sign-in link at its foot. */}
             <Link to={to('/admin')} className="lib-icon-btn lib-admin-btn" aria-label="Admin sign-in" title="Admin sign-in"><Icon name="lock" size={17} /></Link>
@@ -294,13 +264,6 @@ export function LibHeader() {
             </button>
           </div>
         </div>
-        {searchOpen && (
-          <div className="lib-header-search" id="lib-header-search">
-            <div className="container">
-              <SearchBox targets={LOCAL_TARGETS} tone="light" autoFocus id="lib-header" onDone={() => setSearchOpen(false)} />
-            </div>
-          </div>
-        )}
       </header>
       {menuOpen && (
         <div className="lib-drawer" onClick={(e) => { if (e.target === e.currentTarget) closeMenu(); }}>
@@ -320,9 +283,7 @@ export function LibHeader() {
                 </div>
               )
             )}
-            {/* Search and Ask a Librarian follow straight after the menu; staff sign-in sits at the foot. */}
             <div className="lib-drawer__actions">
-              <SearchBox targets={LOCAL_TARGETS.slice(0, 1)} tone="light" id="lib-drawer" onDone={() => setMenuOpen(false)} />
               <Link to={to('/ask')} className="btn btn--primary btn--block"><Icon name="chat" size={16} />Ask a Librarian</Link>
               <MainSiteLink href="/" className="lib-drawer__back">← {SITE.name}</MainSiteLink>
             </div>

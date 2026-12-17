@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react';
+import { FilterPills } from '../../components/FilterPills.jsx';
+import { useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icons.jsx';
 import { useAsync } from '../../hooks.js';
@@ -78,13 +79,11 @@ function ResultRow({ book }) {
 }
 
 export function Catalogue() {
-  useLibraryMeta('Books Catalogue', 'Search the FOSCO Library catalogue by title, author, subject, ISBN or call number.');
+  useLibraryMeta('Books Catalogue', 'Browse the FOSCO Library catalogue by title, author, subject, ISBN or call number.');
   const { settings } = useSettings();
   const [params, setParams] = useSearchParams();
   const q = params.get('q') || '';
-  const [draft, setDraft] = useState(q);
   const [showFilters, setShowFilters] = useState(false);
-  useEffect(() => setDraft(q), [q]);
 
   const query = {
     q,
@@ -106,10 +105,6 @@ export function Catalogue() {
     if (name !== 'offset') next.delete('offset');
     setParams(next);
   };
-  const submit = (e) => {
-    e.preventDefault();
-    set('q', draft.trim());
-  };
   const active = FACETS.filter(([f]) => query[f]).map(([f]) => [f, query[f]]);
   const pages = data ? Math.ceil(data.total / PAGE) : 0;
   const pageNo = Math.floor(query.offset / PAGE) + 1;
@@ -117,12 +112,7 @@ export function Catalogue() {
   return (
     <>
       <LibBanner title="Books Catalogue" crumbs={[{ label: 'Find Materials' }, { label: 'Books Catalogue' }]}>
-        <form className="lib-catsearch" role="search" onSubmit={submit}>
-          <Icon name="search" size={20} />
-          <label htmlFor="lib-cat-q" className="sr-only">Search the catalogue</label>
-          <input id="lib-cat-q" type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder="Title, author, subject, ISBN or call number" autoComplete="off" />
-          <button type="submit" className="btn btn--primary">Search</button>
-        </form>
+        <FilterPills label="Book format" options={data?.facets?.format || []} value={query.format} onChange={v => set('format', v)} />
       </LibBanner>
 
       <section className="section lib-cat">
@@ -136,7 +126,7 @@ export function Catalogue() {
               <input type="checkbox" checked={query.available === '1'} onChange={(e) => set('available', e.target.checked ? '1' : '')} />
               <span>Available now</span>
             </label>
-            {FACETS.map(([name, label]) => (
+            {FACETS.filter(([name]) => name !== 'format').map(([name, label]) => (
               <Facet key={name} name={name} label={label} value={query[name]} options={data?.facets?.[name] || []} onChange={set} />
             ))}
             <button type="button" className="btn btn--primary btn--block lib-cat__done" onClick={() => setShowFilters(false)}>Show results</button>

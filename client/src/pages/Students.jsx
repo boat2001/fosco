@@ -2,22 +2,24 @@ import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import NotFound from './NotFound.jsx';
 import { api } from '../api.js';
-import { PageLayout, Block, LinkCards, Note } from '../components/PageLayout.jsx';
+import { PageLayout, Block, LinkCards, Note, Intro, Steps, CtaBand } from '../components/PageLayout.jsx';
 import { Icon } from '../components/Icons.jsx';
-import { Img } from '../components/Img.jsx';
 import { PeopleGrid } from '../components/People.jsx';
-import { CONTACT } from '../data/site.js';
+import { COUNSELLOR, PEOPLE } from '../data/people.js';
+import { CONTACT, SITE } from '../data/site.js';
 import {
-  CLUBS, CONCERN_PLACES, CONCERN_TYPES, CONCERN_WORD_LIMIT, COUNSELLING, DOWNLOADS, FEES, HALLS, SRC, USEFUL_LINKS,
+  CLUBS, CLUBS_IMAGE, CLUBS_STEPS, CONCERN_PLACES, CONCERN_TYPES, CONCERN_WORD_LIMIT, COUNSELLING, FEES, HALLS, SRC,
 } from '../data/students.js';
 
 const fmt = (iso, options) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', options);
 
-function FeatureGrid({ items }) {
+/** Icon cards. `numbered` adds a running 01, 02… to each. */
+export function FeatureGrid({ items, numbered = false }) {
   return (
-    <div className="features">
-      {items.map((f) => (
+    <div className={`features${numbered ? ' features--numbered' : ''}`}>
+      {items.map((f, i) => (
         <article key={f.title} className="feature">
+          {numbered && <span className="feature__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>}
           <div className="card-head">
             <span className="feature__icon"><Icon name={f.icon} size={20} /></span>
             <h3>{f.title}</h3>
@@ -29,7 +31,47 @@ function FeatureGrid({ items }) {
   );
 }
 
+/** Questions that open in place. */
+export function Faq({ items }) {
+  return (
+    <div className="faq">
+      {items.map((f) => (
+        <details key={f.q}>
+          <summary>{f.q}<Icon name="plus" size={18} /></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  );
+}
+
+/* Halls ------------------------------------------------------------------------ */
+
 const hallSlug = (hall) => hall.name.toLowerCase().replace(/\s+/g, '-');
+const hallStyle = (hall) => ({ '--hall': hall.primary, '--hall-secondary': hall.secondary });
+
+function HallCards({ halls, compact = false }) {
+  return (
+    <ul className={`hall-cards${compact ? ' hall-cards--compact' : ''}`}>
+      {halls.map((hall) => (
+        <li key={hall.name} style={hallStyle(hall)}>
+          <Link className="hall-card" to={`/halls/${hallSlug(hall)}`}>
+            <span className="hall-card__band" aria-hidden="true">
+              <span className="hall-card__crest">{hall.name[0]}</span>
+            </span>
+            <span className="hall-card__body">
+              <strong>{hall.name} Hall</strong>
+              <span className="hall-card__colours">
+                <span className="swatches" aria-hidden="true"><i /><i /></span>{hall.colours}
+              </span>
+              <span className="hall-card__more">Visit the hall <Icon name="arrowRight" size={14} /></span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export function HallDetail() {
   const { hallSlug: slug } = useParams();
@@ -37,13 +79,19 @@ export function HallDetail() {
   if (!hall) return <NotFound />;
   const staff = hall.staff || (slug === 'essah' ? [{ id: 'emmanuel-adjei', role: 'Hall Master' }] : []);
   const executives = hall.executives || (hall.president ? [{ ...hall.president, role: 'Hall President' }] : []);
+  const others = HALLS.halls.filter((h) => h !== hall);
   return (
     <PageLayout title={`${hall.name} Hall`} description={hall.info} crumbs={[{ label: 'Students' }, { label: 'Halls', href: '/halls' }, { label: `${hall.name} Hall` }]}>
-      <Block eyebrow="Hall life" title={`Welcome to ${hall.name} Hall`}>
-        <span className="hall__crest" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }} aria-hidden="true">{hall.name[0]}</span>
-        <p><strong>Hall colours:</strong> {hall.colours}</p>
-        <p>{hall.info}</p>
-      </Block>
+      <section className="hall-hero" style={hallStyle(hall)} aria-labelledby="hall-title">
+        <span className="hall-hero__crest" aria-hidden="true">{hall.name[0]}</span>
+        <div className="hall-hero__copy">
+          <span className="hall-hero__eyebrow">One of four halls of residence</span>
+          <h2 id="hall-title">Welcome to {hall.name} Hall</h2>
+          <p>{hall.info}</p>
+          <p className="hall-hero__colours"><span className="swatches" aria-hidden="true"><i /><i /></span><strong>Hall colours:</strong> {hall.colours}</p>
+        </div>
+      </section>
+
       <Block id="hall-staff" eyebrow="Student welfare" title="Hall staff">
         {staff.length ? <PeopleGrid entries={staff} /> : <Note title="Hall staff">The current hall staff profiles are awaiting publication. Contact the College for hall enquiries.</Note>}
       </Block>
@@ -51,6 +99,7 @@ export function HallDetail() {
         {executives.length ? <PeopleGrid entries={executives} /> : <Note title="Student executive profiles">The current student executive names and photographs are awaiting publication.</Note>}
       </Block>
       <Block eyebrow="Living on campus" title="Facilities and support"><FeatureGrid items={HALLS.facilities} /></Block>
+      <Block eyebrow="The other halls" title="Meet the rest of the family"><HallCards halls={others} compact /></Block>
       <Block><LinkCards items={[
         { label: 'All halls', href: '/halls', icon: 'building', text: 'Explore the four residential communities.' },
         { label: 'Guidance & counselling', href: '/counselling', icon: 'heart', text: 'Support for your studies and wellbeing.' },
@@ -59,44 +108,30 @@ export function HallDetail() {
   );
 }
 
-/* Halls ------------------------------------------------------------------------ */
-
 export function Halls() {
   return (
     <PageLayout title="Halls of Residence" description="A fully residential campus, where every student lives in one of the College’s four halls.">
-      <Block>
-        <div className="about-intro">
-          <div>
-            <span className="eyebrow">Living on campus</span>
-            <h2>Your home for four years</h2>
-            <p className="about-lead">
-              Foso College of Education is fully residential. The College has two blocks of residential facilities —
-              one for men and one for women — divided into four halls.
-            </p>
-            <p>
-              Much of your time as a student is spent on campus, so hall life is at the heart of the FOSCO
-              experience: studying together, worshipping together, and building friendships that last a career.
-            </p>
-          </div>
-          <div className="framed">
-            <Img src={HALLS.image} alt="Students on the Foso College of Education campus" loading="lazy" />
-          </div>
-        </div>
-      </Block>
+      <Intro
+        id="halls-intro"
+        eyebrow="Living on campus"
+        title="Your home for four years"
+        lead="Foso College of Education is fully residential. The College has two blocks of residential facilities — one for men and one for women — divided into four halls."
+        image={HALLS.image}
+        imageAlt="FOSCO students on the College lawn"
+        stats={[
+          { value: '4', label: 'Halls of residence' },
+          { value: '2', label: 'Residential blocks, for men and for women' },
+          { value: SITE.established, label: 'Students living on campus since' },
+        ]}
+      >
+        <p>
+          Much of your time as a student is spent on campus, so hall life is at the heart of the FOSCO
+          experience: studying together, worshipping together, and building friendships that last a career.
+        </p>
+      </Intro>
 
-      <Block eyebrow="The four halls" title="Obiri Yeboah, Aboabo, Quayson and Essah" text="Each hall has its own colours and a shared place in campus life.">
-        <ul className="halls">
-          {HALLS.halls.map((hall) => (
-            <li key={hall.name} className="hall" style={{ '--hall': hall.primary, '--hall-secondary': hall.secondary }}>
-              <Link className="hall__open" to={`/halls/${hallSlug(hall)}`}>
-                <span className="hall__crest" aria-hidden="true">{hall.name[0]}</span>
-                <strong>{hall.name} Hall</strong>
-                <span>{hall.colours}</span>
-                <span className="hall__more">View hall information <Icon name="arrowRight" size={14} /></span>
-              </Link>
-            </li>
-          ))}
-        </ul>
+      <Block eyebrow="The four halls" title="Obiri Yeboah, Aboabo, Quayson and Essah" text="Each hall has its own colours and a shared place in campus life. Choose one to meet its staff and student executives.">
+        <HallCards halls={HALLS.halls} />
       </Block>
 
       <Block eyebrow="Facilities" title="Everything close at hand">
@@ -122,40 +157,50 @@ export function Halls() {
 export function StudentCouncil() {
   return (
     <PageLayout title="Students’ Representative Council" description="The elected voice of FOSCO students.">
-      <Block id="src-executives" eyebrow="Student leadership" title="Meet the SRC executives">
-        {SRC.executives.length ? <PeopleGrid entries={SRC.executives} /> : (
-          <div className="src-executives">
-            {SRC.offices.map((role) => <article className="src-executive" key={role}>
-              <span className="feature__icon" aria-hidden="true"><Icon name="user" size={24} /></span>
-              <h3>{role}</h3><p>Name and photograph awaiting publication.</p>
-            </article>)}
-          </div>
-        )}
-      </Block>
-      <Block>
-        <div>
-          <div>
-            <span className="eyebrow">SRC</span>
-            <h2>By students, for students</h2>
-            <p className="about-lead">
-              The Students’ Representative Council (SRC) represents every student at Foso College of Education. Its
-              executives are elected by students to speak for them, look after their welfare and bring campus life
-              to life.
-            </p>
-            <p>The SRC works with College management through the Students’ Affairs office.</p>
-          </div>
-        </div>
-      </Block>
+      <Intro
+        id="src-intro"
+        eyebrow="Students’ Representative Council"
+        title="By students, for students"
+        lead="The SRC represents every student at Foso College of Education. Its executives are elected by students to speak for them, look after their welfare and bring campus life to life."
+        image={SRC.image}
+        imageAlt="FOSCO students in College colours"
+        badge={<><strong>{SRC.offices.length}</strong> elected offices</>}
+        actions={<>
+          <Link className="btn btn--primary" to="/report-a-concern"><Icon name="chat" size={16} /> Raise an issue</Link>
+          <Link className="btn btn--outline" to="/notices">SRC notices</Link>
+        </>}
+      >
+        <p>The SRC works with College management through the Students’ Affairs office.</p>
+      </Intro>
 
       <Block eyebrow="What the SRC does" title="Four jobs, one council">
-        <FeatureGrid items={SRC.roles} />
+        <FeatureGrid items={SRC.roles} numbered />
       </Block>
 
+      <Block id="src-executives" eyebrow="Student leadership" title="Meet the SRC executives"
+        text={SRC.executives.length ? undefined : 'Names and photographs appear here once the College publishes the current executive.'}>
+        {SRC.executives.length ? <PeopleGrid entries={SRC.executives} /> : (
+          <ul className="seats">
+            {SRC.offices.map((role, i) => (
+              <li className={`seat${i === 0 ? ' seat--lead' : ''}`} key={role}>
+                <span className="seat__avatar" aria-hidden="true"><Icon name="user" size={i === 0 ? 34 : 24} /></span>
+                <strong>{role}</strong>
+                <span>To be announced</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Block>
+
+      <Block eyebrow="Get involved" title="How your voice is heard">
+        <Steps items={SRC.steps} />
+      </Block>
 
       <Block>
         <LinkCards
           items={[
             { label: 'Clubs & societies', href: '/clubs-and-societies', icon: 'users', text: 'Find your people on campus.' },
+            { label: 'Halls of residence', href: '/halls', icon: 'building', text: 'Hall staff and student executives.' },
             { label: 'Noticeboard', href: '/notices', icon: 'bell', text: 'SRC and College announcements.' },
           ]}
         />
@@ -270,29 +315,48 @@ export function Fees() {
 /* Clubs & societies -------------------------------------------------------------- */
 
 export function Clubs() {
+  const groups = CLUBS.reduce((n, c) => n + c.examples.length, 0);
   return (
     <PageLayout title="Clubs & Societies" description="Faith, debate, music, sport and service — there is a place for everyone at FOSCO.">
-      <div className="clubs">
-        {CLUBS.map((c, i) => (
-          <article key={c.title} className="club" data-tone={i % 3}>
-            <div className="card-head">
-              <span className="club__icon"><Icon name={c.icon} size={22} /></span>
-              <h2>{c.title}</h2>
-            </div>
-            <p>{c.text}</p>
-            <ul className="chips chips--soft">{c.examples.map((e) => <li key={e}>{e}</li>)}</ul>
-          </article>
-        ))}
-      </div>
+      <Intro
+        id="clubs-intro"
+        eyebrow="Beyond the classroom"
+        title="Find your people"
+        lead="Faith, debate, music, sport and service — there is a place for everyone at FOSCO."
+        image={CLUBS_IMAGE}
+        imageAlt="FOSCO students building models together in class"
+        stats={[
+          { value: CLUBS.length, label: 'Kinds of club and society' },
+          { value: `${groups}+`, label: 'Groups to explore' },
+        ]}
+      >
+        <p>Clubs are where trainee teachers practise leading, organising and performing — the same skills a classroom asks of you.</p>
+      </Intro>
 
-      <Note title="Joining or starting a club">
-        To join a club, or to start a new club or society, speak to the SRC or the Students’ Affairs office.
-      </Note>
+      <Block eyebrow="Clubs & societies" title="Something for every interest">
+        <div className="clubs">
+          {CLUBS.map((c, i) => (
+            <article key={c.title} className="club" data-tone={i % 3}>
+              <div className="card-head">
+                <span className="club__icon"><Icon name={c.icon} size={22} /></span>
+                <h3>{c.title}</h3>
+              </div>
+              <p>{c.text}</p>
+              <ul className="chips chips--soft">{c.examples.map((e) => <li key={e}>{e}</li>)}</ul>
+            </article>
+          ))}
+        </div>
+      </Block>
+
+      <Block eyebrow="Getting started" title="Joining or starting a club">
+        <Steps items={CLUBS_STEPS} />
+      </Block>
 
       <Block>
         <LinkCards
           items={[
             { label: 'SRC', href: '/src', icon: 'flag', text: 'Your elected student representatives.' },
+            { label: 'Noticeboard', href: '/notices', icon: 'bell', text: 'Club fairs, trials and meetings.' },
             { label: 'Gallery', href: '/gallery', icon: 'camera', text: 'Campus life in pictures.' },
           ]}
         />
@@ -304,46 +368,81 @@ export function Clubs() {
 /* Support: counselling and concerns ------------------------------------------------- */
 
 export function Counselling() {
+  const counsellor = PEOPLE[COUNSELLOR.id];
   return (
     <PageLayout title="Guidance & Counselling" description="Confidential support for your studies, your wellbeing and your future.">
-      <Block id="college-counsellor" eyebrow="Guidance & counselling" title="Meet your counsellor">
-        <PeopleGrid entries={[{ id: COUNSELLING.counsellorId, role: 'College Counsellor' }]} />
-      </Block>
-      <Block>
-        <div className="about-intro">
-          <div>
-            <span className="eyebrow">You are not alone</span>
-            <h2>Someone to talk to</h2>
-            <p className="about-lead">
-              The Counselling Unit, based in the Department of Education Studies, provides support services to both
-              students and staff.
-            </p>
-            <p>
-              Whether you are struggling with a course, finding it hard to settle in, or carrying something heavier,
-              talking to someone early makes a difference. Conversations with a counsellor are confidential.
-            </p>
-          </div>
-          <div className="contact-stack">
-            <a href={CONTACT.phoneHref} className="contact-stack__item">
-              <span className="feature__icon"><Icon name="phone" size={20} /></span>
-              <span><small>Call the College</small>{CONTACT.phone}</span>
-            </a>
-            <div className="contact-stack__item">
-              <span className="feature__icon"><Icon name="pin" size={20} /></span>
-              <span><small>Visit</small>Counselling Unit, Education Studies</span>
-            </div>
-            <Link to="/report-a-concern" className="contact-stack__item">
-              <span className="feature__icon"><Icon name="chat" size={20} /></span>
-              <span><small>Write to us</small>Report a concern</span>
-            </Link>
+      <Intro
+        id="counselling-intro"
+        eyebrow="You are not alone"
+        title="Someone to talk to"
+        lead="The Counselling Unit, based in the Department of Education Studies, provides support services to both students and staff."
+        image={COUNSELLING.image}
+        imageAlt="A student talking with staff at a table"
+        actions={<>
+          <a className="btn btn--primary" href={CONTACT.phoneHref}><Icon name="phone" size={16} /> Call the College</a>
+          <Link className="btn btn--outline" to="/report-a-concern">Write to us instead</Link>
+        </>}
+      >
+        <p>
+          Whether you are struggling with a course, finding it hard to settle in, or carrying something heavier,
+          talking to someone early makes a difference.
+        </p>
+        <ul className="assurances">
+          <li><Icon name="lock" size={16} />Confidential</li>
+          <li><Icon name="users" size={16} />For students and staff</li>
+          <li><Icon name="pin" size={16} />Education Studies</li>
+        </ul>
+      </Intro>
+
+      <Block id="college-counsellor" eyebrow="Meet your counsellor" title={counsellor?.name || 'College Counsellor'}>
+        <div className="counsellor">
+          <PeopleGrid entries={[COUNSELLOR]} />
+          <div className="counsellor__about">
+            <blockquote>{COUNSELLING.focus}</blockquote>
+            <ul className="contact-stack">
+              <li><a href={CONTACT.phoneHref} className="contact-stack__item">
+                <span className="feature__icon"><Icon name="phone" size={20} /></span>
+                <span><small>Call the College</small>{CONTACT.phone}</span>
+              </a></li>
+              <li><div className="contact-stack__item">
+                <span className="feature__icon"><Icon name="pin" size={20} /></span>
+                <span><small>Visit</small>Counselling Unit, Education Studies</span>
+              </div></li>
+              <li><Link to="/report-a-concern" className="contact-stack__item">
+                <span className="feature__icon"><Icon name="chat" size={20} /></span>
+                <span><small>Write to us</small>Report a concern</span>
+              </Link></li>
+            </ul>
           </div>
         </div>
       </Block>
 
       <Block eyebrow="How we can help" title="What counselling covers">
-        <FeatureGrid items={COUNSELLING.areas} />
+        <FeatureGrid items={COUNSELLING.areas} numbered />
       </Block>
 
+      <Block eyebrow="How it works" title="Three steps, at your pace">
+        <Steps items={COUNSELLING.steps} />
+      </Block>
+
+      <Block className="faq-block">
+        <div className="faq-split">
+          <div>
+            <span className="eyebrow">Questions</span>
+            <h2>Good to know</h2>
+            <p>Anything else on your mind? Call the College and ask for the Counselling Unit.</p>
+          </div>
+          <Faq items={COUNSELLING.faqs} />
+        </div>
+      </Block>
+
+      <Block>
+        <CtaBand icon="alert" eyebrow="Urgent help" title="Is someone in danger right now?"
+          text="Don’t wait for a reply. Call the College or tell the nearest member of staff or security.">
+          <a className="btn btn--light" href={CONTACT.phoneHref}><Icon name="phone" size={16} /> {CONTACT.phone}</a>
+          <Link className="btn btn--glass" to="/report-a-concern">Report a concern</Link>
+        </CtaBand>
+      </Block>
     </PageLayout>
   );
 }
@@ -445,42 +544,6 @@ export function ReportConcern() {
           <Link to="/counselling" className="report__link">Need to talk to someone instead? <strong>Guidance & counselling</strong> <Icon name="arrowRight" size={14} /></Link>
         </aside>
       </div>
-    </PageLayout>
-  );
-}
-
-/* Downloads & links ---------------------------------------------------------------- */
-
-export function Downloads() {
-  return (
-    <PageLayout title="Downloads & Links" description="Official documents and the online services students and applicants use most.">
-      <Block eyebrow="Documents" title="Downloads">
-        <ul className="downloads">
-          {DOWNLOADS.map((d) => (
-            <li key={d.href}>
-              <Link to={d.href}>
-                <span className="downloads__type">PDF</span>
-                <span className="downloads__text"><strong>{d.title}</strong><small>{d.text}</small></span>
-                <Icon name="download" size={18} />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </Block>
-
-      <Block eyebrow="Online services" title="Useful links">
-        <LinkCards items={USEFUL_LINKS.map((l) => ({ label: l.title, href: l.href, icon: l.icon, text: l.text }))} />
-      </Block>
-
-      <Block eyebrow="Rules and guidance" title="More resources">
-        <LinkCards
-          items={[
-            { label: 'College policies', href: '/policies', icon: 'shield', text: 'Admission, assessment, conduct, finance and more.' },
-            { label: 'Student handbook', href: '/student_handbook', icon: 'book', text: 'Your guide to College life.' },
-            { label: 'Noticeboard', href: '/notices', icon: 'bell', text: 'The latest notices from College offices.' },
-          ]}
-        />
-      </Block>
     </PageLayout>
   );
 }

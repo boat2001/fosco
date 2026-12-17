@@ -42,6 +42,7 @@ const seed = async () => {
     { role: 'registry', email: 'registry@fosco.edu', firstName: 'Vida', lastName: 'Adu', title: 'Mrs.', staffType: 'lecturer' },
     // Offices served by /api/offices; one account each so every dashboard can be tried.
     { role: 'academic', email: 'academic@fosco.edu', firstName: 'Comfort', lastName: 'Ansah', title: 'Dr.', staffType: 'lecturer' },
+    { role: 'lecturer', email: 'lecturer@fosco.edu', firstName: 'Kojo', lastName: 'Antwi', title: 'Mr.', staffType: 'lecturer', department: 'Science' },
     { role: 'hod', email: 'hod.science@fosco.edu', firstName: 'Isaac', lastName: 'Ofori', title: 'Mr.', staffType: 'lecturer', department: 'Science' },
     { role: 'quality_assurance', email: 'qa@fosco.edu', firstName: 'Gifty', lastName: 'Amponsah', title: 'Mrs.', staffType: 'administrator' },
     { role: 'sts', email: 'sts@fosco.edu', firstName: 'Samuel', lastName: 'Darko', title: 'Mr.', staffType: 'lecturer' },
@@ -103,6 +104,23 @@ const seed = async () => {
       create: createData
     });
     adminRecords.push(adminRecord);
+  }
+
+  // Sample teaching for the seeded lecturer, so Adboard's Lectures section has something to show.
+  const sampleLecturer = 'Mr. Kojo Antwi';
+  if (!(await prisma.courseAllocation.findFirst({ where: { collegeId: college.code, lecturer: sampleLecturer } }))) {
+    await prisma.courseAllocation.createMany({
+      data: [
+        { collegeId: college.code, department: 'Science', courseCode: 'EBS 211', courseTitle: 'Teaching Integrated Science', lecturer: sampleLecturer, level: '200', semester: 'First', creditHours: 3, academicYear: '2026/2027', status: 'Confirmed' },
+        { collegeId: college.code, department: 'Science', courseCode: 'EBS 312', courseTitle: 'Physics for Basic Schools', lecturer: sampleLecturer, level: '300', semester: 'First', creditHours: 2, academicYear: '2026/2027', status: 'Proposed' }
+      ]
+    });
+    await prisma.timetableSlot.createMany({
+      data: [
+        { collegeId: college.code, courseCode: 'EBS 211', courseTitle: 'Teaching Integrated Science', lecturer: sampleLecturer, level: '200', semester: 'First', day: 'Monday', startTime: '08:00', endTime: '10:00', venue: 'Science Block 2', status: 'Scheduled' },
+        { collegeId: college.code, courseCode: 'EBS 312', courseTitle: 'Physics for Basic Schools', lecturer: sampleLecturer, level: '300', semester: 'First', day: 'Wednesday', startTime: '13:00', endTime: '15:00', venue: 'Science Lab', status: 'Scheduled' }
+      ]
+    });
   }
 
   const admin =

@@ -195,7 +195,7 @@ export const CONFIG = {
   },
 };
 
-function ImageField({ value, onChange }) {
+export function ImageField({ value, onChange }) {
   const [busy, setBusy] = useState(false);
   const toast = useToast();
   const upload = async (e) => {

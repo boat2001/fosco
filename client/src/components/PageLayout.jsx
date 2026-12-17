@@ -3,6 +3,7 @@ import { useDocumentMeta } from '../hooks.js';
 import { NAV } from '../data/site.js';
 import { PageBanner } from './common.jsx';
 import { Icon } from './Icons.jsx';
+import { Img } from './Img.jsx';
 
 /** The menu items leading to `pathname`, outermost first. */
 function trail(items, pathname, path = []) {
@@ -89,6 +90,80 @@ export function Note({ title, children }) {
     <aside className="about-note">
       <strong>{title}</strong>
       <p>{children}</p>
+    </aside>
+  );
+}
+
+/**
+ * A page's opening: copy and actions on one side, a photograph on the other,
+ * with optional facts in a strip beneath. `tone` tints the photo's frame.
+ */
+export function Intro({ eyebrow, title, lead, children, image, imageAlt = '', badge, media, actions, stats, id }) {
+  return (
+    <section className="intro" aria-labelledby={id}>
+      <div className="intro__grid">
+        <div className="intro__copy">
+          {eyebrow && <span className="eyebrow">{eyebrow}</span>}
+          <h2 id={id}>{title}</h2>
+          {lead && <p className="intro__lead">{lead}</p>}
+          {children}
+          {actions && <div className="intro__actions">{actions}</div>}
+        </div>
+        {media && <div className="intro__media intro__media--art">{media}</div>}
+        {image && (
+          <figure className="intro__media">
+            <Img src={image} alt={imageAlt} />
+            {badge && <figcaption className="intro__badge">{badge}</figcaption>}
+          </figure>
+        )}
+      </div>
+      {stats && <Stats items={stats} />}
+    </section>
+  );
+}
+
+/** Headline figures in a row: [{ value, label }]. */
+export function Stats({ items }) {
+  return (
+    <dl className="stats-strip">
+      {items.map((s) => (
+        <div key={s.label}>
+          <dt>{s.value}</dt>
+          <dd>{s.label}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Numbered steps joined by a rule: [{ title, text, icon? }]. */
+export function Steps({ items }) {
+  return (
+    <ol className="steps">
+      {items.map((s, i) => (
+        <li key={s.title} className="step">
+          <div className="card-head">
+            <span className="step__num" aria-hidden="true">{s.icon ? <Icon name={s.icon} size={20} /> : i + 1}</span>
+            <h3>{s.title}</h3>
+          </div>
+          <p>{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+/** A dark call-to-action band with up to two actions. */
+export function CtaBand({ icon = 'chat', eyebrow, title, text, children }) {
+  return (
+    <aside className="cta-band">
+      <span className="cta-band__icon" aria-hidden="true"><Icon name={icon} size={26} /></span>
+      <div className="cta-band__copy">
+        {eyebrow && <span className="cta-band__eyebrow">{eyebrow}</span>}
+        <h2>{title}</h2>
+        {text && <p>{text}</p>}
+      </div>
+      <div className="cta-band__actions">{children}</div>
     </aside>
   );
 }

@@ -36,6 +36,10 @@ const office = (role, dashboard, title, subtitle, pages) => ({
 });
 
 const offices = [
+  office("lecturer", "lecturer-dashboard", "Lectures", "The courses you teach and when and where you teach them. Heads of department allocate courses; Academic Affairs sets the timetable.", {
+    "my-lectures": ["My timetable", "Your weekly lectures by semester, with venues.", ["my-lectures"]],
+    "my-courses": ["My courses", "Courses allocated to you, by academic year.", ["my-courses"]],
+  }),
   office("academic", "academic-dashboard", "Academic Affairs", "Lecture timetable and examination schedule for the college.", {
     timetable: ["Timetable", "Weekly lecture slots by level and semester. Venue clashes are refused.", ["timetable"]],
     exams: ["Examinations", "End-of-semester, mid-semester and resit papers.", ["exams"]],

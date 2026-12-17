@@ -691,7 +691,7 @@ a.lib-pq__paper:hover { background: var(--green-500); color: #fff; }
 .lib-person:hover { border-color: var(--green-200); box-shadow: var(--shadow); transform: translateY(-3px); }
 .lib-person__photo { width: 120px; height: 120px; margin-bottom: 1rem; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 4px #fff, 0 0 0 6px var(--green-200); }
 .lib-person__initials { display: grid; place-items: center; background: var(--grad-green); color: #fff; font-family: var(--font-head); font-size: 2rem; font-weight: 800; }
-.lib-person h2 { font-size: 1.12rem; }
+.lib-person h2, .lib-person h3 { font-size: 1.12rem; }
 .lib-person__title { margin: 0.2rem 0 0.75rem; font-family: var(--font-accent); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--green-700); font-size: 0.86rem; }
 .lib-person__more { display: inline-flex; align-items: center; gap: 0.35rem; margin-top: auto; font-size: 0.86rem; font-weight: 700; color: var(--green-600); }
 .lib-person__quals { margin-bottom: 0.6rem; font-weight: 600; color: var(--heading); }
@@ -982,3 +982,49 @@ a.lib-pq__paper:hover { background: var(--green-500); color: #fff; }
   .lib-elib { grid-template-columns: 1fr; gap: 2rem; }
   .lib-elib__side { position: static; }
 }
+
+/* ---- Home: sections carried over from the old library site -------------------- */
+.lib-eyebrow { display: block; margin-bottom: 0.35rem; font-family: var(--font-accent); font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--green-700); }
+
+.lib-stats { background: var(--grad-dark); color: #c9d3e0; }
+.lib-stats__list { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 1rem; margin: 0; padding: 1.75rem 0; list-style: none; }
+.lib-stats__list li { display: grid; gap: 0.2rem; padding-left: 1rem; border-left: 3px solid var(--green-500); }
+.lib-stats__list strong { font: 800 clamp(1.6rem, 3vw, 2.2rem) / 1.1 var(--font-head); color: #fff; }
+.lib-stats__list span { font-size: 0.9rem; }
+
+.lib-welcome__grid { display: grid; grid-template-columns: minmax(220px, 320px) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+.lib-welcome__photo { margin: 0; }
+.lib-welcome__photo .lib-person__photo { width: 100%; height: auto; aspect-ratio: 1; margin: 0; border-radius: var(--radius-lg); box-shadow: var(--shadow-lg); }
+.lib-welcome__photo .lib-person__initials { display: grid; place-items: center; font-size: 4rem; }
+.lib-welcome__body { position: relative; max-width: 68ch; padding-left: 1.25rem; border-left: 3px solid var(--gold-500); font-size: 1.05rem; line-height: 1.7; }
+.lib-welcome__body p + p { margin-top: 0.85rem; }
+.lib-welcome__sign { display: grid; gap: 0.1rem; margin: 1.25rem 0 0; }
+.lib-welcome__sign strong { font: 700 1.1rem var(--font-head); color: var(--heading); }
+.lib-welcome__sign span { color: var(--muted); font-size: 0.92rem; }
+@media (max-width: 760px) {
+  .lib-welcome__grid { grid-template-columns: 1fr; }
+  .lib-welcome__photo { max-width: 240px; }
+}
+
+.lib-staff--home { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+
+.lib-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 0.9rem; margin: 0; padding: 0; list-style: none; }
+.lib-gallery button { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: var(--radius); background: var(--surface-alt); cursor: zoom-in; }
+.lib-gallery img { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; transition: transform 0.4s var(--ease); }
+.lib-gallery button:hover img, .lib-gallery button:focus-visible img { transform: scale(1.04); }
+.lib-gallery button span { position: absolute; inset: auto 0 0; padding: 1.5rem 0.8rem 0.6rem; background: linear-gradient(transparent, rgba(15, 24, 38, 0.8)); color: #fff; font-size: 0.86rem; font-weight: 600; text-align: left; }
+.lib-gallery__view { margin: 0; }
+.lib-gallery__view img { display: block; width: 100%; max-height: 70vh; object-fit: contain; border-radius: var(--radius); background: #0f1826; }
+.lib-gallery__nav { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 0.85rem; color: var(--muted); font-size: 0.9rem; }
+
+.lib-yt__head { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.25rem; }
+.lib-yt__head > div { flex: 1 1 280px; }
+.lib-yt__head .lib-h2 { margin-bottom: 0.2rem; }
+.lib-yt__head p { margin: 0; }
+.lib-yt__icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 14px; background: #e62117; color: #fff; }
+.lib-yt__videos { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; margin: 1.5rem 0 0; padding: 0; list-style: none; }
+.lib-video { position: relative; overflow: hidden; aspect-ratio: 16 / 9; border-radius: var(--radius); background: #0f1826; box-shadow: var(--shadow); }
+.lib-video button { display: block; width: 100%; height: 100%; padding: 0; border: 0; background: none; cursor: pointer; }
+.lib-video img, .lib-video iframe { display: block; width: 100%; height: 100%; border: 0; object-fit: cover; }
+.lib-video__play { position: absolute; inset: 50% auto auto 50%; display: grid; place-items: center; width: 64px; height: 46px; border-radius: 12px; background: rgba(230, 33, 23, 0.92); color: #fff; transform: translate(-50%, -50%); transition: transform 0.2s var(--ease); }
+.lib-video button:hover .lib-video__play { transform: translate(-50%, -50%) scale(1.08); }

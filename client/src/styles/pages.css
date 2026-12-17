@@ -11,7 +11,7 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
-  background: #0d1522;
+  background: var(--dark-surface-deep);
   color: #fff;
   /* Extra room below for the highlights strip that overlaps the hero's foot. */
   padding-block: clamp(2rem, 4.5vw, 3.25rem) calc(var(--space-7) + 2.25rem);
@@ -574,7 +574,7 @@
   isolation: isolate;
   overflow: hidden;
   padding-block: clamp(2.25rem, 5.5vw, 3.75rem) clamp(2.5rem, 6vw, 4rem);
-  background: #0d1522;
+  background: var(--dark-surface);
   color: #fff;
 }
 
@@ -591,7 +591,7 @@
 }
 
 .page-banner h1 {
-  max-width: 24ch;
+  max-width: 40ch;
   color: #fff;
   font-size: clamp(2rem, 5vw, 3.3rem);
   letter-spacing: -0.035em;

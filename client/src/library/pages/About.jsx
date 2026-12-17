@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FilterPills } from '../../components/FilterPills.jsx';
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icons.jsx';
 import { useAsync } from '../../hooks.js';
@@ -43,14 +44,14 @@ export function About() {
 
 const initials = (name) => name.replace(/^(Mr|Mrs|Ms|Dr|Prof)\.?\s+/i, '').split(/\s+/).map((p) => p[0]).slice(0, 2).join('');
 
-function Portrait({ person, size }) {
+export function Portrait({ person, size }) {
   return person.photo
     ? <img src={person.photo} alt="" width={size} height={size} loading="lazy" className="lib-person__photo" />
     : <span className="lib-person__photo lib-person__initials" aria-hidden="true">{initials(person.name)}</span>;
 }
 
 /** A staff member's full profile, opened from their card. */
-function StaffProfile({ person, onClose }) {
+export function StaffProfile({ person, onClose }) {
   return (
     <Dialog title={person.name} eyebrow={person.title} onClose={onClose}>
       <div className="lib-profile">
@@ -117,26 +118,21 @@ export function Policy() {
 export function Faqs() {
   useLibraryMeta('FAQs', 'Answers to common questions about borrowing, using the library and finding material.');
   const { data, loading } = useAsync(() => libraryApi.faqs(), []);
-  const [q, setQ] = useState('');
+  const [category, pick] = useState('');
   const groups = useMemo(() => {
-    const terms = q.toLowerCase().split(/\s+/).filter(Boolean);
     const out = new Map();
     for (const f of data || []) {
-      if (!terms.every((t) => `${f.question} ${f.answer}`.toLowerCase().includes(t))) continue;
+      if (category && f.category !== category) continue;
       if (!out.has(f.category)) out.set(f.category, []);
       out.get(f.category).push(f);
     }
     return [...out];
-  }, [data, q]);
+  }, [data, category]);
 
   return (
     <>
       <LibBanner title="Frequently Asked Questions" crumbs={[{ label: 'About' }, { label: 'FAQs' }]}>
-        <label className="lib-catsearch lib-catsearch--sm">
-          <Icon name="search" size={18} />
-          <span className="sr-only">Search the FAQs</span>
-          <input type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the questions" />
-        </label>
+        <FilterPills label="FAQ category" options={(data || []).map(f => f.category)} value={category} onChange={pick} />
       </LibBanner>
       <section className="section">
         <div className="container container--narrow">
@@ -150,7 +146,7 @@ export function Faqs() {
                 </details>
               ))}
             </div>
-          )) : <Empty icon="help" title="No questions match"><p>Try different words, or <Link to={to('/ask')}>ask a librarian</Link>.</p></Empty>}
+          )) : <Empty icon="help" title="No questions match"><p>For help, <Link to={to('/ask')}>ask a librarian</Link>.</p></Empty>}
           <aside className="lib-callout">
             <Icon name="chat" size={22} />
             <div><h2>Still have a question?</h2><p>Send it to a librarian and we will get back to you.</p></div>
@@ -202,7 +198,7 @@ export function LibNotFound() {
           <p>It may have moved when the library website was rebuilt.</p>
           <p className="lib-empty__actions">
             <Link to={to('/')} className="btn btn--primary">Library home</Link>
-            <Link to={to('/catalogue')} className="btn btn--outline">Search the catalogue</Link>
+            <Link to={to('/catalogue')} className="btn btn--outline">Browse the catalogue</Link>
           </p>
         </Empty>
       </div>

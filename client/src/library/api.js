@@ -71,7 +71,9 @@ export const libraryApi = {
     resources: withIds(seed.resources.filter((r) => r.featured)),
     arrivals: withIds(seed.demoBooks || []).slice(0, 10),
     posts: withIds(seed.posts).map((p) => ({ ...p, slug: 'welcome', date: '' })),
-    counts: { titles: 0, copies: 0, resources: seed.resources.length },
+    faqs: withIds(seed.faqs).slice(0, 6),
+    staff: withIds(seed.staff),
+    counts: { titles: 0, copies: 0, resources: seed.resources.length, pastQuestions: 0, projects: 0 },
   })),
   settings: () => read('/settings', (seed) => seed.settings),
   books: (params = {}) => {

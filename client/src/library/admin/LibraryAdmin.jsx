@@ -9,6 +9,7 @@ import { LIBRARY, REQUEST_LABELS, REQUEST_TYPES } from '../content.js';
 import { DAY_NAMES, openStatus, SCHEDULES } from '../hours.js';
 import { CollectionManager } from './Collections.jsx';
 import { Borrowing } from './Borrowing.jsx';
+import { HomePageEditor } from './HomePageEditor.jsx';
 import { timeAgo, ToastProvider, useToast } from './shared.jsx';
 import seed from '../seed.json';
 import './admin.css';
@@ -718,6 +719,7 @@ const SECTIONS = [
   { path: '/past-questions', label: 'Past Questions', icon: 'file' },
   { path: '/project-works', label: 'Project Works', icon: 'cap' },
   { path: '/online-resources', label: 'Online Resources', icon: 'globe' },
+  { path: '/home-page', label: 'Home Page', icon: 'image' },
   { path: '/e-library', label: 'E-Library', icon: 'monitor' },
   { path: '/news', label: 'News', icon: 'megaphone' },
   { path: '/faqs', label: 'FAQs', icon: 'help' },
@@ -820,6 +822,7 @@ function Shell({ user, onSignOut }) {
           <Route path="past-questions" element={<CollectionManager name="past-questions" vocab={vocab} />} />
           <Route path="project-works" element={<CollectionManager name="projects" vocab={vocab} />} />
           <Route path="online-resources" element={<CollectionManager name="resources" vocab={vocab} />} />
+          <Route path="home-page" element={<HomePageEditor />} />
           <Route path="e-library" element={<ELibraryEditor />} />
           <Route path="news" element={<CollectionManager name="posts" vocab={vocab} startNew={isNew} />} />
           <Route path="faqs" element={<CollectionManager name="faqs" vocab={vocab} />} />

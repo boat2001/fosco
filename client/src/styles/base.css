@@ -53,7 +53,9 @@ h6 {
   line-height: 1.12;
   font-weight: 800;
   letter-spacing: -0.025em;
-  text-wrap: balance;
+  /* pretty fills each line and only avoids a lone last word; balance split
+     titles into two short half-width lines. */
+  text-wrap: pretty;
 }
 
 h1 { font-size: var(--step-4); }

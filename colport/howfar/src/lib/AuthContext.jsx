@@ -66,7 +66,7 @@ export const AuthProvider = ({ children }) => {
 
   const logout = () => {
     forget();
-    // The server session is shared with Lekcha and Adboard, so sign out of them too.
+    // The server session is shared with Adboard, so sign out of them too.
     signOutEverywhere();
   };
 

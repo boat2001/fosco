@@ -82,9 +82,9 @@ export const COLPORT = {
   },
 };
 
-// The library is a site of its own. It is served at /library here and, once DNS points
-// there, at library.fosco.edu.gh; set VITE_LIBRARY_URL to link to the subdomain instead.
-export const LIBRARY_URL = env.VITE_LIBRARY_URL || (env.MODE === 'public-site' ? 'https://library.fosco.edu.gh/' : '/library');
+// The library is a site of its own at library.fosco.edu.gh, and every library link
+// points there. Local development keeps it at /library; VITE_LIBRARY_URL overrides both.
+export const LIBRARY_URL = env.VITE_LIBRARY_URL || (env.DEV ? '/library' : 'https://library.fosco.edu.gh/');
 const LIBRARY_EXTERNAL = /^https?:/.test(LIBRARY_URL);
 
 export const NAV = [
@@ -386,29 +386,28 @@ export const MOSAIC = [
 export const PRINCIPAL = {
   name: 'Prof. Dandy George Dampson',
   role: 'Principal, Foso College of Education',
-  image: null,
+  image: '/media/staff/dandy-george-dampson.jpg',
   quote:
     'Welcome to Foso College of Education. For more than sixty years this College has prepared teachers of character, wisdom and knowledge for Ghana’s basic schools, and we remain committed to that mission.',
-  detail: 'Assumed office as Principal on 1 November 2026.',
 };
 
 /**
- * Home-page welcome messages, shown in turn. The Principal's is from the
+ * Home-page welcome messages, shown in turn: Vice-Chancellor, Council Chair, then Principal. The Principal's is from the
  * original site. TODO: the Council Chair's and Vice-Chancellor's names,
  * photographs and messages are drafts awaiting the College's approved text.
  */
 export const WELCOME_MESSAGES = [
   {
-    id: 'principal',
-    stamp: 'The Principal',
-    short: 'Principal',
-    title: 'Message from the Principal',
-    name: PRINCIPAL.name,
-    role: PRINCIPAL.role,
-    image: PRINCIPAL.image,
-    quote: PRINCIPAL.quote,
-    detail: PRINCIPAL.detail,
-    href: '/principal#principal',
+    id: 'vice-chancellor',
+    stamp: 'Vice-Chancellor',
+    short: 'Vice-Chancellor',
+    title: 'Message from the Vice-Chancellor',
+    name: 'Name to be confirmed',
+    role: 'Vice-Chancellor, University of Cape Coast',
+    quote:
+      'The University of Cape Coast is proud of its affiliation with Foso College of Education. Together we are raising the standard of teacher education through the four-year Bachelor of Education programme, careful quality assurance and a shared commitment to reflective, competent teachers.',
+    detail: 'Foso College of Education is an affiliate college of the University of Cape Coast, which awards its degrees.',
+    href: '/accreditation',
   },
   {
     id: 'council-chair',
@@ -423,16 +422,15 @@ export const WELCOME_MESSAGES = [
     href: '/principal#council-chair',
   },
   {
-    id: 'vice-chancellor',
-    stamp: 'Vice-Chancellor',
-    short: 'Vice-Chancellor',
-    title: 'Message from the Vice-Chancellor',
-    name: 'Name to be confirmed',
-    role: 'Vice-Chancellor, University of Cape Coast',
-    quote:
-      'The University of Cape Coast is proud of its affiliation with Foso College of Education. Together we are raising the standard of teacher education through the four-year Bachelor of Education programme, careful quality assurance and a shared commitment to reflective, competent teachers.',
-    detail: 'Foso College of Education is an affiliate college of the University of Cape Coast, which awards its degrees.',
-    href: '/accreditation',
+    id: 'principal',
+    stamp: 'The Principal',
+    short: 'Principal',
+    title: 'Message from the Principal',
+    name: PRINCIPAL.name,
+    role: PRINCIPAL.role,
+    image: PRINCIPAL.image,
+    quote: PRINCIPAL.quote,
+    href: '/principal#principal',
   },
 ];
 

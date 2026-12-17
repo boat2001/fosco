@@ -7,9 +7,11 @@ import { to } from '../base.js';
 import { useLibraryMeta } from '../Chrome.jsx';
 import { LIBRARY } from '../content.js';
 import { NewsRow, PostDialog } from '../News.jsx';
-import { LOCAL_TARGETS, SearchBox } from '../SearchBox.jsx';
+import { FilterPills } from '../../components/FilterPills.jsx';
+import { useNavigate } from 'react-router-dom';
 import { BookCard, ResourceCard, Skeletons } from '../ui.jsx';
 import seed from '../seed.json';
+import { FaqPreview, LibrarianMessage, PhotoGallery, StaffShowcase, StatsBand, YouTubeSection } from '../HomeSections.jsx';
 
 const reducedMotion = () => typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
@@ -152,8 +154,10 @@ export default function Home() {
   useLibraryMeta(null, `The ${LIBRARY.name} at ${LIBRARY.college}: the catalogue, past questions, project works and online resources.`);
   const { data, loading } = useAsync(() => libraryApi.home(), []);
   const [open, setOpen] = useState(null);
-  const quotes = Array.isArray(data?.settings?.heroQuotes) && data.settings.heroQuotes.length
-    ? data.settings.heroQuotes
+  const navigate = useNavigate();
+  const settings = { ...seed.settings, ...(data?.settings || {}) };
+  const quotes = Array.isArray(settings.heroQuotes) && settings.heroQuotes.length
+    ? settings.heroQuotes
     : seed.settings.heroQuotes;
 
   return (
@@ -166,7 +170,9 @@ export default function Home() {
             <span className="lib-hero__eyebrow">{LIBRARY.college}</span>
             <h1>Welcome to <em>{LIBRARY.name}</em></h1>
             <p className="lib-hero__lead">Books, past questions, project works and online resources for every student and lecturer.</p>
-            <SearchBox targets={LOCAL_TARGETS.slice(0, 1)} id="lib-hero" />
+            <FilterPills label="Browse library materials" options={['Past questions', 'Project works', 'Online resources']}
+              value="" format={key => key === 'All' ? 'All books' : key}
+              onChange={key => navigate(to(({ 'Past questions': '/past-questions', 'Project works': '/project-works', 'Online resources': '/online-resources' })[key] || '/catalogue'))} />
           </div>
           <div className="lib-hero__art">
             <Inspiration quotes={quotes} />
@@ -174,6 +180,9 @@ export default function Home() {
         </div>
         <span className="kente-edge" aria-hidden="true" />
       </section>
+
+      {!loading && <StatsBand stats={settings.stats} counts={data?.counts} />}
+      <LibrarianMessage librarian={settings.librarian} />
 
       {(loading || data?.arrivals?.length > 0) && (
         <section className="section lib-arrivals" aria-labelledby="lib-arrivals">
@@ -219,6 +228,14 @@ export default function Home() {
           </aside>
         </div>
       </section>
+      {!loading && (
+        <>
+          <StaffShowcase staff={data?.staff} />
+          <PhotoGallery photos={settings.gallery} />
+          <YouTubeSection youtube={settings.youtube} />
+          <FaqPreview faqs={data?.faqs} />
+        </>
+      )}
       {open && <PostDialog post={open} onClose={() => setOpen(null)} />}
     </>
   );

@@ -16,6 +16,8 @@ import { Icon } from '../components/Icons.jsx';
 import { PageBanner, SectionHead, NewsCard } from '../components/common.jsx';
 import { Dialog } from '../components/Dialog.jsx';
 
+/** The 14th congregation: graduates who have just joined the alumni. */
+const ALUMNI_HERO = '/media/2024/08/gaze2-scaled.jpg';
 const ALUMNI_NEWS = /alumni|reunion|homecoming|old students|past students|anniversary/i;
 
 export default function Alumni() {
@@ -49,25 +51,26 @@ export default function Alumni() {
       <PageBanner title="Alumni" crumbs={[{ label: 'Alumni' }]} />
 
       {/* Intro: welcome, the two main actions, and the facts --------------- */}
-      <section className="section al-intro" aria-labelledby="al-intro">
-        <div className="container al-intro__grid">
-          <div>
-            <span className="eyebrow">FOSCO Alumni</span>
+      <section className="al-hero" aria-labelledby="al-intro">
+        <img className="al-hero__photo" src={ALUMNI_HERO} alt="" />
+        <div className="container al-hero__inner">
+          <div className="al-hero__copy">
+            <span className="al-hero__eyebrow">FOSCO Alumni</span>
             <h2 id="al-intro">Once FOSCO, always FOSCO</h2>
-            <p className="al-intro__lead">
+            <p>
               Since {SITE.established}, this College has sent teachers into classrooms across Ghana.
               Stay connected and help train the next generation.
             </p>
             <div className="al-intro__actions">
-              <button type="button" className="btn btn--primary" onClick={() => openForm()}>
+              <button type="button" className="btn btn--light" onClick={() => openForm()}>
                 <Icon name="plus" size={18} /> Join the alumni now
               </button>
-              <a className="btn btn--outline" href="#give-back">Ways to give back</a>
+              <a className="btn btn--glass" href="#give-back">Ways to give back</a>
             </div>
           </div>
-          <dl className="al-facts" aria-label="FOSCO alumni at a glance">
+          <dl className="al-hero__facts" aria-label="FOSCO alumni at a glance">
             {ALUMNI_FACTS.map((f) => (
-              <div className="al-fact" key={f.label}>
+              <div key={f.label}>
                 <dt>{f.value}</dt>
                 <dd>{f.label}</dd>
               </div>

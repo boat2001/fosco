@@ -126,7 +126,7 @@
 @media (prefers-reduced-motion: reduce) {
   .hero__w--hot { animation: none; }
 }
-.page-banner { padding-block: 1.25rem 1.5rem; background: var(--navy-800); }
+.page-banner { padding-block: 1.25rem 1.5rem; background: var(--dark-surface); }
 .page-banner h1 { font-size: clamp(1.8rem, 2.8vw, 2.4rem); line-height: 1.15; animation: none; }
 .page-banner .aurora, .page-banner::before { display: none; }
 .breadcrumbs { margin-bottom: .75rem; font-family: var(--font-body); font-size: 1rem; letter-spacing: 0; text-transform: none; animation: none; }
@@ -243,7 +243,7 @@
   margin-right: 16px;
   margin-bottom: 16px;
 }
-.section--dark .mosaic__cell { --photo-surface: var(--navy-800); }
+.section--dark .mosaic__cell { --photo-surface: var(--dark-surface); }
 .card:has(.card__media), .content-person { overflow: visible; }
 .content-person img { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
 .content-images, .article__gallery, .gallery-grid, .mosaic { gap: 2rem; }

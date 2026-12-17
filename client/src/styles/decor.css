@@ -47,7 +47,7 @@
 }
 
 .section--dark.section--mesh {
-  background-color: var(--navy-800);
+  background-color: var(--dark-surface);
   background-image: var(--mesh-dark);
 }
 
@@ -125,7 +125,7 @@
 .marquee {
   overflow: hidden;
   padding-block: var(--space-3);
-  background: var(--navy-800);
+  background: var(--dark-surface);
   border-block: 1px solid rgba(255, 255, 255, 0.08);
   --marquee-gap: var(--space-6);
 }

@@ -1,6 +1,6 @@
 // Moving between Colport's apps without signing in again.
 //
-// Howfar, Adboard and Lekcha share one origin and one kind of Colport session,
+// Howfar and Adboard share one origin and one kind of Colport session,
 // so switching copies the current session into the target app's storage and
 // opens that app's /handoff page, which lands on its home (or on `next`).
 // Every app holds the same server session, so signing out of one revokes it
@@ -10,8 +10,7 @@
 
 export const APPS = {
   howfar: { name: "Howfar", path: "/howfar/", about: "Fees, registration, results" },
-  lekcha: { name: "Lekcha", path: "/lekcha/", about: "Courses and lectures" },
-  adboard: { name: "Adboard", path: "/adboard/", about: "Office work" }
+  adboard: { name: "Adboard", path: "/adboard/", about: "Office work and lectures" }
 };
 
 export const WEBSITE = { name: "College website", path: "/", about: "News and admissions" };
@@ -25,8 +24,8 @@ export const isLecturer = (user) => {
 
 /** The apps this person can open, in menu order. */
 export const appsFor = (user) => {
-  if (user?.userType === "student") return ["howfar", "lekcha"];
-  if (user?.userType === "admin") return isLecturer(user) ? ["adboard", "lekcha"] : ["adboard"];
+  if (user?.userType === "student") return ["howfar"];
+  if (user?.userType === "admin") return ["adboard"];
   return [];
 };
 

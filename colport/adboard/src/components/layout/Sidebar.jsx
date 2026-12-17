@@ -150,7 +150,12 @@ const roleItems = {
     { name: "Incidents", path: "hall-incidents", icon: <MdReportProblem /> },
   ],
 
-  // Teaching (the lecturer role) moves to Lekcha, the learning platform.
+  // Lectures: what a lecturer teaches, alongside any office they hold.
+  lecturer: [
+    { name: "Lectures", path: "lecturer-dashboard", icon: <MdDashboard /> },
+    { name: "My timetable", path: "my-lectures", icon: <MdEvent /> },
+    { name: "My courses", path: "my-courses", icon: <MdMenuBook /> },
+  ],
 
   src: [
     { name: "Dashboard", path: "src-dashboard", icon: <MdDashboard /> },

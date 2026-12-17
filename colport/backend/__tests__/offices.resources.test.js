@@ -56,7 +56,8 @@ describe('office definitions match the database schema', () => {
 
   test('every record type has a unique key and an office that can write it', () => {
     expect(new Set(resources.map((resource) => resource.key)).size).toBe(resources.length);
-    for (const resource of resources) expect(resource.write.length).toBeGreaterThan(0);
+    // A read-only view (a lecturer's own courses) is kept through the record type it shows.
+    for (const resource of resources) expect((resource.viewOf ? byKey.get(resource.viewOf) : resource).write.length).toBeGreaterThan(0);
   });
 
   test('every column shown is a field or a derived value', () => {
@@ -277,6 +278,22 @@ describe('handlers', () => {
     await handlers.list(request(staff('hod')), res);
     expect(res.status).toHaveBeenCalledWith(403);
     expect(res.json.mock.calls[0][0].message).toContain('Ask Registry');
+  });
+
+  test('lecturers see only the courses and lectures that name them, and cannot change them', async () => {
+    const { prisma, handlers } = setup('my-courses');
+    prisma.admin.findFirst.mockResolvedValue({ firstName: 'Kojo', lastName: 'Antwi' });
+    await handlers.list(request(staff('lecturer')), createRes());
+    expect(prisma.courseAllocation.findMany.mock.calls[0][0].where).toEqual({
+      collegeId: 'foso',
+      AND: [
+        { lecturer: { contains: 'Kojo', mode: 'insensitive' } },
+        { lecturer: { contains: 'Antwi', mode: 'insensitive' } }
+      ]
+    });
+    expect(canWrite(byKey.get('my-courses'), staff('lecturer'))).toBe(false);
+    expect(canRead(byKey.get('my-lectures'), staff('lecturer'))).toBe(true);
+    expect(canRead(byKey.get('timetable'), staff('lecturer'))).toBe(false);
   });
 
   test('unexpected errors are not swallowed', async () => {

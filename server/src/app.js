@@ -29,16 +29,16 @@ app.use(
       useDefaults: true,
       directives: {
         defaultSrc: ["'self'"],
-        scriptSrc: ["'self'"],
+        scriptSrc: ["'self'", 'https://translate.google.com', 'https://translate.googleapis.com'],
         // React writes element styles through CSSOM, but the page still carries a
         // handful of style attributes that need this.
-        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
+        styleSrc: ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://www.gstatic.com'],
         fontSrc: ["'self'", 'https://fonts.gstatic.com', 'data:'],
         // Catalogue covers are looked up by ISBN from Open Library.
-        imgSrc: ["'self'", 'data:', 'https://covers.openlibrary.org'],
-        connectSrc: ["'self'"],
-        // The contact page embeds an OpenStreetMap view.
-        frameSrc: ["'self'", 'https://www.openstreetmap.org'],
+        imgSrc: ["'self'", 'data:', 'https://covers.openlibrary.org', 'https://i.ytimg.com', 'https://www.gstatic.com', 'https://translate.google.com', 'https://translate.googleapis.com'],
+        connectSrc: ["'self'", 'https://translate.googleapis.com', 'https://translate-pa.googleapis.com', 'https://translate.google.com'],
+        // The contact page embeds an OpenStreetMap view; the library home embeds YouTube videos.
+        frameSrc: ["'self'", 'https://www.openstreetmap.org', 'https://translate.google.com', 'https://www.youtube-nocookie.com'],
         objectSrc: ["'none'"],
         upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
       },
@@ -75,8 +75,11 @@ app.use(
 );
 app.use('/uploads', express.static(UPLOAD_DIR, { maxAge: 86400000 }));
 
-// All four frontends share one build artifact and one origin.
-for (const name of ['howfar', 'adboard', 'lekcha']) {
+// Lekcha was folded into Howfar and Adboard; old links go to the portal sign-in.
+app.get(['/lekcha', '/lekcha/*'], (req, res) => res.redirect(301, '/portal'));
+
+// All three frontends share one build artifact and one origin.
+for (const name of ['howfar', 'adboard']) {
   const dist = path.join(CLIENT_DIST, name);
   app.use('/' + name, express.static(dist, { index: false }));
   app.get(['/' + name, '/' + name + '/*'], (req, res) => {

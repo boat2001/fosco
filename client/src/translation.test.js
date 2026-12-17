@@ -1,29 +1,63 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANGUAGES, translationUrl } from './translation.js';
+import { LANGUAGES, canTranslatePage, currentLanguage, clearTranslationCookies, loadTranslator } from './translation.js';
 
-test('public translation preserves the current page but excludes private URL data', () => {
-  const target = new URL(translationUrl('https://fosco.edu.gh/news/welcome?email=visitor@example.com#token', 'fr'));
-  assert.equal(target.origin, 'https://translate.google.com');
-  assert.equal(target.searchParams.get('sl'), 'en');
-  assert.equal(target.searchParams.get('tl'), 'fr');
-  assert.equal(target.searchParams.get('u'), 'https://fosco.edu.gh/news/welcome');
+test('public pages including local previews support in-page translation', () => {
+  for (const url of ['https://fosco.edu.gh/news/welcome', 'https://library.fosco.edu.gh/catalogue', 'http://localhost:5173/']) assert.equal(canTranslatePage(url), true);
+  for (const path of ['/admin', '/portal', '/today', '/library/admin/settings', '/howfar/app', '/adboard', '/lekcha', '/api/content', '/report-a-concern', '/%61dmin']) assert.equal(canTranslatePage(`https://fosco.edu.gh${path}`), false);
+  for (const url of ['javascript:alert(1)', 'invalid']) assert.equal(canTranslatePage(url), false);
 });
 
-test('English, unsupported languages and restricted routes do not create translation links', () => {
-  for (const language of ['en', 'ar', 'hi', 'sw', 'invalid']) {
-    assert.equal(translationUrl('https://fosco.edu.gh/', language), null);
-  }
-  for (const path of ['/admin', '/portal', '/library/admin/settings', '/howfar/app', '/adboard', '/lekcha', '/api/content']) {
-    assert.equal(translationUrl(`https://fosco.edu.gh${path}`, 'de'), null);
-  }
-  assert.equal(translationUrl('javascript:alert(1)', 'fr'), null);
+test('language reflects the active translation cookie, not a stale saved preference', () => {
+  for (const [code] of LANGUAGES) assert.equal(currentLanguage(`session=x; googtrans=/en/${code}`), code);
+  assert.equal(currentLanguage(''), 'en');
+  assert.equal(currentLanguage('googtrans=/en/invalid'), 'en');
 });
 
-test('every offered translation language works on the library host', () => {
-  for (const [language] of LANGUAGES.filter(([code]) => code !== 'en')) {
-    const target = new URL(translationUrl('https://library.fosco.edu.gh/catalogue', language));
-    assert.equal(target.searchParams.get('tl'), language);
-    assert.equal(target.searchParams.get('u'), 'https://library.fosco.edu.gh/catalogue');
-  }
+test('English clears host and inherited translation cookies', () => {
+  const writes = [];
+  clearTranslationCookies({ set cookie(value) { writes.push(value); } }, 'library.fosco.edu.gh');
+  assert.ok(writes.includes('googtrans=; path=/; max-age=0'));
+  assert.ok(writes.some((value) => value.endsWith('; domain=fosco.edu.gh')));
+  assert.ok(writes.every((value) => value.includes('max-age=0')));
+});
+
+test('loader reports a blocked script, can retry, and initializes only once', async () => {
+  const elements = new Map();
+  const timers = new Map();
+  let sequence = 0;
+  const win = {
+    setTimeout(fn) { timers.set(++sequence, fn); return sequence; },
+    clearTimeout(id) { timers.delete(id); },
+  };
+  let ready = false;
+  const doc = {
+    querySelector() { return ready ? {} : null; },
+    getElementById(id) { return elements.get(id); },
+    createElement() { return { querySelector() { return ready ? {} : null; }, remove() { elements.delete(this.id); } }; },
+    body: { appendChild(node) { elements.set(node.id, node); } },
+    head: { appendChild(node) { elements.set(node.id, node); } },
+  };
+  const first = loadTranslator(win, doc);
+  assert.equal(loadTranslator(win, doc), first);
+  assert.match(elements.get('fosco-translate-script').src, /^https:\/\/translate.google.com\//);
+  elements.get('fosco-translate-script').onerror();
+  await assert.rejects(first, /could not load/);
+  assert.equal(elements.has('fosco-translate-script'), false);
+  const timedOut = loadTranslator(win, doc);
+  [...timers.values()][0]();
+  await assert.rejects(timedOut, /could not load/);
+  let initialized = 0;
+  win.google = { translate: { TranslateElement: function (options, id) {
+    initialized++;
+    assert.equal(options.pageLanguage, 'en');
+    assert.equal(id, 'fosco-google-translate');
+    ready = true;
+  } } };
+  const retry = loadTranslator(win, doc);
+  win.foscoTranslateInit();
+  await retry;
+  await loadTranslator(win, doc);
+  assert.equal(initialized, 1);
+  assert.equal(timers.size, 0);
 });

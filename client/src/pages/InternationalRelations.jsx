@@ -15,6 +15,7 @@
  */
 import { Suspense, lazy, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import DATA from '../data/international-relations.json';
+import { PRINCIPAL } from '../data/site.js';
 import { useDocumentMeta } from '../hooks.js';
 import { PageBanner } from '../components/common.jsx';
 import { Icon } from '../components/Icons.jsx';
@@ -177,18 +178,16 @@ export default function InternationalRelations() {
 
               {/* A word from the Principal on what International Relations means. */}
               <figure className="ir-intro__quote">
+                <figcaption>
+                  <img src={PRINCIPAL.image} alt="" decoding="async" width="56" height="56" />
+                  <span>
+                    <small>Message from the Principal</small>
+                    <strong>{PRINCIPAL.name}</strong>
+                  </span>
+                </figcaption>
                 <blockquote>
                   {meta.intro.quote.map((para) => <p key={para}>{para}</p>)}
                 </blockquote>
-                <figcaption>
-                  {meta.intro.quoteBy.photo && (
-                    <img src={meta.intro.quoteBy.photo} alt="" loading="lazy" decoding="async" width="56" height="56" />
-                  )}
-                  <span>
-                    <strong>{meta.intro.quoteBy.name}</strong>
-                    <small>{meta.intro.quoteBy.role}</small>
-                  </span>
-                </figcaption>
               </figure>
             </Reveal>
           </div>

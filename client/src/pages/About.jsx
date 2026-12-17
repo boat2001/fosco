@@ -1,9 +1,10 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { FilterPills } from '../components/FilterPills.jsx';
 import { Link } from 'react-router-dom';
 import { PageLayout as AboutLayout, Block, LinkCards } from '../components/PageLayout.jsx';
 import { Icon } from '../components/Icons.jsx';
 import { Img } from '../components/Img.jsx';
-import { PeopleGrid } from '../components/People.jsx';
+import { PeopleGrid, OfficerProfile } from '../components/People.jsx';
 import { Stamp } from '../components/Stamp.jsx';
 import { MOTTO_PILLARS, PRINCIPAL, SITE, TIMELINE } from '../data/site.js';
 import {
@@ -226,28 +227,11 @@ export function Principal() {
             <figure className="about-quote about-quote--inline">
               <blockquote>{PRINCIPAL.quote}</blockquote>
             </figure>
-            <p>{PRINCIPAL.detail}</p>
+            <p>{principal.bio[0]}</p>
+            <OfficerProfile id={PRINCIPAL_ID} role={PRINCIPAL.role} />
           </div>
         </div>
       </Block>
-
-      {(principal.bio || principal.qualifications) && (
-        <Block eyebrow="Background" title="Academic and professional career">
-          <div className="about-columns">
-            <div className="rich-text">
-              {principal.bio?.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
-            </div>
-            {principal.qualifications && (
-              <div className="about-card">
-                <h3>Qualifications</h3>
-                <ul className="about-quals">
-                  {principal.qualifications.map((q) => <li key={q}><Icon name="cap" size={18} />{q}</li>)}
-                </ul>
-              </div>
-            )}
-          </div>
-        </Block>
-      )}
 
       <Block id="council-chair">
         <div className="about-intro about-intro--media-first">
@@ -267,8 +251,9 @@ export function Principal() {
             <h2 id="council-chair-title">{chair.name}</h2>
             <p className="about-role">Chairperson, Governing Council of Foso College of Education</p>
             <div className="rich-text">
-              {chair.bio.map((p) => <p key={p.slice(0, 24)}>{p}</p>)}
+              <p>{chair.bio[0]}</p>
             </div>
+            <OfficerProfile id="council-chair" role="Chairperson, Governing Council" />
             <Link to="/governing-council" className="btn btn--outline" style={{ marginTop: '1.5rem' }}>
               Meet the Governing Council <Icon name="arrowRight" size={16} />
             </Link>
@@ -370,44 +355,24 @@ export function Officers() {
 
 const anchor = (text) => text.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/-$/, '');
 
-/** Filters each group's members by name or role; groups left empty are hidden. */
-function useStaffFilter(groups) {
-  const [query, setQuery] = useState('');
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return groups;
-    return groups
-      .map((g) => ({
-        ...g,
-        members: g.members.filter((m) =>
-          [PEOPLE[m.id]?.name ?? m.name, m.role, g.department].some((field) => field.toLowerCase().includes(q))),
-      }))
-      .filter((g) => g.members.length);
-  }, [groups, query]);
-  return { query, setQuery, filtered };
-}
-
-function StaffSearch({ query, setQuery, label, results }) {
-  return (
-    <div className="staff-search">
-      <label htmlFor="staff-search" className="sr-only">{label}</label>
-      <Icon name="search" size={18} />
-      <input id="staff-search" type="search" placeholder={label} value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" />
-      {query && <span className="staff-search__count" aria-live="polite">{results} {results === 1 ? 'result' : 'results'}</span>}
-    </div>
-  );
+function StaffPills({ groups, memorial, choice, choose }) {
+  const options = groups.map(g => g.department);
+  if (memorial.retired.length) options.push('Retired Staff');
+  if (memorial.inMemoriam.length) options.push('In Memoriam');
+  return <FilterPills label="Staff by department or status" options={options} value={choice} onChange={choose}
+    format={name => name.replace(/ Department$/, '')} />;
 }
 
 /** Remembered staff at the foot of a staff page: those who have passed on, then retirees. */
-function Commemoration({ memorial }) {
+function Commemoration({ memorial, choice }) {
   return (
     <>
-      {memorial.inMemoriam.length > 0 && (
+      {(!choice || choice === 'In Memoriam') && memorial.inMemoriam.length > 0 && (
         <Block id="in-memoriam" title="In Memoriam" className="staff-memorial">
           <PeopleGrid entries={memorial.inMemoriam} variant="memoriam" />
         </Block>
       )}
-      {memorial.retired.length > 0 && (
+      {(!choice || choice === 'Retired Staff') && memorial.retired.length > 0 && (
         <Block id="retired" title="Retired Staff" className="staff-memorial">
           <PeopleGrid entries={memorial.retired} />
         </Block>
@@ -417,8 +382,8 @@ function Commemoration({ memorial }) {
 }
 
 export function AcademicStaff() {
-  const { query, setQuery, filtered } = useStaffFilter(ACADEMIC_STAFF);
-  const results = filtered.reduce((n, g) => n + g.members.length, 0);
+  const [choice, choose] = useState('');
+  const filtered = ACADEMIC_STAFF.filter(group => !choice || group.department === choice);
 
   return (
     <AboutLayout
@@ -426,7 +391,7 @@ export function AcademicStaff() {
       description={`${countAcademic()} lecturers across ${ACADEMIC_STAFF.length} academic departments.`}
     >
       <div className="staff-toolbar">
-        <StaffSearch query={query} setQuery={setQuery} label="Search lecturers or departments" results={results} />
+        <StaffPills groups={ACADEMIC_STAFF} memorial={ACADEMIC_MEMORIAL} choice={choice} choose={choose} />
       </div>
 
       {filtered.map((g) => (
@@ -435,15 +400,14 @@ export function AcademicStaff() {
           <Link to={g.href} className="staff-group__link">About the {g.department} <Icon name="arrowRight" size={14} /></Link>
         </Block>
       ))}
-      {!filtered.length && <p className="empty-state">No lecturers match “{query}”.</p>}
-      {!query && <Commemoration memorial={ACADEMIC_MEMORIAL} />}
+      <Commemoration memorial={ACADEMIC_MEMORIAL} choice={choice} />
     </AboutLayout>
   );
 }
 
 export function NonAcademicStaff() {
-  const { query, setQuery, filtered } = useStaffFilter(NON_ACADEMIC_STAFF);
-  const results = filtered.reduce((n, g) => n + g.members.length, 0);
+  const [choice, choose] = useState('');
+  const filtered = NON_ACADEMIC_STAFF.filter(group => !choice || group.department === choice);
 
   return (
     <AboutLayout
@@ -451,7 +415,7 @@ export function NonAcademicStaff() {
       description={`The ${NON_ACADEMIC_STAFF.length} support departments that keep the College running, from finance to the kitchen.`}
     >
       <div className="staff-toolbar">
-        <StaffSearch query={query} setQuery={setQuery} label="Search staff or departments" results={results} />
+        <StaffPills groups={NON_ACADEMIC_STAFF} memorial={NON_ACADEMIC_MEMORIAL} choice={choice} choose={choose} />
       </div>
       {filtered.map((g) => (
         <Block key={g.department} id={anchor(g.department)} title={g.department}>
@@ -462,8 +426,7 @@ export function NonAcademicStaff() {
           )}
         </Block>
       ))}
-      {!filtered.length && <p className="empty-state">No staff match “{query}”.</p>}
-      {!query && <Commemoration memorial={NON_ACADEMIC_MEMORIAL} />}
+      <Commemoration memorial={NON_ACADEMIC_MEMORIAL} choice={choice} />
     </AboutLayout>
   );
 }

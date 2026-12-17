@@ -37,3 +37,7 @@ import './styles/about.css';
 import './styles/sections.css';
 import './styles/international.css';
 import './styles/alumni.css';
+import './styles/life.css';
+import './styles/newsroom.css';
+import './styles/story.css';
+import './styles/light-sections.css'; // keep last: the light theme for the navy bands (ThemeToggle.jsx)

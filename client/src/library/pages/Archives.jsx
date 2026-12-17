@@ -1,6 +1,7 @@
 // Past questions and project works: the two collections students ask for most.
 
-import { useEffect, useMemo, useState } from 'react';
+import { FilterPills } from '../../components/FilterPills.jsx';
+import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Icon } from '../../components/Icons.jsx';
 import { useAsync } from '../../hooks.js';
@@ -28,27 +29,15 @@ function ArchiveCard({ cover, format, title, by, status, onOpen }) {
   );
 }
 
-/** A search box in the banner whose value lives in the URL (?q=). */
-function BannerSearch({ placeholder }) {
+function ArchivePills({ name, options }) {
   const [params, setParams] = useSearchParams();
-  const [draft, setDraft] = useState(params.get('q') || '');
-  useEffect(() => setDraft(params.get('q') || ''), [params]);
-  const submit = (e) => {
-    e.preventDefault();
+  return <FilterPills label={'Filter by ' + name} options={options} value={params.get(name) || ''} onChange={value => {
     const next = new URLSearchParams(params);
-    if (draft.trim()) next.set('q', draft.trim());
-    else next.delete('q');
+    if (value) next.set(name, value);
+    else next.delete(name);
     next.delete('offset');
     setParams(next);
-  };
-  return (
-    <form className="lib-catsearch" role="search" onSubmit={submit}>
-      <Icon name="search" size={20} />
-      <label htmlFor="lib-arch-q" className="sr-only">{placeholder}</label>
-      <input id="lib-arch-q" type="search" value={draft} onChange={(e) => setDraft(e.target.value)} placeholder={placeholder} autoComplete="off" />
-      <button type="submit" className="btn btn--primary">Search</button>
-    </form>
-  );
+  }} />;
 }
 
 /** A compact dropdown filter bound to one URL parameter. */
@@ -102,14 +91,13 @@ export function PastQuestions() {
   return (
     <>
       <LibBanner title="Past Questions" crumbs={[{ label: 'Find Materials' }, { label: 'Past Questions' }]}>
-        <BannerSearch placeholder="Course code or course title" />
+        <ArchivePills name="programme" options={distinct(data || [], 'programme')} />
       </LibBanner>
       <section className="section">
         <div className="container">
           <div className="lib-arch-bar">
             <p>{loading ? 'Loading…' : `${courses.length} ${courses.length === 1 ? 'course' : 'courses'}`}</p>
             <div className="lib-arch-filters">
-              <FilterSelect name="programme" label="Programme" options={distinct(data || [], 'programme')} />
               <FilterSelect name="level" label="Level" options={distinct(data || [], 'level')} format={(v) => `Level ${v}`} />
               <FilterSelect name="semester" label="Semester" options={distinct(data || [], 'semester')} />
             </div>
@@ -247,14 +235,13 @@ export function ProjectWorks() {
   return (
     <>
       <LibBanner title="Project Works" crumbs={[{ label: 'Find Materials' }, { label: 'Project Works' }]}>
-        <BannerSearch placeholder="Topic, author, supervisor or keyword" />
+        <ArchivePills name="department" options={data?.facets?.department || []} />
       </LibBanner>
       <section className="section">
         <div className="container lib-proj-wrap">
           <div className="lib-arch-bar">
             <p>{loading ? 'Searching…' : `${data?.total ?? 0} project ${data?.total === 1 ? 'work' : 'works'}`}</p>
             <div className="lib-arch-filters">
-              <FilterSelect name="department" label="Department" options={data?.facets?.department || []} />
               <FilterSelect name="programme" label="Programme" options={data?.facets?.programme || []} />
               <FilterSelect name="year" label="Year" options={data?.facets?.year || []} />
             </div>
@@ -274,7 +261,7 @@ export function ProjectWorks() {
                 </>
               ) : (
                 <Empty icon="cap" title="No project works match">
-                  <p>Try other words, or <Link to={to('/ask?type=literature-search')}>ask for a literature search</Link>.</p>
+                  <p>Try another filter, or <Link to={to('/ask?type=literature-search')}>ask for a literature search</Link>.</p>
                 </Empty>
               )}
         </div>

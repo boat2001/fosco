@@ -59,9 +59,6 @@ import Settings from "./pages/general/Settings.jsx";
 {/* src */}
 // import SRC_Dashboard from "./components/pages/src/SRC_Dashboard.jsx";
 
-{/* lecturer */}
-// import Lecturer_Dashboard from './components/pages/lecturer/Lecturer_Dashboard.jsx';
-
 {/* user account */}
 import Account from "./components/Account.jsx";
 

@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -13,6 +13,10 @@
     <meta property="og:title" content="FOSCO – Foso College of Education" />
     <meta property="og:type" content="website" />
     <meta property="og:image" content="/media/2022/07/99A5086-scaled.jpg" />
+    <script>
+      // Apply the saved colour theme before the first paint (see ThemeToggle.jsx).
+      try { if (localStorage.getItem('fosco-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="root"></div>
