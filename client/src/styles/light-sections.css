@@ -35,8 +35,8 @@ html[data-theme='light'] .hero {
     linear-gradient(180deg, var(--surface) 0%, var(--surface-tint) 100%);
   color: var(--heading);
 }
-/* The crest behind the headline stays a faint, colourless watermark on white. */
-html[data-theme='light'] .hero__copy::before { opacity: 0.05; filter: grayscale(1); }
+/* The crest behind the headline: a soft, half-toned watermark on white. */
+html[data-theme='light'] .hero__copy::before { opacity: 0.11; filter: grayscale(0.5); }
 html[data-theme='light'] .hero::before {
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),

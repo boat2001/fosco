@@ -122,6 +122,12 @@ function MobileItems({ items, onNavigate }) {
 function MobileNav({ onNavigate, scrolled }) {
   return <nav id="mobile-menu" className="mobile-nav" data-scrolled={scrolled} aria-label="Mobile"><div className="container">
     <MobileItems items={NAV} onNavigate={onNavigate} />
+    <div className="mobile-nav__footer">
+      <Link to="/contact-us" className="btn btn--primary mobile-nav__contact" onClick={onNavigate}>
+        <Icon name="mail" size={16} />
+        Contact us
+      </Link>
+    </div>
   </div></nav>;
 }
 
@@ -215,6 +221,17 @@ export function Header() {
           </nav>
 
           <div className="header__actions">
+            {/* Desktop only; on phones and tablets "Contact us" closes the menu drawer instead. */}
+            <Link
+              to="/contact-us"
+              className="btn btn--outline header__contact"
+              aria-label="Contact us"
+              title="Contact us"
+              aria-current={location.pathname === '/contact-us' ? 'page' : undefined}
+            >
+              <Icon name="mail" size={16} />
+              <span aria-hidden="true">Contact us</span>
+            </Link>
             {/* Students, lecturers and staff come to the site mostly to sign in, so the portal takes the header slot. */}
             <Link
               to="/portal"

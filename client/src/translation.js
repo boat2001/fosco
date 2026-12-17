@@ -24,9 +24,16 @@ export function clearTranslationCookies(doc = document, hostname = window.locati
   for (const domain of domains) doc.cookie = `googtrans=; path=/; max-age=0${domain}`;
 }
 
+// The select exists before Google's supported-language request completes.
+export function readyTranslator(doc = document) {
+  const selector = doc.querySelector('#fosco-google-translate .goog-te-combo');
+  return selector && LANGUAGES.every(([code]) => code === 'en' ||
+    Array.from(selector.options).some((option) => option.value === code)) ? selector : null;
+}
+
 let pending;
 export function loadTranslator(win = window, doc = document) {
-  if (doc.querySelector('#fosco-google-translate .goog-te-combo')) return Promise.resolve();
+  if (readyTranslator(doc)) return Promise.resolve();
   if (pending) return pending;
   pending = new Promise((resolve, reject) => {
     let timer;
@@ -58,8 +65,8 @@ export function loadTranslator(win = window, doc = document) {
         win.clearTimeout(timer);
         let attempts = 0;
         const wait = () => {
-          if (mount.querySelector('.goog-te-combo')) finish();
-          else if (++attempts >= 100) finish(new Error('Translation is unavailable. Please try again later.'));
+          if (readyTranslator(doc)) finish();
+          else if (++attempts >= 200) finish(new Error('Translation is unavailable. Please try again later.'));
           else timer = win.setTimeout(wait, 100);
         };
         wait();
@@ -73,4 +80,36 @@ export function loadTranslator(win = window, doc = document) {
     doc.head.appendChild(script);
   });
   return pending;
+}
+
+// Google sets its cookie and translated-ltr class before the API returns.
+// Its translated text wrappers distinguish completion from a failed API call.
+export function waitForTranslation(language, win = window, doc = document) {
+  return new Promise((resolve, reject) => {
+    let attempts = 0;
+    const check = () => {
+      if (currentLanguage(doc.cookie) === language &&
+          doc.querySelector('#root main font[style] font[style]')) {
+        resolve();
+      } else if (++attempts >= 150) {
+        reject(new Error('The page could not be translated. Please try again or use your browser Translate option.'));
+      } else win.setTimeout(check, 200);
+    };
+    check();
+  });
+}
+
+export async function translatePage(language, win = window, doc = document) {
+  if (!LANGUAGES.some(([code]) => code === language) || language === 'en') {
+    throw new Error('Choose a supported translation language.');
+  }
+  await loadTranslator(win, doc);
+  const selector = readyTranslator(doc);
+  // Google restores its cookie itself. Dispatching the same selection again
+  // can interrupt that request (and StrictMode can call restoration twice).
+  if (selector.value !== language) {
+    selector.value = language;
+    selector.dispatchEvent(new win.Event('change', { bubbles: true }));
+  }
+  await waitForTranslation(language, win, doc);
 }

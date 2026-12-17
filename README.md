@@ -22,6 +22,15 @@ Google when translation is enabled. Portal, admin, API, Colport and concern form
 routes do not offer translation. The server CSP permits the specific Google
 script, style, image, frame and API origins used by the widget.
 
+Translation checks: `node --test client/src/translation.test.js` runs the unit
+regressions. `npm run check:translation` starts a local preview and verifies real
+Google translations in all six languages, language switching, navigation,
+returning to English, staff interactions, and blocked-service recovery. It needs
+internet access and a Playwright browser (`npx playwright install chromium` on
+Linux/macOS; installed Edge is used on Windows). Set `TRANSLATION_BASE_URL` to
+test an existing local or deployed instance instead. The selector waits for
+Google's language options and translated page content before reporting success.
+
 ## Stack
 
 | Layer | Choice |

@@ -151,7 +151,9 @@
 
 /* Staff directory ------------------------------------------------------------------ */
 
-.staff-toolbar { display: grid; gap: 1rem; margin-bottom: 2.5rem; }
+.section:has(> .container > .staff-toolbar) { padding-top: clamp(1rem, 2vw, 1.5rem); }
+.staff-toolbar { display: grid; margin-bottom: 1.5rem; }
+.staff-toolbar .pill-bar { margin-block: 0; }
 .staff-search { position: relative; display: flex; align-items: center; max-width: 480px; }
 .staff-search > svg { position: absolute; left: 1rem; color: var(--muted); pointer-events: none; }
 .staff-search input {

@@ -104,6 +104,7 @@ export const NAV = [
   {
     label: 'Academics',
     children: [
+      { label: 'STS', href: '/supported-teaching-in-schools' },
       { label: 'Library', href: LIBRARY_URL, external: LIBRARY_EXTERNAL },
       { label: 'Admission', href: '/admission-to-foso-college-of-education' },
       {
@@ -128,7 +129,6 @@ export const NAV = [
           { label: 'JHS Education', href: '/jhs-education' },
         ],
       },
-      { label: 'STS', href: '/supported-teaching-in-schools' },
     ],
   },
   {
@@ -143,8 +143,6 @@ export const NAV = [
     children: [
       { label: 'Halls', href: '/halls' },
       { label: 'SRC', href: '/src' },
-      { label: 'Fees & Tuition', href: '/fees-and-tuition' },
-      { label: 'Clubs & Societies', href: '/clubs-and-societies' },
       {
         label: 'Support',
         children: [
@@ -153,6 +151,8 @@ export const NAV = [
           { label: 'FAQs', href: '/faqs' },
         ],
       },
+      { label: 'Fees & Tuition', href: '/fees-and-tuition' },
+      { label: 'Clubs & Societies', href: '/clubs-and-societies' },
     ],
   },
   { label: 'Alumni', href: '/alumni' },

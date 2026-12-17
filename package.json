@@ -35,12 +35,14 @@
     "db:generate": "node scripts/colport-db.mjs generate",
     "db:migrate": "node scripts/colport-db.mjs migrate",
     "seed:colport": "node scripts/colport-db.mjs seed",
-    "check:integration": "node scripts/check-integration.mjs"
+    "check:integration": "node scripts/check-integration.mjs",
+    "check:translation": "node scripts/check-translation.mjs"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",
+    "http-proxy-middleware": "^3.0.5",
     "node-html-parser": "^9.0.0",
-    "http-proxy-middleware": "^3.0.5"
+    "playwright": "^1.66.0"
   },
   "engines": {
     "node": ">=20"

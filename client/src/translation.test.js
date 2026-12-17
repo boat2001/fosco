@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { LANGUAGES, canTranslatePage, currentLanguage, clearTranslationCookies, loadTranslator } from './translation.js';
+import { LANGUAGES, canTranslatePage, currentLanguage, clearTranslationCookies, loadTranslator, readyTranslator, waitForTranslation, translatePage } from './translation.js';
 
 test('public pages including local previews support in-page translation', () => {
   for (const url of ['https://fosco.edu.gh/news/welcome', 'https://library.fosco.edu.gh/catalogue', 'http://localhost:5173/']) assert.equal(canTranslatePage(url), true);
@@ -32,9 +32,9 @@ test('loader reports a blocked script, can retry, and initializes only once', as
   };
   let ready = false;
   const doc = {
-    querySelector() { return ready ? {} : null; },
+    querySelector() { return ready ? { options: LANGUAGES.map(([value]) => ({ value })) } : null; },
     getElementById(id) { return elements.get(id); },
-    createElement() { return { querySelector() { return ready ? {} : null; }, remove() { elements.delete(this.id); } }; },
+    createElement() { return { querySelector() { return ready ? { options: LANGUAGES.map(([value]) => ({ value })) } : null; }, remove() { elements.delete(this.id); } }; },
     body: { appendChild(node) { elements.set(node.id, node); } },
     head: { appendChild(node) { elements.set(node.id, node); } },
   };
@@ -60,4 +60,55 @@ test('loader reports a blocked script, can retry, and initializes only once', as
   await loadTranslator(win, doc);
   assert.equal(initialized, 1);
   assert.equal(timers.size, 0);
+});
+
+test('an empty or partly populated Google select is not ready', () => {
+  const select = { options: [] };
+  const doc = { querySelector: () => select };
+  assert.equal(readyTranslator(doc), null);
+  select.options = [{ value: 'fr' }];
+  assert.equal(readyTranslator(doc), null);
+  select.options = LANGUAGES.filter(([code]) => code !== 'en').map(([value]) => ({ value }));
+  assert.equal(readyTranslator(doc), select);
+});
+
+test('a cookie alone never reports successful translation', async () => {
+  const callbacks = [];
+  const win = { setTimeout(fn) { callbacks.push(fn); } };
+  const doc = { cookie: 'googtrans=/en/fr', querySelector: () => null, documentElement: { lang: 'en' } };
+  const result = waitForTranslation('fr', win, doc);
+  while (callbacks.length) callbacks.shift()();
+  await assert.rejects(result, /could not be translated/);
+  assert.equal(doc.documentElement.lang, 'en');
+});
+
+test('translation completes only after translated text appears', async () => {
+  const callbacks = [];
+  let translated = false;
+  const win = { setTimeout(fn) { callbacks.push(fn); } };
+  const doc = { cookie: 'googtrans=/en/fr', querySelector: () => translated ? {} : null, documentElement: { lang: 'en' } };
+  const result = waitForTranslation('fr', win, doc);
+  assert.equal(doc.documentElement.lang, 'en');
+  translated = true;
+  callbacks.shift()();
+  await result;
+  assert.equal(doc.documentElement.lang, 'en');
+});
+
+test('a restored language is not dispatched again, including concurrent restoration', async () => {
+  let dispatched = 0;
+  const selector = {
+    value: 'fr', options: LANGUAGES.map(([value]) => ({ value })),
+    dispatchEvent() { dispatched++; },
+  };
+  const doc = {
+    cookie: 'googtrans=/en/fr',
+    querySelector(query) { return query.startsWith('#root') ? {} : selector; },
+  };
+  const win = { Event: class {} };
+  await translatePage('fr', win, doc);
+  assert.equal(dispatched, 0);
+  selector.value = '';
+  await Promise.all([translatePage('fr', win, doc), translatePage('fr', win, doc)]);
+  assert.equal(dispatched, 1);
 });

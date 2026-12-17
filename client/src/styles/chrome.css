@@ -396,7 +396,36 @@
   .header__cta { display: inline-flex; }
 }
 
+/* "Contact us" beside the portal button on desktops; an envelope alone where the menu is tight. */
+.header__contact { display: none; }
+@media (min-width: 1100px) {
+  .header__contact { display: inline-flex; gap: 0.45rem; background: var(--surface); white-space: nowrap; }
+  .header__contact svg { flex-shrink: 0; }
+  .header__contact[aria-current='page'] { border-color: var(--green-600); color: var(--green-700); }
+}
+/* The menu fills the header up to very wide screens, so below 1880px the button is the envelope alone
+   (its aria-label and title still say "Contact us"). */
+@media (min-width: 1100px) and (max-width: 1879px) {
+  .header__contact { width: 42px; padding-inline: 0; justify-content: center; }
+  .header__contact span { display: none; }
+}
+/* The narrowest desktops: tighter spacing so the envelope and the portal button both fit. */
+@media (min-width: 1100px) and (max-width: 1279px) {
+  .header__inner { column-gap: 0.4rem; }
+  .header__actions { gap: 0.4rem; }
+  .header__contact { width: 38px; }
+  .header .header__cta { padding-inline: 0.8rem; }
+}
+@media (min-width: 1100px) and (max-width: 1199px) {
+  .header .brand { width: 200px; }
+}
+
+/* The drawer ends with a full-width "Contact us". */
+.mobile-nav__footer { margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--border); }
+.mobile-nav__contact { width: 100%; justify-content: center; gap: 0.5rem; }
+
 .header__cta svg {
+  flex-shrink: 0;
   transition: transform 0.4s var(--ease-spring);
 }
 

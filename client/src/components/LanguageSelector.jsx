@@ -1,5 +1,5 @@
 import { useEffect, useId, useState } from 'react';
-import { LANGUAGES, canTranslatePage, clearTranslationCookies, currentLanguage, loadTranslator } from '../translation.js';
+import { LANGUAGES, canTranslatePage, clearTranslationCookies, currentLanguage, translatePage } from '../translation.js';
 import '../styles/translation.css';
 
 export default function LanguageSelector() {
@@ -30,11 +30,19 @@ export default function LanguageSelector() {
         window.location.reload();
       }
     } else if (currentLanguage() !== 'en') {
-      loadTranslator().catch((err) => {
+      let active = true;
+      setBusy(true);
+      translatePage(currentLanguage()).catch((err) => {
         clearTranslationCookies();
-        setLanguage('en');
-        setError(err.message);
-      });
+        if (active) {
+          setLanguage('en');
+          setError(err.message);
+        }
+      }).finally(() => { if (active) setBusy(false); });
+      return () => {
+        active = false;
+        document.removeEventListener('click', navigate, true);
+      };
     }
     return () => document.removeEventListener('click', navigate, true);
   }, [allowed]);
@@ -47,8 +55,8 @@ export default function LanguageSelector() {
       window.location.reload();
       return;
     }
-    // Reload before changing an already translated DOM back to another language.
-    if (currentLanguage() !== 'en') {
+    // Reload when switching languages or retrying a failed Google session.
+    if (currentLanguage() !== 'en' || error) {
       clearTranslationCookies();
       document.cookie = `googtrans=/en/${next}; path=/; SameSite=Lax`;
       window.location.reload();
@@ -56,10 +64,7 @@ export default function LanguageSelector() {
     }
     setBusy(true);
     try {
-      await loadTranslator();
-      const selector = document.querySelector('#fosco-google-translate .goog-te-combo');
-      selector.value = next;
-      selector.dispatchEvent(new Event('change', { bubbles: true }));
+      await translatePage(next);
       setLanguage(next);
     } catch (err) {
       clearTranslationCookies();
