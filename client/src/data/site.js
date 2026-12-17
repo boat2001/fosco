@@ -82,9 +82,9 @@ export const COLPORT = {
   },
 };
 
-// The library is a site of its own at library.fosco.edu.gh, and every library link
-// points there. Local development keeps it at /library; VITE_LIBRARY_URL overrides both.
-export const LIBRARY_URL = env.VITE_LIBRARY_URL || (env.DEV ? '/library' : 'https://library.fosco.edu.gh/');
+// The library lives on this site at /library (library.fosco.edu.gh forwards there).
+// VITE_LIBRARY_URL can point every library link somewhere else.
+export const LIBRARY_URL = env.VITE_LIBRARY_URL || '/library';
 const LIBRARY_EXTERNAL = /^https?:/.test(LIBRARY_URL);
 
 export const NAV = [

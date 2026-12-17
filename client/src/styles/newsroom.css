@@ -107,7 +107,9 @@
   border-radius: 20px; background: var(--surface-alt); color: var(--text);
   transition: transform .25s var(--ease-out), box-shadow .25s var(--ease);
 }
-a.news-keep__card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+/* Cards are links: keep their own text colour on hover instead of the site's green link hover. */
+a.news-keep__card:hover { transform: translateY(-4px); box-shadow: var(--shadow); color: var(--text); }
+a.news-keep__card--events:hover { color: rgba(255, 255, 255, .88); }
 .news-keep__card > svg { margin-bottom: .5rem; color: var(--green-700); }
 .news-keep__card strong { font-family: var(--font-head); font-size: 1.3rem; color: var(--heading); }
 .news-keep__card > span { line-height: 1.6; }

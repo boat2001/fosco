@@ -95,7 +95,7 @@ export default function App() {
           }
         />
 
-        {/* The library site, also served on its own at library.fosco.edu.gh. */}
+        {/* The library site. library.fosco.edu.gh forwards here (main.jsx). */}
         <Route
           path="/library/*"
           element={

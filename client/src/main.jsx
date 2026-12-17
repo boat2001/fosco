@@ -1,11 +1,15 @@
-import React, { Suspense, lazy } from 'react';
+import React from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { IS_LIBRARY_HOST } from './library/base.js';
 
-// On library.fosco.edu.gh the library site owns the whole host.
-const LibraryApp = lazy(() => import('./library/LibraryApp.jsx'));
+// The library moved from library.fosco.edu.gh to /library on the main site.
+// If the old host reaches this build, send the visitor to the same page there.
+if (IS_LIBRARY_HOST) {
+  const { origin, pathname, search, hash } = window.location;
+  window.location.replace(`${origin.replace('//library.', '//')}/library${pathname === '/' ? '' : pathname}${search}${hash}`);
+}
 
 import './styles/fonts.css';
 import './styles/tokens.css';
@@ -21,13 +25,7 @@ import './styles/portal.css';
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
-      {IS_LIBRARY_HOST ? (
-        <Suspense fallback={null}>
-          <LibraryApp />
-        </Suspense>
-      ) : (
-        <App />
-      )}
+      {IS_LIBRARY_HOST ? null : <App />}
     </BrowserRouter>
   </React.StrictMode>
 );

@@ -4,10 +4,6 @@ import { Icon } from './Icons.jsx';
 // The site's bold bands (home hero, page banners, footer, dark sections) come
 // in two looks: dark navy (the default) or light. Only those bands change.
 const KEY = 'fosco-theme';
-const THEMES = [
-  { id: 'light', label: 'Light', icon: 'sun' },
-  { id: 'dark', label: 'Dark', icon: 'moon' },
-];
 
 export function currentTheme() {
   return document.documentElement.dataset.theme === 'light' ? 'light' : 'dark';
@@ -28,14 +24,27 @@ export default function ThemeToggle() {
     return () => window.removeEventListener('storage', sync);
   }, []);
 
+  const dark = theme === 'dark';
+  // One switch: the thumb slides between the sun (light) and the moon (dark).
   return (
-    <div className="theme-toggle" role="group" aria-label="Colour theme">
-      {THEMES.map((t) => (
-        <button key={t.id} type="button" aria-pressed={theme === t.id} onClick={() => setTheme(t.id)} aria-label={`${t.label} theme`} title={`${t.label} theme`}>
-          <Icon name={t.icon} size={13} />
-          <span>{t.label}</span>
-        </button>
-      ))}
-    </div>
+    <button
+      type="button"
+      role="switch"
+      className="theme-toggle"
+      data-theme-state={theme}
+      aria-checked={dark}
+      aria-label="Dark theme"
+      title={dark ? 'Switch to the light theme' : 'Switch to the dark theme'}
+      onClick={() => setTheme(dark ? 'light' : 'dark')}
+    >
+      <span className="theme-toggle__track" aria-hidden="true">
+        <Icon name="sun" size={13} className="theme-toggle__sun" />
+        <Icon name="moon" size={13} className="theme-toggle__moon" />
+        <span className="theme-toggle__thumb">
+          <Icon name={dark ? 'moon' : 'sun'} size={13} />
+        </span>
+      </span>
+      <span className="theme-toggle__label" aria-hidden="true">{dark ? 'Dark' : 'Light'}</span>
+    </button>
   );
 }

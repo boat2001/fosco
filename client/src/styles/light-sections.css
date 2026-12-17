@@ -28,16 +28,25 @@ html[data-theme='light'] .lib-banner__sub { color: var(--text); }
 
 /* Home hero --------------------------------------------------------------- */
 
-html[data-theme='light'] .hero { background: var(--surface); background-image: var(--mesh-light); color: var(--heading); }
+html[data-theme='light'] .hero {
+  background: var(--surface);
+  background-image:
+    radial-gradient(55% 60% at 85% 20%, rgba(57, 164, 96, 0.09), transparent 70%),
+    linear-gradient(180deg, var(--surface) 0%, var(--surface-tint) 100%);
+  color: var(--heading);
+}
+/* The crest behind the headline stays a faint, colourless watermark on white. */
+html[data-theme='light'] .hero__copy::before { opacity: 0.05; filter: grayscale(1); }
 html[data-theme='light'] .hero::before {
   background-image:
     linear-gradient(var(--grid-line) 1px, transparent 1px),
     linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
 }
-html[data-theme='light'] .hero .aurora { opacity: 0.45; }
+html[data-theme='light'] .hero .aurora { opacity: 0.25; }
 html[data-theme='light'] .hero__eyebrow { background: var(--green-50); border-color: var(--green-100); color: var(--green-800); }
 html[data-theme='light'] .hero h1 { color: var(--heading); }
-html[data-theme='light'] .hero__w--hot { background: linear-gradient(100deg, var(--green-600) 0%, #c98a00 50%, var(--green-600) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; }
+/* Key words in the college green, deep to bright: mixing in gold turned them olive on white. */
+html[data-theme='light'] .hero__w--hot { background: linear-gradient(100deg, var(--green-800) 0%, var(--green-500) 50%, var(--green-800) 100%) 0 0 / 220% 100%; -webkit-background-clip: text; background-clip: text; }
 html[data-theme='light'] .hero__lead { color: var(--text); }
 html[data-theme='light'] .hero .btn--glass { background: var(--surface); border-color: var(--border-strong); color: var(--heading); backdrop-filter: none; }
 html[data-theme='light'] .hero .btn--glass:hover { background: var(--green-50); border-color: var(--green-700); color: var(--green-700); }
