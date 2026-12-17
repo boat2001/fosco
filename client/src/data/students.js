@@ -15,7 +15,7 @@ export const HALLS = {
     { name: 'Obiri Yeboah', colours: 'Green and white', primary: '#15803d', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
     { name: 'Aboabo', colours: 'Yellow and black', primary: '#facc15', secondary: '#111111', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
     { name: 'Quayson', colours: 'Red and white', primary: '#dc2626', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
-    { name: 'Essah', colours: 'Blue and white', primary: '#2563eb', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', president: null, lecturer: null },
+    { name: 'Essah', colours: 'Blue and white', primary: '#2563eb', secondary: '#ffffff', info: 'One of FOSCO’s four residential communities, supporting student welfare, leadership and life on campus.', staff: [{ id: 'emmanuel-adjei', role: 'Hall Master' }], president: null },
   ],
   facilities: [
     { icon: 'bed', title: 'Two residential blocks', text: 'Separate residential blocks for men and women, divided into the College’s four halls.' },

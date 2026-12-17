@@ -73,11 +73,32 @@ function HallCards({ halls, compact = false }) {
   );
 }
 
+function HallProfiles({ entries, role, hall }) {
+  if (entries.length) {
+    return <PeopleGrid entries={entries.map(entry => ({ ...entry, unit: hall.name + ' Hall' }))} />;
+  }
+  return (
+    <ul className="people-grid">
+      <li>
+        <article className="person-card">
+          <span className="person-card__media">
+            <span className="person-card__photo person-portrait--empty" aria-hidden="true"><Icon name="user" size={40} /></span>
+          </span>
+          <span className="person-card__body">
+            <strong className="person-card__name">{role}</strong>
+            <span className="person-card__role">Profile awaiting publication</span>
+          </span>
+        </article>
+      </li>
+    </ul>
+  );
+}
+
 export function HallDetail() {
   const { hallSlug: slug } = useParams();
   const hall = HALLS.halls.find((item) => hallSlug(item) === slug);
   if (!hall) return <NotFound />;
-  const staff = hall.staff || (slug === 'essah' ? [{ id: 'emmanuel-adjei', role: 'Hall Master' }] : []);
+  const staff = hall.staff || (hall.lecturer ? [{ ...hall.lecturer, role: 'Hall Tutor' }] : []);
   const executives = hall.executives || (hall.president ? [{ ...hall.president, role: 'Hall President' }] : []);
   const others = HALLS.halls.filter((h) => h !== hall);
   return (
@@ -93,10 +114,10 @@ export function HallDetail() {
       </section>
 
       <Block id="hall-staff" eyebrow="Student welfare" title="Hall staff">
-        {staff.length ? <PeopleGrid entries={staff} /> : <Note title="Hall staff">The current hall staff profiles are awaiting publication. Contact the College for hall enquiries.</Note>}
+        <HallProfiles entries={staff} role="Hall staff" hall={hall} />
       </Block>
       <Block id="hall-executives" eyebrow="Student leadership" title="Hall student executives">
-        {executives.length ? <PeopleGrid entries={executives} /> : <Note title="Student executive profiles">The current student executive names and photographs are awaiting publication.</Note>}
+        <HallProfiles entries={executives} role="Hall President" hall={hall} />
       </Block>
       <Block eyebrow="Living on campus" title="Facilities and support"><FeatureGrid items={HALLS.facilities} /></Block>
       <Block eyebrow="The other halls" title="Meet the rest of the family"><HallCards halls={others} compact /></Block>
