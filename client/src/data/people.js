@@ -59,7 +59,7 @@ export const PEOPLE = {
       ] },
       { title: 'Professional background', paragraphs: [
         "Prior to joining Foso College of Education as Finance Officer in November 2020, he served as a Finance Advisor at Ipas, an international nonprofit organisation headquartered in North Carolina, United States of America, where he was responsible for procurement, contract management and accounting and finance functions.",
-        "As Head of Finance, he provides strategic financial leadership and expert professional advice to Management and the Governing Council. He oversees the College’s financial planning, budgeting, financial reporting, resource mobilisation, expenditure management, internal controls and statutory compliance.",
+        "He provides strategic financial leadership and expert professional advice to Management and the Governing Council. He oversees the College’s financial planning, budgeting, financial reporting, resource mobilisation, expenditure management, internal controls and statutory compliance.",
         "His distinctive multidisciplinary background in accounting, finance, law and education provides him with a comprehensive perspective on institutional leadership, corporate governance and regulatory compliance.",
         "He is committed to professional excellence, ethical leadership, fiscal discipline, transparency and accountability, with a firm conviction that sound financial governance is fundamental to institutional excellence, sustainable growth and the effective delivery of the College’s educational mandate.",
       ] },
@@ -69,7 +69,7 @@ export const PEOPLE = {
         "Certification in Public Financial Management, International Monetary Fund (IMF)",
       ] },
     ],
-    image: "/media/2021/12/99A4837-e1687962486564.jpg",
+    image: '/media/staff/kwabena-kyereme.jpg',
   },
   'ebenezer-takyi-danquah': {
     name: "Mr. Ebenezer Takyi-Danquah",
@@ -94,7 +94,7 @@ export const PEOPLE = {
         "His professional and research interests include corporate governance, forensic auditing, risk management, financial management, environmental and sustainable finance, and the application of artificial intelligence in finance and auditing. He is passionate about professional excellence, ethical leadership, research and mentorship.",
       ] },
     ],
-    image: "/media/2021/12/99A4828.jpg",
+    image: '/media/staff/ebenezer-takyi-danquah.jpg',
   },
   'rebecca-esi-ampofo': {
     name: "Ms. Rebecca Esi Ampofo",
@@ -114,7 +114,7 @@ export const PEOPLE = {
     ],
     image: "/media/2022/06/99A4869.jpg",
   },
-  'michael-brewu-mensah': { name: 'Mr. Michael Brewu Mensah', image: '/media/2021/12/99A4841.jpg' },
+  'michael-brewu-mensah': { name: 'Mr. Michael Brewu Mensah', image: '/media/staff/michael-brewu-mensah.jpg' },
   'eddie-essel-dadzie': { name: 'Mr. Eddie Essel-Dadzie', image: '/media/2022/05/99A4810.jpg' },
   'jonathan-lord-sam': {
     name: "Mr. Jonathan Lord-Sam",
@@ -136,7 +136,7 @@ export const PEOPLE = {
         "Full Chartered Member of GIPS",
       ] },
     ],
-    image: "/media/2022/05/99A4942.jpg",
+    image: '/media/staff/jonathan-lord-sam.jpg',
   },
   'emmanuel-boateng': {
     name: "Mr. Emmanuel Boateng",
@@ -429,6 +429,7 @@ export const PEOPLE = {
   },
 
   // Education Studies
+  'yvonne-debrah': { name: 'Yvonne Debrah', image: '/media/staff/yvonne-debrah.jpg' },
   'kennedy-boe-doe': { name: 'Mr. Kennedy Boe-Doe', image: '/media/2022/07/99A5160.jpg' },
   'mabel-anane': {
     name: "Ms. Mabel Anane",
@@ -554,13 +555,13 @@ export const PEOPLE = {
       ] },
     ],
   },
-  'augustine-kwakye': { image: '/media/staff/augustine-kwakye.jpg',
+  'augustine-kwakye': { image: '/media/staff/augustine-kwakye.jpg?v=2',
     name: "Mr. Augustine Kwakye",
     email: "augustinekwakye633@yahoo.com",
     phone: "0243102305",
     sections: [
       { title: 'Profile', paragraphs: [
-        "Mr. Kwakye assists the Finance Officer with the College’s day-to-day financial operations.",
+        "As Accountant, Mr. Kwakye supports the College’s day-to-day financial operations.",
       ] },
       { title: 'Qualifications', paragraphs: [
         "Bachelor of Commerce",
@@ -728,7 +729,7 @@ export const PEOPLE = {
     alsoServes: ['Essah Hall Master'],
     image: '/media/staff/emmanuel-adjei.jpg',
   },
-  'susana-danso-mensah': {
+  'susana-danso-mensah': { image: '/media/staff/susana-danso-mensah.jpg',
     name: "Ms. Susana Danso Mensah",
     email: "s.mensah@fosco.edu.gh",
     phone: "0249981266",
@@ -771,6 +772,41 @@ export const PEOPLE = {
       ] },
     ],
   },
+  'isaac-obeng': { name: 'Isaac Obeng' },
+  'esther-boadi': { name: 'Esther Boadi', image: '/media/staff/esther-boadi.jpg' },
+  'nana-agyeiwaa-asaku-yeboah': { name: 'Nana Agyeiwaa Asaku-Yeboah', image: '/media/staff/nana-agyeiwaa-asaku-yeboah.jpg' },
+  'richared-obo-bonney': { name: 'Richared Obo-Bonney', image: '/media/staff/richared-obo-bonney.jpg' },
+  'ernest-fobi': { name: 'Ernest Fobi', image: '/media/staff/ernest-fobi.jpg' },
+  'gabriel-mensah': { name: 'Gabriel Mensah' },
+  'sylvia-agbanyo': { name: 'Sylvia Agbanyo', image: '/media/staff/sylvia-agbanyo.jpg' },
+  'gershon-amedzro-atsu': { name: 'Gershon Amedzro Atsu', image: '/media/staff/gershon-amedzro-atsu.jpg' },
+  'samuel-coffie': { name: 'Samuel Coffie' },
+  'frederick-idan': { name: 'Frederick Idan' },
+  'john-hagan': { name: 'John Hagan' },
+  'francis-owusu-ansah': { name: 'Francis Owusu Ansah' },
+  'john-nyarkoh': { name: 'John Nyarkoh' },
+  'francis-ghartey': { name: 'Francis Ghartey' },
+  'portia-ocran': { name: 'Portia Ocran', image: '/media/staff/portia-ocran.jpg' },
+  'obed-amofa-antwi': { name: 'Obed Amofa Antwi', image: '/media/staff/obed-amofa-antwi.jpg' },
+  'james-freeman-acquah': { name: 'James Freeman Acquah' },
+  'dzifa-abla-duwor': { name: 'Dzifa Abla Duwor' },
+  'samuel-assuman': { name: 'Samuel Assuman' },
+  'emmanuel-dadzie': { name: 'Emmanuel Dadzie' },
+  'francis-thompson': { name: 'Francis Thompson' },
+  'kweku-nkansah-yeboah': { name: 'Kweku Nkansah Yeboah' },
+  'paul-amuriyaga': { name: 'Paul Amuriyaga', image: '/media/staff/paul-amuriyaga.jpg' },
+  'wiliam-duodu': { name: 'Wiliam Duodu' },
+  'alex-obrasi': { name: 'Alex Obrasi' },
+  'richard-oduro': { name: 'Richard Oduro' },
+  'edna-amoah': { name: 'Edna Amoah', image: '/media/staff/edna-amoah.jpg' },
+  'felicia-fynn-cudjoe': { name: 'Felicia Fynn-Cudjoe' },
+  'christiana-addae': { name: 'Christiana Addae' },
+  'millicent-cobbinah': { name: 'Millicent Cobbinah' },
+  'john-baidoo': { name: 'John Baidoo' },
+  'andrews-thompson': { name: 'Andrews Thompson' },
+  'enoch-ahengua': { name: 'Enoch Ahengua' },
+  'stephen-aniah': { name: 'Stephen Aniah' },
+  'simon-ndego': { name: 'Simon Ndego' },
 };
 
 /** A list entry: who, in what role, and (optionally) which unit or department. */
@@ -817,10 +853,10 @@ export const OFFICERS = [
   at('emmanuel-boateng', 'Assessment Officer'),
   // TODO: names and photographs of these heads of unit still to be supplied by the College.
   at('nathaniel-adams', 'Human Resource Officer'),
-  unitHead('maintenance', 'Head of Maintenance'),
+  at('juliet-yeboah-okyere', 'Estate Officer and Head of Maintenance'),
   unitHead('security', 'Head of Security'),
   at('joseph-patrick-mensah', 'Grounds and Sanitation Officer'),
-  unitHead('kitchen', 'Head of Kitchen'),
+  at('edna-amoah', 'Matron'),
 ];
 
 /** Student support posts held by staff, shown on the Guidance & counselling page. */
@@ -838,6 +874,7 @@ export const ACADEMIC_STAFF = [
       at('mabel-anane', 'Lecturer, Education Studies'),
       at('daniel-korankye-aboah', 'Lecturer, Education Studies'),
       at('emmanuel-adjei', 'Lecturer, Education Studies'),
+      at('yvonne-debrah', 'Lecturer, Education Studies'),
     ],
   },
   {
@@ -917,23 +954,88 @@ export const ACADEMIC_STAFF = [
  * staff. A unit with no members yet still appears, marked as awaiting
  * profiles — add people to PEOPLE above, then list them here with at(id, role).
  */
-const HEAD = 'Head of Unit';
 export const NON_ACADEMIC_STAFF = [
-  { department: 'Finance', members: [at('kwabena-kyereme', HEAD), at('augustine-kwakye', 'Finance Staff')] },
-  { department: 'Audit', members: [at('ebenezer-takyi-danquah', HEAD)] },
-  { department: 'Procurement', members: [at('michael-brewu-mensah', HEAD)] },
-  { department: 'Stores', members: [at('jonathan-lord-sam', HEAD)] },
-  { department: 'Human Resource', members: [at('nathaniel-adams', 'Human Resource Officer')] },
-  { department: 'ICT', members: [at('eddie-essel-dadzie', HEAD)] },
-  { department: 'Library', members: [at('dzifa-amedzome', HEAD)] },
-  { department: 'Maintenance', members: [unitHead('maintenance', HEAD), at('george-kwame-twum', 'Maintenance Staff')] },
-  { department: 'Kitchen & Catering', members: [unitHead('kitchen', HEAD), at('deborah-obiri-asamoah', 'Senior Domestic Bursar')] },
-  { department: 'Security', members: [unitHead('security', HEAD)] },
-  { department: 'Transport', members: [at('prosper-yao-agbezuge', 'Principal Assistant Transport Officer')] },
-  { department: 'Grounds & Sanitation', members: [at('joseph-patrick-mensah', 'Grounds and Sanitation Officer')] },
-  { department: 'Registry', members: [at('richard-mensah', 'Senior Administrative Assistant, Operations'), at('hannah-wiafe', 'Administrative Assistant')] },
-  { department: 'Estate', members: [at('juliet-yeboah-okyere', 'Estate Officer')] },
-  { department: 'Quality Assurance', members: [at('assafuah-drokow', HEAD), at('prosper-avea', 'Senior Administrative Assistant')] },
+  { department: 'Registry', members: [
+    at('isaac-obeng', 'Registry Officer'),
+    at('esther-boadi', 'Registry Officer'),
+    at('hannah-wiafe', 'Administrative Assistant'),
+    at('richard-mensah', 'Senior Administrative Assistant, Operations'),
+    at('nana-agyeiwaa-asaku-yeboah', 'Registry Officer'),
+  ] },
+  { department: 'HR', members: [
+    at('nathaniel-adams', 'Human Resource Officer'),
+  ] },
+  { department: 'Finance', members: [
+    at('augustine-kwakye', 'Accountant'),
+    at('kwabena-kyereme', 'Account Officer'),
+    at('richared-obo-bonney', 'Account Officer'),
+    at('ernest-fobi', 'Account Officer'),
+    at('gabriel-mensah', 'Account Officer'),
+    at('sylvia-agbanyo', 'Account Officer'),
+  ] },
+  { department: 'Audit', members: [
+    at('ebenezer-takyi-danquah', 'Internal Auditor'),
+    at('gershon-amedzro-atsu', 'Audit Officer'),
+  ] },
+  { department: 'Procurement', members: [
+    at('michael-brewu-mensah', 'Procurement Officer'),
+  ] },
+  { department: 'Stores', members: [
+    at('jonathan-lord-sam', 'Stores Officer'),
+    at('samuel-coffie', 'Stores Officer'),
+  ] },
+  { department: 'Quality Assurance', members: [
+    at('assafuah-drokow', 'Head of Quality Assurance'),
+    at('prosper-avea', 'Senior Administrative Assistant'),
+  ] },
+  { department: 'Maintenance', members: [
+    at('juliet-yeboah-okyere', 'Estate Officer and Head of Maintenance'),
+    at('george-kwame-twum', 'Maintenance Officer'),
+    at('frederick-idan', 'Maintenance Officer'),
+    at('john-hagan', 'Maintenance Officer'),
+    at('francis-owusu-ansah', 'Maintenance Officer'),
+    at('john-nyarkoh', 'Maintenance Officer'),
+    at('francis-ghartey', 'Maintenance Officer'),
+    at('portia-ocran', 'Maintenance Officer'),
+    at('obed-amofa-antwi', 'Maintenance Officer'),
+    at('james-freeman-acquah', 'Maintenance Officer'),
+  ] },
+  { department: 'Library', members: [
+    at('dzifa-amedzome', 'College Librarian'),
+    at('dzifa-abla-duwor', 'Library Officer'),
+    at('samuel-assuman', 'Library Officer'),
+  ] },
+  { department: 'IT', members: [
+    at('eddie-essel-dadzie', 'IT Officer'),
+  ] },
+  { department: 'Transport', members: [
+    at('prosper-yao-agbezuge', 'Principal Assistant Transport Officer'),
+    at('emmanuel-dadzie', 'Transport Officer'),
+    at('francis-thompson', 'Transport Officer'),
+    at('kweku-nkansah-yeboah', 'Transport Officer'),
+  ] },
+  { department: 'Security', members: [
+    at('paul-amuriyaga', 'Security Officer'),
+    at('wiliam-duodu', 'Security Officer'),
+    at('alex-obrasi', 'Security Officer'),
+    at('richard-oduro', 'Security Officer'),
+  ] },
+  { department: 'Kitchen', members: [
+    at('edna-amoah', 'Matron'),
+    at('deborah-obiri-asamoah', 'Senior Domestic Bursar'),
+    at('felicia-fynn-cudjoe', 'Kitchen Officer'),
+    at('christiana-addae', 'Kitchen Officer'),
+    at('millicent-cobbinah', 'Kitchen Officer'),
+    at('john-baidoo', 'Kitchen Officer'),
+    at('andrews-thompson', 'Kitchen Officer'),
+  ] },
+  { department: 'Grounds', members: [
+    at('joseph-patrick-mensah', 'Grounds and Sanitation Officer'),
+    at('enoch-ahengua', 'Grounds Officer'),
+    at('stephen-aniah', 'Grounds Officer'),
+    at('simon-ndego', 'Grounds Officer'),
+    at('john-mensah', 'Farms Officer'),
+  ] },
 ];
 
 /**
