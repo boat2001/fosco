@@ -544,6 +544,8 @@ a.agenda__row:hover { background: var(--surface-alt); }
 }
 .welcome__photo { position: relative; aspect-ratio: 6 / 7; overflow: hidden; border-radius: 18px; background: var(--surface-alt); }
 .welcome__photo > img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 20%; }
+.welcome__photo.welcome__photo--profile { aspect-ratio: 6 / 5; width: min(100%, 420px); align-self: center; }
+.welcome__photo--profile > img { transform: scale(1.23); transform-origin: 50% 32%; }
 .welcome__photo::after { content: ''; position: absolute; inset: auto 0 0; height: 5px; background: var(--kente); }
 .welcome__badge {
   position: absolute; left: .85rem; bottom: 1.1rem; padding: .35rem .8rem; border-radius: var(--radius-pill);

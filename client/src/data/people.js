@@ -842,12 +842,17 @@ export const COUNCIL = [
 ];
 
 export const OFFICERS = [
+  at('isaac-obeng', 'College Secretary and Head of Unit'),
+  at('assafuah-drokow', 'Head of Quality Assurance'),
+  at('dzifa-amedzome', 'College Librarian'),
+  at('prosper-yao-agbezuge', 'Principal Assistant Transport Officer'),
   at('kwabena-kyereme', 'Acting Finance Officer'),
   at('ebenezer-takyi-danquah', 'Internal Auditor'),
   at('michael-brewu-mensah', 'Procurement Officer'),
   at('eddie-essel-dadzie', 'IT Officer'),
   at('jonathan-lord-sam', 'Stores Officer'),
   at('emmanuel-boateng', 'Assessment Officer'),
+  at('judith-asabil', 'Head of STS'),
   at('nathaniel-adams', 'Human Resource Officer'),
   at('juliet-yeboah-okyere', 'Estate Officer and Head of Unit'),
   at('paul-amuriyaga', 'Head of Security'),
@@ -1000,6 +1005,12 @@ export const NON_ACADEMIC_STAFF = [
   ] },
   { department: 'Information Technology', members: [
     at('eddie-essel-dadzie', 'IT Officer'),
+  ] },
+  { department: 'Assessment', members: [
+    at('emmanuel-boateng', 'Assessment Officer'),
+  ] },
+  { department: 'Supported Teaching in Schools (STS)', members: [
+    at('judith-asabil', 'Head of STS'),
   ] },
   { department: 'Transport', members: [
     at('prosper-yao-agbezuge', 'Principal Assistant Transport Officer'),

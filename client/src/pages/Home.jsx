@@ -499,7 +499,7 @@ function Welcome() {
                 aria-hidden={!current}
                 inert={current ? undefined : ''}
               >
-                <div className="welcome__photo">
+                <div className={m.id === 'vice-chancellor' ? 'welcome__photo welcome__photo--profile' : 'welcome__photo'}>
                   {m.image ? (
                     <img src={m.image} alt={m.name} loading="lazy" />
                   ) : (
