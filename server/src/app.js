@@ -37,8 +37,8 @@ app.use(
         // Catalogue covers are looked up by ISBN from Open Library.
         imgSrc: ["'self'", 'data:', 'https://covers.openlibrary.org', 'https://i.ytimg.com', 'https://www.google.com/images/cleardot.gif', 'https://www.gstatic.com', 'https://translate.google.com', 'https://translate.googleapis.com'],
         connectSrc: ["'self'", 'https://translate.googleapis.com', 'https://translate-pa.googleapis.com', 'https://translate.google.com'],
-        // The contact page embeds an OpenStreetMap view; the library home embeds YouTube videos.
-        frameSrc: ["'self'", 'https://www.openstreetmap.org', 'https://translate.google.com', 'https://www.youtube-nocookie.com'],
+        // The contact page embeds Google Maps; the library home embeds YouTube videos.
+        frameSrc: ["'self'", 'https://www.google.com/maps', 'https://translate.google.com', 'https://www.youtube-nocookie.com'],
         objectSrc: ["'none'"],
         upgradeInsecureRequests: process.env.NODE_ENV === 'production' ? [] : null,
       },

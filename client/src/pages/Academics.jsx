@@ -396,6 +396,14 @@ export function SupportedTeaching() {
             <span className="eyebrow">STS</span>
             <h2>Learning to teach, in real classrooms</h2>
             <p className="about-lead">{STS.intro}</p>
+            <a className="sts-portal" href="https://sts.fosco.edu.gh/" target="_blank" rel="noopener noreferrer">
+              <span className="sts-roles__icon"><Icon name="monitor" size={22} /></span>
+              <span>
+                <strong>STS Management System</strong>
+                <span>Sign in to your STS account</span>
+              </span>
+              <Icon name="external" size={18} />
+            </a>
           </div>
           <div className="framed">
             <Img src={PROGRAMMES[0].image} alt="" loading="lazy" />

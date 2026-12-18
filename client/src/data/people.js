@@ -987,8 +987,8 @@ export const NON_ACADEMIC_STAFF = [
   { department: 'Estate', members: [
     at('juliet-yeboah-okyere', 'Estate Officer and Head of Unit'),
     at('george-kwame-twum', 'Estate Officer'),
-    at('john-hagan', 'Carpenter'),
     at('francis-owusu-ansah', 'Electrician'),
+    at('john-hagan', 'Carpenter'),
     at('john-nyarkoh', 'Carpenter'),
     at('francis-ghartey', 'Carpenter'),
   ] },

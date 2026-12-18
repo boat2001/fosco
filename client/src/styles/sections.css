@@ -622,6 +622,26 @@ a.agenda__row:hover { background: var(--surface-alt); }
 
 /* Supported Teaching in Schools --------------------------------------------- */
 
+.sts-portal {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(.6rem, 2vw, 1rem);
+  margin-top: 1.5rem;
+  padding: 1rem;
+  border: 1px solid var(--green-200);
+  border-radius: var(--radius-lg);
+  background: var(--green-50);
+  color: var(--green-700);
+  font-size: .9rem;
+}
+.sts-portal strong { display: block; color: var(--heading); font-size: 1.1rem; }
+.sts-portal:hover, .sts-portal:focus-visible {
+  border-color: var(--green-600);
+  box-shadow: var(--shadow);
+  text-decoration: none;
+}
+
 .goals--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 @media (max-width: 1023px) {
