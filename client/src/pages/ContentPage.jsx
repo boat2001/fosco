@@ -43,12 +43,14 @@ export default function ContentPage({ pageSlug }) {
     );
   }
 
+  const bannerTitle = data.hero_title || data.title;
+  const headingKey = (text) => text.trim().toLowerCase().replace(/\bpolicies$/, 'policy');
   const blocks = data.blocks.filter((block, index) => {
     // This original theme image is entirely white, rather than page content.
     if (block.type === 'image' && block.src === '/media/2021/12/arts-n-scince.png') return false;
     if (['heading', 'sectionHeading'].includes(block.type)) {
       if (!block.text?.trim()) return false;
-      if (index === 0 && block.text.toLowerCase() === data.title?.toLowerCase()) return false;
+      if (index === 0 && headingKey(block.text) === headingKey(bannerTitle)) return false;
     }
     return true;
   });
@@ -61,7 +63,7 @@ export default function ContentPage({ pageSlug }) {
   return (
     <>
       <PageBanner
-        title={data.hero_title || data.title}
+        title={bannerTitle}
         crumbs={[...(group ? [{ label: group.label, href: group.href }] : []), { label: data.title }]}
       />
       <section className="section">

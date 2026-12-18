@@ -46,7 +46,7 @@ export function PageLayout({ title, description, crumbs, children }) {
 /** One titled band of a page. */
 export function Block({ eyebrow, title, text, children, id, className = '' }) {
   return (
-    <section className={`about-block ${className}`.trim()} id={id} aria-labelledby={id && id + '-title'}>
+    <section className={`about-block ${className}`.trim()} id={id} aria-labelledby={id && title ? id + '-title' : undefined}>
       {(eyebrow || title) && (
         <header className="about-block__head">
           {eyebrow && <span className="eyebrow">{eyebrow}</span>}

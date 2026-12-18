@@ -133,6 +133,7 @@
 .breadcrumbs a { color: #c5cfda; }
 .breadcrumbs [aria-current='page'] { max-width: none; white-space: normal; }
 .page-banner .kente-edge { height: 3px; }
+.page-banner + .section { padding-top: clamp(1rem, 2vw, 1.5rem); }
 /* Desktop: page titles stay on one line (news headlines opt out with .page-banner--wrap). */
 @media (min-width: 1024px) {
   .page-banner:not(.page-banner--wrap) h1 { max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

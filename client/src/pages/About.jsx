@@ -289,7 +289,7 @@ export function Management() {
       title="Key Officers"
       description="The key officers who lead Foso College of Education."
     >
-      <Block id="key-officers" eyebrow="College leadership" title="Key Officers" text="Select an officer to view their profile.">
+      <Block id="key-officers">
         <PeopleGrid entries={MANAGEMENT} />
       </Block>
       <Block>
@@ -336,7 +336,7 @@ export function Officers() {
       title="Head of Units"
       description="The officers who head the administrative units of Foso College of Education."
     >
-      <Block eyebrow="Administration" title="Head of Units" text="Select a head of unit to view their profile.">
+      <Block>
         <PeopleGrid entries={OFFICERS} />
       </Block>
       <Block>

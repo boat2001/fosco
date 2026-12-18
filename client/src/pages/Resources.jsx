@@ -82,8 +82,7 @@ export function Downloads() {
 export function Policies() {
   return (
     <PageLayout title="Policies" description="The regulations that govern admission, assessment, conduct, finance and life at Foso College of Education.">
-      <Block eyebrow="FOSCO regulations" title="College policies"
-        text="The rules every student and member of staff works within. Each policy opens on its own page.">
+      <Block>
         <PolicyGrid />
       </Block>
       <Block>
