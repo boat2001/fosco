@@ -391,19 +391,16 @@ export function SupportedTeaching() {
       description="How FOSCO student teachers learn to teach in partner basic schools across all four years of the B.Ed., with mentors and link lecturers."
     >
       <Block>
+        <a className="sts-portal" href="https://sts.fosco.edu.gh/" target="_blank" rel="noopener noreferrer">
+          <span className="sts-portal__icon"><Icon name="monitor" size={30} /></span>
+          <span className="sts-portal__title">STS Management System</span>
+          <span className="sts-portal__action">Sign in to STS <Icon name="external" size={18} /></span>
+        </a>
         <div className="about-intro">
           <div>
             <span className="eyebrow">STS</span>
             <h2>Learning to teach, in real classrooms</h2>
             <p className="about-lead">{STS.intro}</p>
-            <a className="sts-portal" href="https://sts.fosco.edu.gh/" target="_blank" rel="noopener noreferrer">
-              <span className="sts-roles__icon"><Icon name="monitor" size={22} /></span>
-              <span>
-                <strong>STS Management System</strong>
-                <span>Sign in to your STS account</span>
-              </span>
-              <Icon name="external" size={18} />
-            </a>
           </div>
           <div className="framed">
             <Img src={PROGRAMMES[0].image} alt="" loading="lazy" />
