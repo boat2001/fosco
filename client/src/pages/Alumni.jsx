@@ -1,9 +1,8 @@
-import PublicContact from '../components/PublicContact.jsx';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { api } from '../api.js';
 import { useAsync, useDocumentMeta } from '../hooks.js';
-import { SITE } from '../data/site.js';
+import { CONTACT, SITE } from '../data/site.js';
 import {
   ALUMNI_BENEFITS, ALUMNI_FACTS, ALUMNI_FAQ, ALUMNI_HALLS,
   ALUMNI_INTERESTS, ALUMNI_PROGRAMMES, ALUMNI_WAYS, NOTABLE_ALUMNI,
@@ -207,6 +206,7 @@ export default function Alumni() {
 
 /* Register form ------------------------------------------------------------- */
 
+const emailRegistration = import.meta.env.MODE === 'public-site';
 const EMPTY = {
   name: '', email: '', phone: '', completionYear: '', programme: '',
   hall: '', location: '', occupation: '', consent: false,
@@ -241,7 +241,7 @@ function AlumniForm({ preset, onDone }) {
     setError(null);
     const labels = ALUMNI_INTERESTS.filter((i) => interests.includes(i.id)).map((i) => i.label);
     try {
-      await api.contact({
+      const registration = {
         name: form.name,
         email: form.email,
         phone: form.phone,
@@ -254,7 +254,19 @@ function AlumniForm({ preset, onDone }) {
           `Occupation: ${form.occupation}`,
           `Interested in: ${labels.join(', ')}`,
         ].join('\n'),
-      });
+      };
+      if (emailRegistration) {
+        const body = [
+          `Name: ${form.name}`,
+          `Email: ${form.email}`,
+          `Phone: ${form.phone}`,
+          registration.message,
+          'I agree that FOSCO may use these details to contact me about alumni matters.',
+        ].join('\n');
+        window.location.href = `mailto:${CONTACT.email}?subject=${encodeURIComponent(registration.subject)}&body=${encodeURIComponent(body)}`;
+        return;
+      }
+      await api.contact(registration);
       setDone(true);
     } catch (err) {
       setError(err.message || 'Something went wrong. Please try again.');
@@ -277,7 +289,7 @@ function AlumniForm({ preset, onDone }) {
   const thisYear = new Date().getFullYear();
 
   return (
-    import.meta.env.MODE === 'public-site' ? <PublicContact /> : <form className="al-form" onSubmit={submit}>
+    <form className="al-form" onSubmit={submit}>
       <fieldset>
         <legend>About you</legend>
         <p className="al-form__note">All fields are required.</p>
@@ -358,9 +370,15 @@ function AlumniForm({ preset, onDone }) {
 
       {error && <p className="form-status form-status--error" role="alert">{error}</p>}
 
+      {emailRegistration && (
+        <p className="al-form__note">
+          Send the draft in your email app to complete registration. If your app does not open,
+          email your details to {CONTACT.email}.
+        </p>
+      )}
       <div className="al-form__actions">
         <button className="btn btn--primary" type="submit" disabled={sending}>
-          {sending ? 'Sending…' : 'Join now'}
+          {emailRegistration ? 'Open email draft' : sending ? 'Sending…' : 'Join now'}
         </button>
       </div>
     </form>

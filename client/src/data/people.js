@@ -772,41 +772,41 @@ export const PEOPLE = {
       ] },
     ],
   },
-  'isaac-obeng': { name: 'Isaac Obeng' },
-  'esther-boadi': { name: 'Esther Boadi', image: '/media/staff/esther-boadi.jpg' },
-  'nana-agyeiwaa-asaku-yeboah': { name: 'Nana Agyeiwaa Asaku-Yeboah', image: '/media/staff/nana-agyeiwaa-asaku-yeboah.jpg' },
-  'richared-obo-bonney': { name: 'Richared Obo-Bonney', image: '/media/staff/richared-obo-bonney.jpg' },
-  'ernest-fobi': { name: 'Ernest Fobi', image: '/media/staff/ernest-fobi.jpg' },
-  'gabriel-mensah': { name: 'Gabriel Mensah' },
-  'sylvia-agbanyo': { name: 'Sylvia Agbanyo', image: '/media/staff/sylvia-agbanyo.jpg' },
-  'gershon-amedzro-atsu': { name: 'Gershon Amedzro Atsu', image: '/media/staff/gershon-amedzro-atsu.jpg' },
-  'samuel-coffie': { name: 'Samuel Coffie' },
-  'frederick-idan': { name: 'Frederick Idan' },
-  'john-hagan': { name: 'John Hagan' },
-  'francis-owusu-ansah': { name: 'Francis Owusu Ansah' },
-  'john-nyarkoh': { name: 'John Nyarkoh' },
-  'francis-ghartey': { name: 'Francis Ghartey' },
-  'portia-ocran': { name: 'Portia Ocran', image: '/media/staff/portia-ocran.jpg' },
-  'obed-amofa-antwi': { name: 'Obed Amofa Antwi', image: '/media/staff/obed-amofa-antwi.jpg' },
-  'james-freeman-acquah': { name: 'James Freeman Acquah' },
+  'isaac-obeng': { name: 'Mr. Isaac Obeng' },
+  'esther-boadi': { name: 'Ms. Esther Boadi', image: '/media/staff/esther-boadi.jpg' },
+  'nana-agyeiwaa-asaku-yeboah': { name: 'Ms. Nana Agyeiwaa Asaku-Yeboah', image: '/media/staff/nana-agyeiwaa-asaku-yeboah.jpg' },
+  'richared-obo-bonney': { name: 'Mr. Richared Obo-Bonney', image: '/media/staff/richared-obo-bonney.jpg' },
+  'ernest-fobi': { name: 'Mr. Ernest Fobi', image: '/media/staff/ernest-fobi.jpg' },
+  'gabriel-mensah': { name: 'Mr. Gabriel Mensah' },
+  'sylvia-agbanyo': { name: 'Ms. Sylvia Agbanyo', image: '/media/staff/sylvia-agbanyo.jpg' },
+  'gershon-amedzro-atsu': { name: 'Mr. Gershon Amedzro Atsu', image: '/media/staff/gershon-amedzro-atsu.jpg' },
+  'samuel-coffie': { name: 'Mr. Samuel Coffie' },
+  'frederick-idan': { name: 'Mr. Frederick Idan' },
+  'john-hagan': { name: 'Mr. John Hagan' },
+  'francis-owusu-ansah': { name: 'Mr. Francis Owusu Ansah' },
+  'john-nyarkoh': { name: 'Mr. John Nyarkoh' },
+  'francis-ghartey': { name: 'Mr. Francis Ghartey' },
+  'portia-ocran': { name: 'Ms. Portia Ocran', image: '/media/staff/portia-ocran.jpg' },
+  'obed-amofa-antwi': { name: 'Mr. Obed Amofa Antwi', image: '/media/staff/obed-amofa-antwi.jpg' },
+  'james-freeman-acquah': { name: 'Mr. James Freeman Acquah' },
   'dzifa-abla-duwor': { name: 'Dzifa Abla Duwor' },
-  'samuel-assuman': { name: 'Samuel Assuman' },
-  'emmanuel-dadzie': { name: 'Emmanuel Dadzie' },
-  'francis-thompson': { name: 'Francis Thompson' },
-  'kweku-nkansah-yeboah': { name: 'Kweku Nkansah Yeboah' },
-  'paul-amuriyaga': { name: 'Paul Amuriyaga', image: '/media/staff/paul-amuriyaga.jpg' },
-  'wiliam-duodu': { name: 'Wiliam Duodu' },
-  'alex-obrasi': { name: 'Alex Obrasi' },
-  'richard-oduro': { name: 'Richard Oduro' },
-  'edna-amoah': { name: 'Edna Amoah', image: '/media/staff/edna-amoah.jpg' },
-  'felicia-fynn-cudjoe': { name: 'Felicia Fynn-Cudjoe' },
-  'christiana-addae': { name: 'Christiana Addae' },
-  'millicent-cobbinah': { name: 'Millicent Cobbinah' },
-  'john-baidoo': { name: 'John Baidoo' },
-  'andrews-thompson': { name: 'Andrews Thompson' },
-  'enoch-ahengua': { name: 'Enoch Ahengua' },
-  'stephen-aniah': { name: 'Stephen Aniah' },
-  'simon-ndego': { name: 'Simon Ndego' },
+  'samuel-assuman': { name: 'Mr. Samuel Assuman' },
+  'emmanuel-dadzie': { name: 'Mr. Emmanuel Dadzie' },
+  'francis-thompson': { name: 'Mr. Francis Thompson' },
+  'kweku-nkansah-yeboah': { name: 'Mr. Kweku Nkansah Yeboah' },
+  'paul-amuriyaga': { name: 'Mr. Paul Amuriyaga', image: '/media/staff/paul-amuriyaga.jpg' },
+  'wiliam-duodu': { name: 'Mr. Wiliam Duodu' },
+  'alex-obrasi': { name: 'Mr. Alex Obrasi' },
+  'richard-oduro': { name: 'Mr. Richard Oduro' },
+  'edna-amoah': { name: 'Ms. Edna Amoah', image: '/media/staff/edna-amoah.jpg' },
+  'felicia-fynn-cudjoe': { name: 'Ms. Felicia Fynn-Cudjoe' },
+  'christiana-addae': { name: 'Ms. Christiana Addae' },
+  'millicent-cobbinah': { name: 'Ms. Millicent Cobbinah' },
+  'john-baidoo': { name: 'Mr. John Baidoo' },
+  'andrews-thompson': { name: 'Mr. Andrews Thompson' },
+  'enoch-ahengua': { name: 'Mr. Enoch Ahengua' },
+  'stephen-aniah': { name: 'Mr. Stephen Aniah' },
+  'simon-ndego': { name: 'Mr. Simon Ndego' },
 };
 
 /** A list entry: who, in what role, and (optionally) which unit or department. */
@@ -841,9 +841,6 @@ export const COUNCIL = [
   seat('students', 'Representative, Students’ Representative Council'),
 ];
 
-/** A head of unit whose name the College has yet to confirm. */
-const unitHead = (key, role) => ({ id: `unit-${key}`, name: 'Name to be confirmed', role });
-
 export const OFFICERS = [
   at('kwabena-kyereme', 'Acting Finance Officer'),
   at('ebenezer-takyi-danquah', 'Internal Auditor'),
@@ -851,10 +848,9 @@ export const OFFICERS = [
   at('eddie-essel-dadzie', 'IT Officer'),
   at('jonathan-lord-sam', 'Stores Officer'),
   at('emmanuel-boateng', 'Assessment Officer'),
-  // TODO: names and photographs of these heads of unit still to be supplied by the College.
   at('nathaniel-adams', 'Human Resource Officer'),
-  at('juliet-yeboah-okyere', 'Estate Officer and Head of Maintenance'),
-  unitHead('security', 'Head of Security'),
+  at('juliet-yeboah-okyere', 'Estate Officer and Head of Unit'),
+  at('paul-amuriyaga', 'Head of Security'),
   at('joseph-patrick-mensah', 'Grounds and Sanitation Officer'),
   at('edna-amoah', 'Matron'),
 ];
@@ -956,18 +952,18 @@ export const ACADEMIC_STAFF = [
  */
 export const NON_ACADEMIC_STAFF = [
   { department: 'Registry', members: [
-    at('isaac-obeng', 'Registry Officer'),
+    at('isaac-obeng', 'College Secretary and Head of Unit'),
     at('esther-boadi', 'Registry Officer'),
     at('hannah-wiafe', 'Administrative Assistant'),
     at('richard-mensah', 'Senior Administrative Assistant, Operations'),
     at('nana-agyeiwaa-asaku-yeboah', 'Registry Officer'),
   ] },
-  { department: 'HR', members: [
+  { department: 'Human Resources', members: [
     at('nathaniel-adams', 'Human Resource Officer'),
   ] },
-  { department: 'Finance', members: [
+  { department: 'Finance and Accounts', members: [
+    at('kwabena-kyereme', 'Acting Finance Officer and Head of Unit'),
     at('augustine-kwakye', 'Accountant'),
-    at('kwabena-kyereme', 'Account Officer'),
     at('richared-obo-bonney', 'Account Officer'),
     at('ernest-fobi', 'Account Officer'),
     at('gabriel-mensah', 'Account Officer'),
@@ -989,23 +985,22 @@ export const NON_ACADEMIC_STAFF = [
     at('prosper-avea', 'Senior Administrative Assistant'),
   ] },
   { department: 'Maintenance', members: [
-    at('juliet-yeboah-okyere', 'Estate Officer and Head of Maintenance'),
+    at('juliet-yeboah-okyere', 'Estate Officer and Head of Unit'),
     at('george-kwame-twum', 'Maintenance Officer'),
     at('frederick-idan', 'Maintenance Officer'),
     at('john-hagan', 'Maintenance Officer'),
     at('francis-owusu-ansah', 'Maintenance Officer'),
     at('john-nyarkoh', 'Maintenance Officer'),
     at('francis-ghartey', 'Maintenance Officer'),
-    at('portia-ocran', 'Maintenance Officer'),
-    at('obed-amofa-antwi', 'Maintenance Officer'),
     at('james-freeman-acquah', 'Maintenance Officer'),
   ] },
   { department: 'Library', members: [
     at('dzifa-amedzome', 'College Librarian'),
-    at('dzifa-abla-duwor', 'Library Officer'),
     at('samuel-assuman', 'Library Officer'),
+    at('portia-ocran', 'Library Officer'),
+    at('obed-amofa-antwi', 'Library Officer'),
   ] },
-  { department: 'IT', members: [
+  { department: 'Information Technology', members: [
     at('eddie-essel-dadzie', 'IT Officer'),
   ] },
   { department: 'Transport', members: [
@@ -1015,12 +1010,12 @@ export const NON_ACADEMIC_STAFF = [
     at('kweku-nkansah-yeboah', 'Transport Officer'),
   ] },
   { department: 'Security', members: [
-    at('paul-amuriyaga', 'Security Officer'),
+    at('paul-amuriyaga', 'Head of Security'),
     at('wiliam-duodu', 'Security Officer'),
     at('alex-obrasi', 'Security Officer'),
     at('richard-oduro', 'Security Officer'),
   ] },
-  { department: 'Kitchen', members: [
+  { department: 'Kitchen and Catering', members: [
     at('edna-amoah', 'Matron'),
     at('deborah-obiri-asamoah', 'Senior Domestic Bursar'),
     at('felicia-fynn-cudjoe', 'Kitchen Officer'),
@@ -1029,12 +1024,11 @@ export const NON_ACADEMIC_STAFF = [
     at('john-baidoo', 'Kitchen Officer'),
     at('andrews-thompson', 'Kitchen Officer'),
   ] },
-  { department: 'Grounds', members: [
+  { department: 'Grounds and Sanitation', members: [
     at('joseph-patrick-mensah', 'Grounds and Sanitation Officer'),
     at('enoch-ahengua', 'Grounds Officer'),
     at('stephen-aniah', 'Grounds Officer'),
     at('simon-ndego', 'Grounds Officer'),
-    at('john-mensah', 'Farms Officer'),
   ] },
 ];
 

@@ -418,7 +418,7 @@ export function NonAcademicStaff() {
         <StaffPills groups={NON_ACADEMIC_STAFF} memorial={NON_ACADEMIC_MEMORIAL} choice={choice} choose={choose} />
       </div>
       {filtered.map((g) => (
-        <Block key={g.department} id={anchor(g.department)} title={g.department}>
+        <Block key={g.department} id={anchor(g.department)} title={`${g.department} Department`}>
           {g.members.length ? (
             <PeopleGrid entries={g.members} />
           ) : (
