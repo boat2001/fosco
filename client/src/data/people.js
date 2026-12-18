@@ -842,7 +842,7 @@ export const COUNCIL = [
 ];
 
 export const OFFICERS = [
-  at('isaac-obeng', 'College Secretary and Head of Unit'),
+  at('isaac-obeng', 'College Secretary and Head of Registry'),
   at('assafuah-drokow', 'Head of Quality Assurance'),
   at('dzifa-amedzome', 'College Librarian'),
   at('prosper-yao-agbezuge', 'Principal Assistant Transport Officer'),
@@ -854,7 +854,7 @@ export const OFFICERS = [
   at('emmanuel-boateng', 'Assessment Officer'),
   at('judith-asabil', 'Head of STS'),
   at('nathaniel-adams', 'Human Resource Officer'),
-  at('juliet-yeboah-okyere', 'Estate Officer and Head of Unit'),
+  at('juliet-yeboah-okyere', 'Head of Estate'),
   at('paul-amuriyaga', 'Head of Security'),
   at('joseph-patrick-mensah', 'Grounds and Sanitation Officer'),
   at('edna-amoah', 'Matron'),
