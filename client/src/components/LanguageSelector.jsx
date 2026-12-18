@@ -78,8 +78,8 @@ export default function LanguageSelector() {
       <select id={id} aria-label="Choose page language" value={language} disabled={busy} aria-describedby={`${id}-help`} onChange={changeLanguage}>
         {LANGUAGES.map(([code, label]) => <option key={code} value={code} lang={code}>{label}</option>)}
       </select>
-      <span id={`${id}-help`} className="language-selector__help">{busy ? 'Loading translation…' : 'Translate this page with Google Translate. Translations are automatic.'}</span>
-      {busy && <span className="language-selector__status" role="status">Loading…</span>}
+      <span id={`${id}-help`} className="language-selector__help" role="status">{busy ? 'Loading translation…' : 'Translate this page with Google Translate. Translations are automatic.'}</span>
+      {busy && <span className="language-selector__status" aria-hidden="true" />}
       {error && <span className="language-selector__error" role="alert">{error}</span>}
     </div>
   );

@@ -23,5 +23,25 @@
   .topbar__list { display: none; }
   .lib-topbar__links { display: none; }
   .language-selector { font-size: .75rem; }
+  .topbar .language-selector select { width: clamp(84px, 100vw - 234px, 118px); }
 }
-.language-selector__status { font-size: .75rem; }
+.language-selector select:disabled {
+  appearance: none;
+  padding-inline-end: 1.7rem;
+  cursor: progress;
+}
+.language-selector__status {
+  position: absolute;
+  inset-inline-end: .45rem;
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--green-200);
+  border-top-color: var(--green-700);
+  border-radius: 50%;
+  pointer-events: none;
+  animation: language-spin .75s linear infinite;
+}
+@keyframes language-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: reduce) {
+  .language-selector__status { animation: none; }
+}
