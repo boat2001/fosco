@@ -393,21 +393,21 @@ export const PRINCIPAL = {
 
 /**
  * Home-page welcome messages, shown in turn: Vice-Chancellor, Council Chair, then Principal. The Principal's is from the
- * original site. TODO: the Council Chair's and Vice-Chancellor's names,
- * photographs and messages are drafts awaiting the College's approved text.
+ * original site. The Council Chair’s entry still awaits College approval.
  */
 export const WELCOME_MESSAGES = [
   {
     id: 'vice-chancellor',
     stamp: 'Vice-Chancellor',
     short: 'Vice-Chancellor',
-    title: 'Message from the Vice-Chancellor',
-    name: 'Name to be confirmed',
+    title: 'FOSCO and the University of Cape Coast',
+    name: 'Prof. Denis Worlanyo Aheto',
     role: 'Vice-Chancellor, University of Cape Coast',
-    quote:
-      'The University of Cape Coast is proud of its affiliation with Foso College of Education. Together we are raising the standard of teacher education through the four-year Bachelor of Education programme, careful quality assurance and a shared commitment to reflective, competent teachers.',
-    detail: 'Foso College of Education is an affiliate college of the University of Cape Coast, which awards its degrees.',
-    href: '/accreditation',
+    image: '/media/staff/denis-worlanyo-aheto.webp',
+    profile: 'https://vc.ucc.edu.gh/',
+    summary: 'Foso College of Education is affiliated with the University of Cape Coast. Speaking at a ceremony honouring leaders of UCC’s affiliated colleges, Prof. Aheto highlighted the value of meeting in person to share experiences and find new ways to work together.',
+    href: 'https://news.ucc.edu.gh/ucc-to-institutionalise-annual-recognition-of-college-of-education-leaders-00KL',
+    linkLabel: 'Read UCC’s report',
   },
   {
     id: 'council-chair',

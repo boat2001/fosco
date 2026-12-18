@@ -414,8 +414,8 @@ const WELCOME_MS = 9000;
 
 /**
  * Welcome messages from the Principal, the Council Chair and the
- * Vice-Chancellor. They rotate on a timer that pauses on hover, focus or the
- * pause button (and never starts for reduced-motion users); a swipe on touch
+ * Vice-Chancellor. They rotate on a timer that pauses on hover or focus
+ * and respects reduced motion; a swipe on touch
  * screens or the tabs below move between them. Every slide is stacked in one
  * grid cell, so the section keeps the height of the longest message. Slides
  * move sideways: forward slides in from the right, back from the left.
@@ -424,12 +424,11 @@ function Welcome() {
   const [index, setIndex] = useState(0);
   const [dir, setDir] = useState(1); // 1: moving forward (enter from the right), -1: back
   const [prev, setPrev] = useState(null); // the slide on its way out
-  const [paused, setPaused] = useState(false);
   const [held, setHeld] = useState(false); // hover or keyboard focus inside
   const [reduced] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const swipe = useRef(null);
   const count = WELCOME_MESSAGES.length;
-  const running = !paused && !held && !reduced;
+  const running = !held && !reduced;
   // Park the waiting slides on the side the next one enters from first, then move,
   // so a change of direction never slides in from the wrong side.
   const show = (target, direction) => {
@@ -480,16 +479,6 @@ function Welcome() {
               </button>
             ))}
           </div>
-          {!reduced && (
-            <button
-              type="button"
-              className="welcome__pause"
-              onClick={() => setPaused((p) => !p)}
-              aria-label={paused ? 'Resume rotating messages' : 'Pause rotating messages'}
-            >
-              <Icon name={paused ? 'play' : 'pause'} size={16} />
-            </button>
-          )}
         </div>
 
         <div className="welcome__track" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => { swipe.current = null; }}>
@@ -525,19 +514,18 @@ function Welcome() {
                 <div className="welcome__body">
                   <h3>{m.title}</h3>
                   <figure className="welcome__message">
-                    <span className="welcome__mark" aria-hidden="true">“</span>
-                    <blockquote>{m.quote}</blockquote>
+                    <p>{m.summary ?? m.quote}</p>
                     <figcaption>
                       {/* The Principal's own signature, from the original site; it writes itself in on reveal. */}
                       {m.signature && <img className="signature" src={m.signature} alt="" width="220" height="50" loading="lazy" />}
-                      <strong>{m.name}</strong>
+                      <strong>{m.profile ? <a href={m.profile}>{m.name}</a> : m.name}</strong>
                       <span>{m.role}</span>
                       {m.detail && <small>{m.detail}</small>}
                     </figcaption>
                   </figure>
                   <div className="welcome__actions">
                     <Link to={m.href} className="btn btn--primary">
-                      Read the full message <Icon name="arrowRight" size={16} />
+                      {m.linkLabel || 'Read the full message'} <Icon name="arrowRight" size={16} />
                     </Link>
                     <span className="welcome__step">
                       <button type="button" onClick={() => go(-1)} aria-label="Previous message">
