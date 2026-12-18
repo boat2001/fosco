@@ -30,6 +30,11 @@ function resolve(entry) {
   };
 }
 
+function profileInitials(name) {
+  const parts = name.replace(/^(?:(?:Mr|Mrs|Ms|Dr|Prof|Rev|Hon)\.?\s+)+/i, '').trim().split(/\s+/);
+  return (parts[0].charAt(0) + (parts.length > 1 ? parts.at(-1).charAt(0) : '')).toUpperCase();
+}
+
 function Portrait({ person, className }) {
   return person.image ? (
     <Img src={person.image} alt="" className={className} loading="lazy" width="720" height="600" />
@@ -117,7 +122,13 @@ function ProfileDialog({ people, index, onClose, onStep }) {
         {/* Desktop: photo and contact in a side column. Phones: the photo shrinks beside the name. */}
         <aside className="profile__aside">
           <div className="profile__media">
-            <Portrait person={person} className="profile__photo" />
+            {person.image ? (
+              <Portrait person={person} className="profile__photo" />
+            ) : (
+              <span className="profile__avatar" aria-hidden="true">
+                <span>{profileInitials(person.name)}</span>
+              </span>
+            )}
           </div>
           <div className="profile__contact">
             <h3>Contact</h3>

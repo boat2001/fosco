@@ -343,7 +343,7 @@ export function Officers() {
         <LinkCards
           items={[
             { label: 'Key Officers', href: '/management', icon: 'users', text: 'The College leadership team.' },
-            { label: 'Non-academic staff', href: '/non-academic-staff', icon: 'building', text: 'Support departments, from finance to the kitchen.' },
+            { label: 'Non-academic staff', href: '/non-academic-staff', icon: 'building', text: 'Support units, from finance to the kitchen.' },
           ]}
         />
       </Block>
@@ -359,7 +359,7 @@ function StaffPills({ groups, memorial, choice, choose }) {
   const options = groups.map(g => g.department);
   if (memorial.retired.length) options.push('Retired Staff');
   if (memorial.inMemoriam.length) options.push('In Memoriam');
-  return <FilterPills label="Staff by department or status" options={options} value={choice} onChange={choose}
+  return <FilterPills label={groups === NON_ACADEMIC_STAFF ? "Staff by unit or status" : "Staff by department or status"} options={options} value={choice} onChange={choose}
     format={name => name.replace(/ Department$/, '')} />;
 }
 
@@ -412,13 +412,13 @@ export function NonAcademicStaff() {
   return (
     <AboutLayout
       title="Non-Academic Staff"
-      description={`The ${NON_ACADEMIC_STAFF.length} support departments that keep the College running, from finance to the kitchen.`}
+      description={`The ${NON_ACADEMIC_STAFF.length} support units that keep the College running, from finance to the kitchen.`}
     >
       <div className="staff-toolbar">
         <StaffPills groups={NON_ACADEMIC_STAFF} memorial={NON_ACADEMIC_MEMORIAL} choice={choice} choose={choose} />
       </div>
       {filtered.map((g) => (
-        <Block key={g.department} id={anchor(g.department)} title={`${g.department} Department`}>
+        <Block key={g.department} id={anchor(g.department)} title={`${g.department} Unit`}>
           {g.members.length ? (
             <PeopleGrid entries={g.members} />
           ) : (
