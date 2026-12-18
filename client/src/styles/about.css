@@ -379,6 +379,31 @@ a.profile__role-link:hover { text-decoration: underline; text-underline-offset: 
 
 /* Responsive ---------------------------------------------------------------------- */
 
+/* Grow desktop profiles with the viewport. Short bios only need the portrait height. */
+@media (min-width: 1025px) {
+  .profile {
+    width: clamp(980px, 74vw, 1480px);
+    max-height: min(88vh, 940px);
+  }
+  .profile__panel {
+    --aside: clamp(380px, min(29vw, 74vh), 580px);
+    max-height: inherit;
+  }
+  .profile__panel:has(.profile__details .profile__section) {
+    min-height: min(76vh, 880px);
+  }
+  .profile__main { font-size: clamp(1rem, 1vw, 1.25rem); }
+  .profile__head h2 { font-size: clamp(1.9rem, 1.95vw, 2.5rem); }
+  .profile__details .profile__section h3 { font-size: 1.1em; }
+  .profile__contact {
+    padding: clamp(1.5rem, 1.8vw, 2rem);
+    font-size: clamp(.9rem, .92vw, 1.125rem);
+  }
+  .profile__contact h3 { font-size: .85em; }
+  .profile__contact p { font-size: .9em; }
+  .profile__nav b { font-size: clamp(.85rem, .9vw, 1rem); }
+}
+
 /* Tablets: a narrower photo column leaves the details room to read. */
 @media (min-width: 761px) and (max-width: 1024px) {
   .profile__panel { --aside: 300px; min-height: min(80vh, 640px); }
